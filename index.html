@@ -680,21 +680,21 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Events</p>
         <h2>Clan-Kalender</h2>
-        <p class="muted"><strong style="color:#bae6fd">Crossplay-Events – alle Plattformen zusammen.</strong> Clan Night, Training und Turniere – die genauen Tage legen wir gemeinsam fest.</p>
+        <p class="muted"><strong style="color:#bae6fd">Crossplay-Events – alle Plattformen zusammen.</strong> Unsere erste Clan Night steht fest – weitere Termine für Training und Turniere folgen.</p>
       </div>
       <div class="grid grid-3">
         <article class="card reveal">
-          <p class="event-when">Wöchentlich</p>
-          <h3>Clan Night</h3>
-          <p class="muted">Unser fester Spieleabend: alle online, entspannte Runden, gute Laune. Perfekt zum Reinschnuppern.</p>
+          <p class="event-when">Sa 19.12.2026 · 20:00 Uhr · Fortnite</p>
+          <h3>Erste Clan Night – Winterfest Edition</h3>
+          <p class="muted">Zum Winterfest-Start packen wir gemeinsam die kostenlosen Geschenke aus und spielen Winterfest Squads – PC, PlayStation und Mobile in einem Team. Neue Schatten sind willkommen.</p>
         </article>
         <article class="card reveal">
-          <p class="event-when">Regelmäßig</p>
+          <p class="event-when">Termin folgt</p>
           <h3>Training</h3>
           <p class="muted">Strats üben, Rollen festigen, Fehler besprechen – ohne Druck, aber mit Plan.</p>
         </article>
         <article class="card reveal">
-          <p class="event-when">Ab und zu</p>
+          <p class="event-when">Termin folgt</p>
           <h3>Turniere</h3>
           <p class="muted">Interne Cups und Matches gegen andere Clans. Hier zeigt sich, was wir draufhaben.</p>
         </article>
@@ -848,7 +848,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Teilen</p>
         <h2>Teile Eminence Shadow</h2>
-        <p class="muted">Kopier die Einladung mit dem festen Link zur Seite und schick sie an deine Freunde – Shadow Shooter und Shadow Runner warten in der Playzone.</p>
+        <p class="muted">Kopier die Einladung zur ersten Clan Night am Sa 19.12.2026 um 20:00 Uhr mit dem festen Link zur Seite und schick sie an deine Freunde – Shadow Shooter und Shadow Runner warten in der Playzone.</p>
       </div>
       <div class="share-grid reveal">
         <button class="btn btn-primary" type="button" id="shareCopyBtn">Einladungstext kopieren</button>
@@ -881,7 +881,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       </details>
       <details class="reveal">
         <summary>Wann spielen wir?</summary>
-        <p>Es gibt eine wöchentliche Clan Night plus Trainings und gelegentliche Turniere. Die genauen Tage legen wir gemeinsam fest.</p>
+        <p>Unsere erste Clan Night ist am Sa 19.12.2026 um 20:00 Uhr – Fortnite Winterfest mit Squads für PC, PlayStation und Mobile. Weitere Termine legen wir gemeinsam fest.</p>
       </details>
     </div>
   </section>
@@ -1026,8 +1026,10 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
 
   // Teilen-Bereich: fertiger Einladungstext mit festem öffentlichen Link
   var PUBLIC_SITE_URL = "https://demonhearth5.github.io/eminence-shadow/";
-  var inviteText = "🕶️ Eminence Shadow ist da! Crossplay-Clan für PC, PlayStation und Mobile. " +
-    "Teste die Playzone mit Shadow Shooter und Shadow Runner: " + PUBLIC_SITE_URL +
+  var inviteText = "🕶️ Eminence Shadow lädt ein zur ersten Clan Night – Winterfest Edition! " +
+    "Sa 19.12.2026 um 20:00 Uhr, Fortnite Winterfest Squads – Crossplay für PC, PlayStation und Mobile in einem Team. " +
+    "Wir packen gemeinsam die kostenlosen Geschenke aus. Neue Schatten sind willkommen! " +
+    "Alle Infos und die Playzone mit Shadow Shooter und Shadow Runner: " + PUBLIC_SITE_URL +
     " – Aus dem Schatten. Für den Sieg. [ES]";
   var shareMsg = document.getElementById("shareMsg");
   function shareDone(text) { shareMsg.textContent = text; }
@@ -1044,8 +1046,9 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     });
   });
   document.getElementById("shareDiscordBtn").addEventListener("click", function(){
-    var discordText = "**🕶️ Eminence Shadow [ES]** – Crossplay-Clan für PC, PlayStation und Mobile.\n" +
-      "Teste die Playzone mit Shadow Shooter und Shadow Runner: " + PUBLIC_SITE_URL;
+    var discordText = "**🕶️ Eminence Shadow [ES] – Erste Clan Night: Winterfest Edition**\n" +
+      "Sa 19.12.2026 um 20:00 Uhr · Fortnite Winterfest Squads · Crossplay für PC, PlayStation und Mobile. Neue Schatten sind willkommen!\n" +
+      "Alle Infos und die Playzone mit Shadow Shooter und Shadow Runner: " + PUBLIC_SITE_URL;
     copyText(discordText, function(ok){
       shareDone(ok ? "Discord-Text kopiert! Jetzt in Discord posten." :
         "Kopieren hat nicht geklappt – versuch es bitte noch einmal.");
