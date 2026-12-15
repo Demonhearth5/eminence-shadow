@@ -141,7 +141,7 @@ header.nav{position:sticky;top:0;z-index:70;background:rgba(7,5,16,.86);backdrop
 .member .avatar{width:64px;height:64px;flex-basis:64px;font-size:1.25rem;border-radius:18px;margin-bottom:1rem}
 .member.leader{border-color:rgba(103,232,249,.55);box-shadow:0 0 30px rgba(56,189,248,.18)}
 .role{color:var(--cyan);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
-.placeholder-tag{display:inline-block;margin-top:.8rem;padding:.1rem .6rem;border-radius:999px;border:1px dashed rgba(167,139,250,.55);color:var(--muted);font-size:.9rem;font-weight:600}
+.placeholder-tag{display:inline-block;margin-top:.8rem;padding:.1rem .6rem;border-radius:999px;border:1px dashed rgba(167,139,250,.55);color:var(--muted);font-size:.9rem;font-weight:600;text-decoration:none}
 
 /* Games */
 .game-art{height:150px;border-radius:16px;margin:-.4rem -.4rem 1.1rem;position:relative;overflow:hidden;border:1px solid var(--line)}
@@ -403,7 +403,6 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     <div class="aura two" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div>
-        <span class="draft">✎ Erster Entwurf – Texte &amp; Inhalte kannst du jederzeit ändern</span>
         <h1>Eminence<br><span class="grad">Shadow</span></h1>
         <p class="motto">Arise. Gemeinsam leveln. Gemeinsam gewinnen.</p>
         <div class="platform-row" aria-label="Crossplay Clan – Plattformen: PC, PlayStation und Mobile">
@@ -419,16 +418,16 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         </div>
         <p class="hero-note"><span class="spruch">Aus dem Schatten. Für den Sieg.</span> Kein Druck, kein Toxic-Verhalten. Einfach zocken, besser werden, Spaß haben.</p>
       </div>
-      <aside class="player-card" aria-label="Clan-Karte (Entwurf)">
+      <aside class="player-card" aria-label="Clan-Karte">
         <div class="pc-top">
           <div class="avatar" aria-hidden="true">ES</div>
           <div>
             <h3>Eminence Shadow</h3>
-            <span class="rank">Crossplay Clan · Entwurf</span>
+            <span class="rank">Crossplay Clan</span>
           </div>
         </div>
         <div class="xp">
-          <div class="xp-row"><span>Clan-Level</span><span>Platzhalter</span></div>
+          <div class="xp-row"><span>Clan-Level</span><span>–</span></div>
           <div class="xp-bar" aria-hidden="true"><div class="xp-fill" id="xpFill"></div></div>
           <div class="xp-row" style="margin-top:.4rem;font-size:.92rem"><span>XP</span><span>– / –</span></div>
         </div>
@@ -437,7 +436,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           <div class="stat"><b>–</b><span>Wins</span></div>
           <div class="stat"><b>–</b><span>Events</span></div>
         </div>
-        <p class="muted" style="margin-top:1.1rem;font-size:.98rem">Die echten Zahlen tragen wir ein, sobald der Clan steht.</p>
+        <p class="muted" style="margin-top:1.1rem;font-size:.98rem">Crossplay auf PC, PlayStation und Mobile – ein Squad, eine Armee.</p>
       </aside>
     </div>
   </section>
@@ -448,7 +447,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Über den Clan</p>
         <h2>Mehr als nur ein Team</h2>
-        <p class="muted">Eminence Shadow ist als Community gedacht, in der man zusammen spielt, sich gegenseitig pusht und auch nach einer Niederlage noch lachen kann. Egal ob PC, PlayStation oder Mobile: Bei uns sind alle drei Plattformen willkommen und wir spielen zusammen – Crossplay gehört einfach dazu. Dieser Text ist ein Entwurf – sag einfach, wie ihr euch wirklich beschreiben wollt, dann passen wir ihn an.</p>
+        <p class="muted">Eminence Shadow ist eine Community, in der man zusammen spielt, sich gegenseitig pusht und auch nach einer Niederlage noch lachen kann. Egal ob PC, PlayStation oder Mobile: Bei uns sind alle drei Plattformen willkommen und wir spielen zusammen – Crossplay gehört einfach dazu.</p>
       </div>
       <div class="grid grid-3">
         <article class="card reveal">
@@ -476,7 +475,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Die Armee</p>
         <h2>Unsere Mitglieder</h2>
-        <p class="muted">Unser Clan-Tag ist [ES]. Die Rollen stehen schon – die Namen sind bis auf Eminence Platzhalter. Sobald klar ist, wer dabei ist, kommen hier die echten Gamer-Namen rein. Neue Schatten erscheinen hier, sobald Eminence ihre Bewerbung angenommen hat.</p>
+        <p class="muted">Unser Clan-Tag ist [ES]. Neue Schatten erscheinen hier, sobald Eminence ihre Bewerbung angenommen hat. Offene Positionen warten auf neue Mitglieder – bewirb dich und werde Teil der Armee.</p>
       </div>
       <div class="grid grid-4">
         <article class="card member leader reveal">
@@ -484,31 +483,28 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           <p class="role">Leader</p>
           <h3>[ES] Eminence</h3>
           <p class="muted">Gründer und Anführer des Clans. Hält die Truppe zusammen und gibt die Richtung vor.</p>
-          <p class="member-platform">Plattform: <b>PC</b> <em>(Platzhalter)</em></p>
-          <span class="placeholder-tag">Rolle: Entwurf</span>
+          <span class="placeholder-tag">Gründer</span>
         </article>
         <article class="card member reveal">
           <div class="avatar" aria-hidden="true">?</div>
           <p class="role">Co-Leader</p>
-          <h3>[ES] Platzhalter</h3>
-          <p class="muted">Rechte Hand des Leaders, organisiert Events und springt ein, wenn’s brennt.</p>
-          <p class="member-platform">Plattform: <b>PS5</b> <em>(Platzhalter)</em></p>
-          <span class="placeholder-tag">Name folgt</span>
+          <h3>Offen</h3>
+          <p class="muted">Rechte Hand des Leaders, organisiert Events und springt ein, wenn’s brennt. Diese Position ist offen.</p>
+          <a class="placeholder-tag" href="#beitreten">Bewirb dich</a>
         </article>
         <article class="card member reveal">
           <div class="avatar" aria-hidden="true">?</div>
           <p class="role">Elite</p>
-          <h3>[ES] Platzhalter</h3>
-          <p class="muted">Unsere stärksten Spieler. Trainieren das Team und führen im Match die Calls.</p>
-          <p class="member-platform">Plattform: <b>PC</b> <em>(Platzhalter)</em></p>
-          <span class="placeholder-tag">Name folgt</span>
+          <h3>Offen</h3>
+          <p class="muted">Unsere stärksten Spieler. Trainieren das Team und führen im Match die Calls. Diese Position ist offen.</p>
+          <a class="placeholder-tag" href="#beitreten">Bewirb dich</a>
         </article>
         <article class="card member reveal">
           <div class="avatar" aria-hidden="true">+</div>
           <p class="role">Member</p>
           <h3>Dein Platz?</h3>
           <p class="muted">Hier könnte dein Name stehen. Neue Mitglieder sind jederzeit willkommen.</p>
-          <p class="member-platform">Plattform: <b>Mobile</b> <em>oder deine Plattform</em></p>
+          <p class="member-platform">Plattform: <b>PC · PlayStation · Mobile</b></p>
           <span class="placeholder-tag">Offen</span>
         </article>
       </div>
@@ -521,7 +517,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Unsere Games</p>
         <h2>Das spielen wir</h2>
-        <p class="muted">Wir spielen Crossplay, also alle Plattformen zusammen. Unser erstes bestätigtes Hauptspiel steht schon fest – weitere Spiele folgen, sobald sie feststehen.</p>
+        <p class="muted">Wir spielen Crossplay, also alle Plattformen zusammen. Unser Hauptspiel steht fest – weitere Spiele folgen.</p>
       </div>
       <div class="grid grid-2">
         <article class="card reveal">
@@ -533,8 +529,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <article class="card reveal">
           <div class="game-art art-rpg"><span class="glyph" aria-hidden="true">?</span><span class="badge">Folgt</span></div>
           <h3>Weitere Spiele folgen</h3>
-          <p class="muted">Weitere Spiele folgen – werden ergänzt, sobald der Clan sie festlegt.</p>
-          <span class="placeholder-tag">Noch zu bestätigen</span>
+          <p class="muted">Weitere Spiele folgen.</p>
         </article>
       </div>
     </div>
@@ -685,21 +680,21 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Events</p>
         <h2>Clan-Kalender</h2>
-        <p class="muted"><strong style="color:#bae6fd">Crossplay-Events – alle Plattformen zusammen.</strong> Ein erster Plan als Entwurf – Wochentage und Uhrzeiten legen wir fest, wenn die Truppe steht.</p>
+        <p class="muted"><strong style="color:#bae6fd">Crossplay-Events – alle Plattformen zusammen.</strong> Clan Night, Training und Turniere – die genauen Tage legen wir gemeinsam fest.</p>
       </div>
       <div class="grid grid-3">
         <article class="card reveal">
-          <p class="event-when">Wöchentlich · Tag folgt</p>
+          <p class="event-when">Wöchentlich</p>
           <h3>Clan Night</h3>
           <p class="muted">Unser fester Spieleabend: alle online, entspannte Runden, gute Laune. Perfekt zum Reinschnuppern.</p>
         </article>
         <article class="card reveal">
-          <p class="event-when">Regelmäßig · Tag folgt</p>
+          <p class="event-when">Regelmäßig</p>
           <h3>Training</h3>
           <p class="muted">Strats üben, Rollen festigen, Fehler besprechen – ohne Druck, aber mit Plan.</p>
         </article>
         <article class="card reveal">
-          <p class="event-when">Ab und zu · Termin folgt</p>
+          <p class="event-when">Ab und zu</p>
           <h3>Turniere</h3>
           <p class="muted">Interne Cups und Matches gegen andere Clans. Hier zeigt sich, was wir draufhaben.</p>
         </article>
@@ -724,22 +719,22 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       <div class="section-head reveal">
         <p class="kicker">Highlights</p>
         <h2>Clips &amp; Momente</h2>
-        <p class="muted">Hier landen später eure besten Clips. Die Kacheln sind Platzhalter – echte Videos verlinken wir, sobald es welche gibt.</p>
+        <p class="muted">Unsere besten Clips und Momente – neue Clips kommen bald.</p>
       </div>
       <div class="grid grid-3">
         <article class="card clip reveal">
           <div class="clip-thumb clip-1">
-            <button class="play" type="button" data-clip aria-label="Clip-Platzhalter: Bester Moment (noch kein Video)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
+            <button class="play" type="button" data-clip aria-label="Clip: Bester Moment (kommt bald)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
           </div>
           <div class="clip-body">
             <h3>Bester Moment</h3>
-            <p class="muted">Der Clip, von dem alle reden – kommt hierher.</p>
+            <p class="muted">Der Clip, von dem alle reden.</p>
             <p class="clip-msg" aria-live="polite"></p>
           </div>
         </article>
         <article class="card clip reveal">
           <div class="clip-thumb clip-2">
-            <button class="play" type="button" data-clip aria-label="Clip-Platzhalter: Clan Night Highlights (noch kein Video)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
+            <button class="play" type="button" data-clip aria-label="Clip: Clan Night Highlights (kommt bald)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
           </div>
           <div class="clip-body">
             <h3>Clan Night Highlights</h3>
@@ -749,7 +744,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         </article>
         <article class="card clip reveal">
           <div class="clip-thumb clip-3">
-            <button class="play" type="button" data-clip aria-label="Clip-Platzhalter: Turnier-Sieg (noch kein Video)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
+            <button class="play" type="button" data-clip aria-label="Clip: Turnier-Sieg (kommt bald)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg></button>
           </div>
           <div class="clip-body">
             <h3>Turnier-Sieg</h3>
@@ -794,11 +789,10 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <p class="muted">Du musst kein Profi sein. Wenn du Lust auf Teamplay, regelmäßige Runden und eine entspannte Community hast, bist du hier richtig.</p>
         <p class="muted"><strong style="color:#bae6fd">So läuft es:</strong> Schick den kopierten Text an Eminence (z. B. per WhatsApp oder Discord). Er prüft deine Bewerbung und entscheidet, ob du in die Schattenarmee kommst. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
         <div class="socials">
-          <button class="btn btn-ghost btn-small" type="button" id="discordBtn">Discord (Platzhalter)</button>
-          <button class="btn btn-ghost btn-small" type="button" id="socialBtn">Socials (Platzhalter)</button>
+          <button class="btn btn-ghost btn-small" type="button" id="discordBtn">Discord</button>
+          <button class="btn btn-ghost btn-small" type="button" id="socialBtn">Socials</button>
         </div>
         <p class="clip-msg" id="socialMsg" aria-live="polite"></p>
-        <p><span class="draft">✎ Entwurf: Discord &amp; Socials sind noch Platzhalter</span></p>
       </div>
 
       <form class="card reveal" id="joinForm" novalidate>
@@ -887,7 +881,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       </details>
       <details class="reveal">
         <summary>Wann spielen wir?</summary>
-        <p>Es gibt eine wöchentliche Clan Night plus Trainings und gelegentliche Turniere. Die genauen Tage legen wir gemeinsam fest – das hier ist noch der Entwurf.</p>
+        <p>Es gibt eine wöchentliche Clan Night plus Trainings und gelegentliche Turniere. Die genauen Tage legen wir gemeinsam fest.</p>
       </details>
     </div>
   </section>
@@ -898,7 +892,6 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     <span class="display">Eminence Shadow</span>
     <span class="spruch">Aus dem Schatten. Für den Sieg.</span>
     <span>© <span id="year">2026</span> · Clan &amp; Community</span>
-    <span>Erster Entwurf – Inhalte werden noch angepasst.</span>
   </div>
 </footer>
 
@@ -988,17 +981,17 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   document.querySelectorAll("[data-clip]").forEach(function(btn){
     btn.addEventListener("click", function(){
       var msg = btn.closest(".clip").querySelector(".clip-msg");
-      msg.textContent = "Noch kein Video – hier kommt später euer Clip rein.";
+      msg.textContent = "Clips kommen bald – schau bald wieder vorbei.";
     });
   });
 
-  // Social placeholders
+  // Social buttons
   var socialMsg = document.getElementById("socialMsg");
   document.getElementById("discordBtn").addEventListener("click", function(){
-    socialMsg.textContent = "Der Discord-Link kommt hier rein, sobald der Server steht.";
+    socialMsg.textContent = "Unser Discord kommt bald.";
   });
   document.getElementById("socialBtn").addEventListener("click", function(){
-    socialMsg.textContent = "Hier verlinken wir später eure Social-Media-Kanäle.";
+    socialMsg.textContent = "Unsere Socials kommen bald.";
   });
 
   // Arise
