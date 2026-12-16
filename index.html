@@ -787,7 +787,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <p class="kicker">Beitreten</p>
         <h2>Bereit für die nächste Runde?</h2>
         <p class="muted">Du musst kein Profi sein. Wenn du Lust auf Teamplay, regelmäßige Runden und eine entspannte Community hast, bist du hier richtig.</p>
-        <p class="muted"><strong style="color:#bae6fd">So läuft es:</strong> Schick den kopierten Text an Eminence (z. B. per WhatsApp oder Discord). Er prüft deine Bewerbung und entscheidet, ob du in die Schattenarmee kommst. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
+        <p class="muted"><strong style="color:#bae6fd">So läuft es:</strong> Füll das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, und Eminence prüft deine Bewerbung persönlich. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
         <div class="socials">
           <button class="btn btn-ghost btn-small" type="button" id="discordBtn">Discord</button>
           <button class="btn btn-ghost btn-small" type="button" id="socialBtn">Socials</button>
@@ -801,8 +801,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           <input id="gamerName" name="gamerName" type="text" autocomplete="nickname" placeholder="z. B. ShadowFox99" required>
         </div>
         <div class="field">
+          <label for="applicantEmail">Deine Email-Adresse</label>
+          <input id="applicantEmail" name="email" type="email" autocomplete="email" placeholder="Für deine Bestätigungs-Email" required>
+        </div>
+        <div class="field">
           <label for="mainGame">Dein Hauptspiel</label>
-          <input id="mainGame" name="mainGame" type="text" placeholder="Was zockst du am meisten?" required>
+          <input id="mainGame" name="mainGame" type="text" placeholder="Was zockst du am meisten?">
         </div>
         <div class="field">
           <label for="platform">Deine Plattform</label>
@@ -826,11 +830,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           <label for="message">Nachricht an den Clan</label>
           <textarea id="message" name="message" placeholder="Erzähl kurz was über dich: Wie oft spielst du? Was suchst du im Clan?"></textarea>
         </div>
-        <button class="btn btn-primary" type="submit" style="width:100%">Bewerbung kopieren</button>
-        <p class="muted" style="font-size:.95rem;margin-top:.8rem">Die Seite speichert und sendet nichts automatisch – du kopierst deine Bewerbung und schickst sie selbst an Eminence.</p>
+        <input type="text" id="honeypot" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+        <button class="btn btn-primary" type="submit" id="joinSubmitBtn" style="width:100%">Bewerbung senden</button>
+        <p class="muted" style="font-size:.95rem;margin-top:.8rem">Deine Bewerbung geht direkt an Eminence. Du bekommst eine Bestätigungs-Email – erst nach seiner Annahme wirst du Mitglied.</p>
         <div class="app-box" id="applicationBox" hidden>
-          <strong>Deine Bewerbung ist fertig.</strong>
-          <p class="muted" style="margin:.3rem 0 0">Schick den kopierten Text an Eminence (z. B. per WhatsApp oder Discord). Er prüft deine Bewerbung und entscheidet, ob du in die Schattenarmee kommst. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
+          <strong>Direktversand nicht geklappt – kein Problem.</strong>
+          <p class="muted" style="margin:.3rem 0 0">Kopier deine Bewerbung und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord). Er prüft sie und entscheidet, ob du in die Schattenarmee kommst.</p>
           <label for="applicationText" style="margin-top:.8rem">Bewerbungstext</label>
           <textarea id="applicationText" readonly></textarea>
           <button class="btn btn-primary" type="button" id="copyApplicationBtn" style="width:100%">Bewerbung kopieren</button>
@@ -869,7 +874,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       </div>
       <details class="reveal">
         <summary>Wie trete ich bei?</summary>
-        <p>Füll oben das Formular aus, kopier deine Bewerbung und schick sie an Eminence (z. B. per WhatsApp oder Discord). Er prüft sie und entscheidet, ob du angenommen wirst. Danach spielen wir ein paar Probe-Runden zusammen – und erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
+        <p>Füll oben das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, Eminence prüft deine Bewerbung und entscheidet, ob du angenommen wirst. Danach spielen wir ein paar Probe-Runden zusammen – und erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
       </details>
       <details class="reveal">
         <summary>Kann ich mit jeder Plattform beitreten?</summary>
@@ -1057,43 +1062,76 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   document.getElementById("shareWhatsAppBtn").href =
     "https://wa.me/?text=" + encodeURIComponent(inviteText);
 
-  // Beitrittsformular: Bewerbungstext erstellen + kopieren.
-  // Die Seite sendet nichts – der Besucher schickt den Text selbst an Eminence.
+  // Beitrittsformular: Direktversand per Email an Eminence.
+  // Der Bewerber bekommt eine Bestätigungs-Email (Autoresponse).
   var form = document.getElementById("joinForm");
   var formMsg = document.getElementById("formMsg");
   var applicationBox = document.getElementById("applicationBox");
   var applicationText = document.getElementById("applicationText");
+  var joinSubmitBtn = document.getElementById("joinSubmitBtn");
   form.addEventListener("submit", function(e){
     e.preventDefault();
+    if (document.getElementById("honeypot").value) return; // Spam-Honeypot
     var name = document.getElementById("gamerName").value.trim();
+    var email = document.getElementById("applicantEmail").value.trim();
     var game = document.getElementById("mainGame").value.trim();
     var role = document.getElementById("role").value;
     var platform = document.getElementById("platform").value;
     var message = document.getElementById("message").value.trim();
-    if (!name || !game) {
-      formMsg.textContent = "Fast geschafft: Trag bitte noch deinen Gamer-Namen und dein Hauptspiel ein.";
+    if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0) {
+      formMsg.textContent = "Fast geschafft: Trag bitte deinen Gamer-Namen und eine gültige Email-Adresse ein – dorthin geht deine Bestätigung.";
       formMsg.classList.add("show");
-      ( !name ? document.getElementById("gamerName") : document.getElementById("mainGame") ).focus();
+      ( !name ? document.getElementById("gamerName") : document.getElementById("applicantEmail") ).focus();
       return;
     }
     applicationText.value =
-      "🕶️ Bewerbung bei Eminence Shadow [ES]\n" +
+      "\uD83D\uDD76\uFE0F Bewerbung bei Eminence Shadow [ES]\n" +
       "Gamer-Name: " + name + "\n" +
+      "Email: " + email + "\n" +
       "Hauptspiel: " + game + "\n" +
       "Plattform: " + platform + "\n" +
       "Gewünschte Rolle: " + role +
       (message ? "\nNachricht: " + message : "");
-    applicationBox.hidden = false;
     document.getElementById("whatsAppApplicationBtn").href =
       "https://wa.me/?text=" + encodeURIComponent(applicationText.value);
-    copyText(applicationText.value, function(ok){
-      formMsg.textContent = ok ?
-        "Bewerbung kopiert! Schick sie jetzt an Eminence (z. B. per WhatsApp oder Discord) – er prüft sie und entscheidet, ob du in die Schattenarmee kommst." :
-        "Deine Bewerbung steht unten, " + name + " – markier den Text und kopier ihn von Hand, dann schick ihn an Eminence.";
+    joinSubmitBtn.disabled = true;
+    joinSubmitBtn.textContent = "Wird gesendet …";
+    formMsg.textContent = "Deine Bewerbung wird gesendet …";
+    formMsg.classList.add("show");
+    fetch("https://formsubmit.co/ajax/marcmann830@gmail.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        hauptspiel: game,
+        plattform: platform,
+        rolle: role,
+        message: message,
+        _subject: "Neue Bewerbung: " + name + " – Eminence Shadow",
+        _template: "table",
+        _captcha: "false",
+        _honey: "",
+        _autoresponse: "Willkommen bei Eminence Shadow, " + name + "! Deine Bewerbung ist bei uns eingegangen. Eminence prüft sie persönlich und meldet sich bei dir. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich. Aus dem Schatten. Für den Sieg. [ES] – https://demonhearth5.github.io/eminence-shadow/"
+      })
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if (!res.ok || String(data.success) !== "true") throw new Error("send failed");
+      });
+    }).then(function(){
+      if (window.__pzMarkApplied) window.__pzMarkApplied();
+      form.reset();
+      applicationBox.hidden = true;
+      formMsg.textContent = "Bewerbung gesendet! Du bekommst eine Bestätigungs-Email. Eminence prüft deine Bewerbung – erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.";
       formMsg.classList.add("show");
+    }).catch(function(){
+      applicationBox.hidden = false;
+      formMsg.textContent = "Das Senden hat leider nicht geklappt, " + name + ". Deine Bewerbung steht unten – kopier sie und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
+      formMsg.classList.add("show");
+    }).then(function(){
+      joinSubmitBtn.disabled = false;
+      joinSubmitBtn.textContent = "Bewerbung senden";
     });
-    applicationText.focus();
-    applicationText.select();
   });
   document.getElementById("applicationSentBtn").addEventListener("click", function(){
     var btn = this;
