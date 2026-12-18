@@ -302,6 +302,11 @@ input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
 .member.elite h3{font-size:1.32rem;text-transform:uppercase;text-shadow:0 0 20px rgba(56,189,248,.65);overflow-wrap:anywhere}
 .elite-pill{display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.34rem .95rem;border-radius:999px;background:linear-gradient(120deg,var(--violet),#2563eb);color:#fff;font-family:"Orbitron",sans-serif;font-weight:900;font-size:.86rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 22px rgba(56,189,248,.45)}
 .elite-pill svg{width:16px;height:16px;fill:#fff}
+/* Co-Leader-Mitgliedskarte */
+.member.coleader{position:relative;overflow:hidden;border-color:rgba(167,139,250,.7);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 30px rgba(139,92,246,.32)}
+.member.coleader h3{text-transform:uppercase;overflow-wrap:anywhere}
+.coleader-pill{display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.34rem .95rem;border-radius:999px;background:linear-gradient(120deg,#6d28d9,#7c3aed 55%,#0ea5e9);color:#fff;font-family:"Orbitron",sans-serif;font-weight:900;font-size:.86rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 22px rgba(139,92,246,.5)}
+.coleader-pill svg{width:16px;height:16px;fill:#fff}
 .presence{position:absolute;top:12px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:2;pointer-events:none;font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.07em;text-transform:uppercase;font-size:clamp(.82rem,2.6vw,1.02rem);color:#e9d5ff;background:rgba(20,10,48,.72);border:1px solid rgba(167,139,250,.75);border-radius:999px;padding:.38rem 1rem;box-shadow:0 0 24px rgba(139,92,246,.65);opacity:0;transition:opacity .3s ease,transform .3s ease;white-space:nowrap;max-width:94%}
 .presence.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .presence.max{color:#fff;border-color:var(--cyan);box-shadow:0 0 34px rgba(103,232,249,.8),0 0 54px rgba(139,92,246,.8)}
@@ -578,7 +583,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           </ul>
           <p class="member-motto spruch">Aus dem Schatten. Für den Sieg.</p>
         </article>
-        <article class="card member reveal" data-member-rank="1" data-member-sort="">
+        <article class="card member reveal" data-member-placeholder="1" data-member-rank="1" data-member-sort="">
           <div class="avatar" aria-hidden="true">?</div>
           <p class="role">Co-Leader</p>
           <h3>Offen</h3>
@@ -597,7 +602,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
             <li><span>Clan</span><b>Eminence Shadow</b></li>
           </ul>
         </article>
-        <article class="card member reveal" data-member-rank="3" data-member-sort="">
+        <article class="card member reveal" data-member-placeholder="1" data-member-rank="3" data-member-sort="">
           <div class="avatar" aria-hidden="true">+</div>
           <p class="role">Member</p>
           <h3>Dein Platz?</h3>
@@ -1588,42 +1593,57 @@ var FIXED_MEMBER_FALLBACK = {
   }
 };
 function cleanField(v){ return v == null ? "" : String(v).trim(); }
-/* Reihenfolge immer: Admin/Leader, Co-Leader, Elite, Member. */
+/* Reihenfolge immer: Admin/Leader (0), Co-Leader (1), Elite (2), Member (3).
+   Co-Leader wird zuerst geprüft, damit „Co-Leader“ nie als Leader (0) zählt. */
 function memberRank(roleLabel, isAdmin){
   if (isAdmin) return 0;
   var r = cleanField(roleLabel).toLowerCase();
-  if (r.indexOf("admin") !== -1 || r.indexOf("leader") !== -1 && r.indexOf("co") === -1) return 0;
   if (r.indexOf("co-leader") !== -1 || r.indexOf("co leader") !== -1 || r.indexOf("coleader") !== -1) return 1;
+  if (r.indexOf("admin") !== -1 || r.indexOf("leader") !== -1) return 0;
   if (r.indexOf("elite") !== -1) return 2;
   return 3;
 }
+/* Verbindliche Sortierung der fertigen Kartenliste:
+   Rang, dann sichtbare vor ausgeblendeten (doppelte feste Karten),
+   dann echte Karten vor offenen Platzhaltern derselben Rolle,
+   innerhalb gleicher Rolle alphabetisch. */
+function compareMemberCards(a, b){
+  var ra = parseInt(a.getAttribute("data-member-rank"), 10);
+  var rb = parseInt(b.getAttribute("data-member-rank"), 10);
+  if (isNaN(ra)) ra = 3;
+  if (isNaN(rb)) rb = 3;
+  if (ra !== rb) return ra - rb;
+  var ha = a.hidden ? 1 : 0, hb = b.hidden ? 1 : 0;
+  if (ha !== hb) return ha - hb;
+  var pa = a.hasAttribute("data-member-placeholder") ? 1 : 0;
+  var pb = b.hasAttribute("data-member-placeholder") ? 1 : 0;
+  if (pa !== pb) return pa - pb;
+  var na = (a.getAttribute("data-member-sort") || "").toLowerCase();
+  var nb = (b.getAttribute("data-member-sort") || "").toLowerCase();
+  return na < nb ? -1 : na > nb ? 1 : 0;
+}
 function reorderMemberGrid(grid){
+  if (!grid) return;
   var cards = Array.prototype.slice.call(grid.children);
-  cards.sort(function(a, b){
-    var ra = parseInt(a.getAttribute("data-member-rank"), 10);
-    var rb = parseInt(b.getAttribute("data-member-rank"), 10);
-    if (isNaN(ra)) ra = 3;
-    if (isNaN(rb)) rb = 3;
-    if (ra !== rb) return ra - rb;
-    /* Echte Karten vor offenen Platzhaltern derselben Rolle */
-    var pa = (a.hasAttribute("data-profile-card") || a.hasAttribute("data-fixed-member")) ? 0 : 1;
-    var pb = (b.hasAttribute("data-profile-card") || b.hasAttribute("data-fixed-member")) ? 0 : 1;
-    if (pa !== pb) return pa - pb;
-    /* Innerhalb gleicher Rolle alphabetisch */
-    var na = (a.getAttribute("data-member-sort") || "").toLowerCase();
-    var nb = (b.getAttribute("data-member-sort") || "").toLowerCase();
-    return na < nb ? -1 : na > nb ? 1 : 0;
-  });
+  cards.sort(compareMemberCards);
   cards.forEach(function(card){ grid.appendChild(card); });
 }
+var memberRenderToken = 0;
 ES.refreshMembers = function(){
+  var grid = $("memberGrid");
+  /* Auch ohne Datenbank steht die feste Reihenfolge verbindlich im Grid. */
+  reorderMemberGrid(grid);
   if (!sb) return Promise.resolve(false);
+  var token = ++memberRenderToken;
   return sb.from("profiles")
     .select("id,gamer_name,platform,main_game,slogan,description,image_url,role,status,is_admin")
     .eq("status", "accepted").order("created_at", { ascending: true })
     .then(function(res){
+      /* Nur der jüngste Lauf rendert – asynchron nachladende Profile
+         können die Reihenfolge so nie wieder durcheinanderbringen. */
+      if (token !== memberRenderToken) return false;
       if (res.error || !res.data) return false;
-      var grid = $("memberGrid"); if (!grid) return false;
+      if (!grid) return false;
       grid.querySelectorAll("[data-profile-card]").forEach(function(el){ el.remove(); });
       var names = {};
       res.data.forEach(function(p){ names[normName(p.gamer_name)] = true; });
@@ -1642,11 +1662,16 @@ ES.refreshMembers = function(){
         var na = cleanField(a.gamer_name).toLowerCase(), nb = cleanField(b.gamer_name).toLowerCase();
         return na < nb ? -1 : na > nb ? 1 : 0;
       });
+      /* Profilkarten erst komplett bauen, dann mit den festen Karten und
+         Platzhaltern als eine Liste sortieren und erst dann einfügen –
+         nie einfach hinten ans Grid anhängen. */
+      var profileCards = [];
       profiles.forEach(function(p){
         var key = normName(p.gamer_name);
         var fb = FIXED_MEMBER_FALLBACK[key] || null;
         var isAdmin = !!(p.is_admin || key === "eminence");
         var roleLabel = isAdmin ? "Admin · Leader" : (cleanField(p.role) || (fb ? fb.role : "") || "Member");
+        var isCoLeader = !isAdmin && memberRank(roleLabel, false) === 1;
         var isElite = !isAdmin && /elite/i.test(roleLabel);
         var ownImage = cleanField(p.image_url);
         var image = ownImage || (fb ? fb.image : "");
@@ -1658,7 +1683,7 @@ ES.refreshMembers = function(){
           ? (/crossplay/i.test(platform) ? platform : platform + " · Crossplay")
           : ((fb ? fb.platformLabel : "") || "Crossplay");
         var card = document.createElement("article");
-        card.className = "card member reveal" + (isAdmin ? " leader admin" : isElite ? " elite" : "");
+        card.className = "card member reveal" + (isAdmin ? " leader admin" : isCoLeader ? " coleader" : isElite ? " elite" : "");
         card.setAttribute("data-profile-card", p.id);
         card.setAttribute("data-member-rank", String(memberRank(roleLabel, isAdmin)));
         card.setAttribute("data-member-sort", cleanField(p.gamer_name).replace(/^\[ES\]\s*/i, ""));
@@ -1686,16 +1711,21 @@ ES.refreshMembers = function(){
           var desc = document.createElement("p"); desc.className = "muted";
           desc.textContent = description; card.appendChild(desc);
         }
-        if (isAdmin || isElite){
+        /* Dieselben Rollen-Pills wie auf den festen Karten:
+           Admin → Gold „ADMIN · GRÜNDER“ mit Krone, Co-Leader → Schild-Pill,
+           Elite → Stern-Pill. */
+        if (isAdmin || isCoLeader || isElite){
           var pill = document.createElement("span");
-          pill.className = isAdmin ? "admin-pill" : "elite-pill";
+          pill.className = isAdmin ? "admin-pill" : isCoLeader ? "coleader-pill" : "elite-pill";
           pill.innerHTML = isAdmin
             ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 7.5 12 12 5.5 16.5 12 21 8.5 19.4 18H4.6L3 8.5Zm1.8 11.5h14.4v1.6H4.8V20Z"/></svg>'
+            : isCoLeader
+            ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.5v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3Zm0 2.2-6 2.2v4.6c0 3.9 2.5 6.6 6 7.9 3.5-1.3 6-4 6-7.9V6.9l-6-2.2Z"/></svg>'
             : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14.7 9l7 .6-5.3 4.6 1.6 6.8L12 17.4 6 21l1.6-6.8L2.3 9.6l7-.6L12 2.5Z"/></svg>';
           pill.appendChild(document.createTextNode(
             fb && fb.pillText && ((isAdmin && fb.pillClass === "admin-pill") || (isElite && fb.pillClass === "elite-pill"))
               ? fb.pillText
-              : (isAdmin ? "Admin · Gründer" : "Elite")));
+              : (isAdmin ? "Admin · Gründer" : isCoLeader ? "Co-Leader" : "Elite")));
           card.appendChild(pill);
         }
         var facts = document.createElement("ul"); facts.className = "member-facts";
@@ -1713,12 +1743,19 @@ ES.refreshMembers = function(){
           motto.className = "member-motto spruch"; motto.textContent = slogan;
           card.appendChild(motto);
         }
-        grid.appendChild(card);
+        profileCards.push(card);
       });
-      reorderMemberGrid(grid);
+      /* Fertige Kartenliste (feste Karten + Platzhalter + Profilkarten)
+         verbindlich sortieren und in dieser Reihenfolge einfügen.
+         Eminence (Admin, Rang 0) ist damit immer die allererste Karte. */
+      var allCards = Array.prototype.slice.call(grid.children).concat(profileCards);
+      allCards.sort(compareMemberCards);
+      allCards.forEach(function(card){ grid.appendChild(card); });
       return true;
     }).catch(function(){ return false; });
 };
+/* Feste Karten + Platzhalter stehen von Anfang an in Rang-Reihenfolge. */
+reorderMemberGrid($("memberGrid"));
 
 /* ---------- Account-UI ---------- */
 function renderAccount(){
