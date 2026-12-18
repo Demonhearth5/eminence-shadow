@@ -527,6 +527,51 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           <span class="placeholder-tag">Offen</span>
         </article>
       </div>
+
+      <!-- Karte anpassen: nur für angenommene Mitglieder, Änderung erst nach Eminences Bestätigung -->
+      <div class="card reveal" style="margin-top:2rem">
+        <p class="kicker">Für Mitglieder</p>
+        <h3 style="font-size:1.5rem;text-transform:uppercase">Deine Spielerkarte anpassen</h3>
+        <p class="muted">Nur für angenommene Mitglieder: Reiche hier Änderungswünsche für deine Spielerkarte ein. Eminence bestätigt jede Änderung persönlich – erst nach seiner Bestätigung wird deine Karte angepasst.</p>
+        <p style="margin-top:1.1rem"><button class="btn btn-primary" type="button" id="cardEditToggleBtn" aria-expanded="false" aria-controls="cardEditForm">Karte anpassen</button></p>
+        <form id="cardEditForm" novalidate hidden style="margin-top:1.4rem">
+          <div class="field">
+            <label for="cardName">Dein Gamer-Name</label>
+            <input id="cardName" name="gamerName" type="text" autocomplete="nickname" placeholder="Dein Name auf deiner Spielerkarte" required>
+          </div>
+          <div class="field">
+            <label for="cardEmail">Deine Email-Adresse</label>
+            <input id="cardEmail" name="email" type="email" autocomplete="email" placeholder="Dieselbe Email wie bei deiner Bewerbung" required>
+          </div>
+          <div class="field">
+            <label for="cardChangeType">Was möchtest du ändern?</label>
+            <select id="cardChangeType" name="aenderung">
+              <option>Slogan</option>
+              <option>Plattform</option>
+              <option>Hauptspiel</option>
+              <option>Beschreibung</option>
+              <option>Bild</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cardWish">Dein Wunsch / neuer Text</label>
+            <textarea id="cardWish" name="wunsch" placeholder="Was soll auf deiner Karte stehen? Schreib es genau so, wie es erscheinen soll." required></textarea>
+          </div>
+          <input type="text" id="cardHoneypot" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+          <button class="btn btn-primary" type="submit" id="cardEditSubmitBtn" style="width:100%">Änderung anfragen</button>
+          <p class="muted" style="font-size:.95rem;margin-top:.8rem">Deine Anfrage geht direkt an Eminence. Du bekommst eine Bestätigungs-Email – deine Karte wird erst nach seiner Bestätigung angepasst.</p>
+          <div class="app-box" id="cardChangeBox" hidden>
+            <strong>Direktversand nicht geklappt – kein Problem.</strong>
+            <p class="muted" style="margin:.3rem 0 0">Kopier deine Anfrage und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord). Er bestätigt sie persönlich, erst danach wird deine Karte angepasst.</p>
+            <label for="cardChangeText" style="margin-top:.8rem">Anfragetext</label>
+            <textarea id="cardChangeText" readonly></textarea>
+            <button class="btn btn-primary" type="button" id="copyCardChangeBtn" style="width:100%">Anfrage kopieren</button>
+            <a class="btn btn-ghost" id="whatsAppCardChangeBtn" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:.6rem">Per WhatsApp teilen</a>
+          </div>
+          <div class="form-msg" id="cardFormMsg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -1166,6 +1211,89 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         "Bewerbung kopiert! Schick sie jetzt an Eminence (z. B. per WhatsApp oder Discord)." :
         "Kopieren hat nicht geklappt – markier den Text bitte und kopier ihn von Hand.";
       formMsg.classList.add("show");
+    });
+  });
+
+  // Karte anpassen: Änderungswünsche angenommener Mitglieder.
+  // Nichts wird direkt geändert – Eminence bestätigt jede Änderung persönlich.
+  var cardToggleBtn = document.getElementById("cardEditToggleBtn");
+  var cardForm = document.getElementById("cardEditForm");
+  var cardFormMsg = document.getElementById("cardFormMsg");
+  var cardChangeBox = document.getElementById("cardChangeBox");
+  var cardChangeText = document.getElementById("cardChangeText");
+  var cardSubmitBtn = document.getElementById("cardEditSubmitBtn");
+  cardToggleBtn.addEventListener("click", function(){
+    var open = cardForm.hidden;
+    cardForm.hidden = !open;
+    cardToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    cardToggleBtn.textContent = open ? "Formular schließen" : "Karte anpassen";
+    if (open) document.getElementById("cardName").focus();
+  });
+  cardForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (document.getElementById("cardHoneypot").value) return; // Spam-Honeypot
+    var name = document.getElementById("cardName").value.trim();
+    var email = document.getElementById("cardEmail").value.trim();
+    var changeType = document.getElementById("cardChangeType").value;
+    var wish = document.getElementById("cardWish").value.trim();
+    if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0 || !wish) {
+      cardFormMsg.textContent = "Fast geschafft: Trag bitte deinen Gamer-Namen, eine gültige Email-Adresse und deinen Wunsch ein – Eminence braucht alles drei, um deine Karte anzupassen.";
+      cardFormMsg.classList.add("show");
+      ( !name ? document.getElementById("cardName") :
+        (!email || email.indexOf("@") < 1) ? document.getElementById("cardEmail") :
+        document.getElementById("cardWish") ).focus();
+      return;
+    }
+    cardChangeText.value =
+      "\uD83D\uDD76\uFE0F Karten-Änderung bei Eminence Shadow [ES]\n" +
+      "Gamer-Name: " + name + "\n" +
+      "Email: " + email + "\n" +
+      "Änderung: " + changeType + "\n" +
+      "Wunsch / neuer Text: " + wish;
+    document.getElementById("whatsAppCardChangeBtn").href =
+      "https://wa.me/?text=" + encodeURIComponent(cardChangeText.value);
+    cardSubmitBtn.disabled = true;
+    cardSubmitBtn.textContent = "Wird gesendet …";
+    cardFormMsg.textContent = "Deine Anfrage wird gesendet …";
+    cardFormMsg.classList.add("show");
+    fetch("https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        aenderung: changeType,
+        wunsch: wish,
+        _subject: "Karten-Änderung: " + name + " – Eminence Shadow",
+        _template: "table",
+        _captcha: "false",
+        _honey: "",
+        _autoresponse: "Deine Änderungs-Anfrage für deine Spielerkarte ist eingegangen, " + name + "! Eminence bestätigt sie persönlich – erst nach seiner Bestätigung wird deine Karte angepasst. Aus dem Schatten. Für den Sieg. [ES] – https://eminence-shadow.vercel.app"
+      })
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if (!res.ok || String(data.success) !== "true") throw new Error("send failed");
+      });
+    }).then(function(){
+      cardForm.reset();
+      cardChangeBox.hidden = true;
+      cardFormMsg.textContent = "Anfrage gesendet! Eminence bestätigt sie persönlich – erst danach wird deine Karte angepasst.";
+      cardFormMsg.classList.add("show");
+    }).catch(function(){
+      cardChangeBox.hidden = false;
+      cardFormMsg.textContent = "Das Senden hat leider nicht geklappt, " + name + ". Deine Anfrage steht unten – kopier sie und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
+      cardFormMsg.classList.add("show");
+    }).then(function(){
+      cardSubmitBtn.disabled = false;
+      cardSubmitBtn.textContent = "Änderung anfragen";
+    });
+  });
+  document.getElementById("copyCardChangeBtn").addEventListener("click", function(){
+    copyText(cardChangeText.value, function(ok){
+      cardFormMsg.textContent = ok ?
+        "Anfrage kopiert! Schick sie jetzt an Eminence (z. B. per WhatsApp oder Discord)." :
+        "Kopieren hat nicht geklappt – markier den Text bitte und kopier ihn von Hand.";
+      cardFormMsg.classList.add("show");
     });
   });
 })();
