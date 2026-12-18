@@ -309,6 +309,7 @@ header.nav{position:sticky;top:0;z-index:70;background:rgba(7,5,16,.86);backdrop
 .join-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:2.6rem;align-items:start}
 form.card{padding:1.9rem}
 .field{margin-bottom:1.15rem}
+.field-hint{margin:.5rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
 label{display:block;font-weight:700;margin-bottom:.35rem}
 input,select,textarea{width:100%;background:rgba(7,5,16,.65);border:1px solid var(--line);border-radius:13px;color:var(--text);padding:.8rem 1rem;font-size:1.05rem}
 input::placeholder,textarea::placeholder{color:#8f87bd}
@@ -851,7 +852,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <p class="kicker">Beitreten</p>
         <h2>Bereit für die nächste Runde?</h2>
         <p class="muted">Du musst kein Profi sein. Wenn du Lust auf Teamplay, regelmäßige Runden und eine entspannte Community hast, bist du hier richtig.</p>
-        <p class="muted"><strong style="color:#bae6fd">So läuft es:</strong> Füll das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, und Eminence prüft deine Bewerbung persönlich. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
+        <p class="muted"><strong style="color:#bae6fd">So läuft es:</strong> Füll das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, und Eminence prüft deine Bewerbung persönlich – er entscheidet über Annahme und deine Rolle. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
         <div class="socials">
           <button class="btn btn-ghost btn-small" type="button" id="discordBtn">Discord</button>
           <button class="btn btn-ghost btn-small" type="button" id="socialBtn">Socials</button>
@@ -883,12 +884,13 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         </div>
         <div class="field">
           <label for="role">Gewünschte Rolle</label>
-          <select id="role" name="role">
+          <select id="role" name="role" aria-describedby="roleHint">
             <option>Member</option>
             <option>Elite</option>
             <option>Co-Leader</option>
             <option>Weiß ich noch nicht</option>
           </select>
+          <p class="field-hint" id="roleHint">Nur ein Wunsch – Eminence entscheidet, welche Rolle du bekommst: Member, Elite oder Co-Leader.</p>
         </div>
         <div class="field">
           <label for="message">Nachricht an den Clan</label>
@@ -938,7 +940,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       </div>
       <details class="reveal">
         <summary>Wie trete ich bei?</summary>
-        <p>Füll oben das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, Eminence prüft deine Bewerbung und entscheidet, ob du angenommen wirst. Danach spielen wir ein paar Probe-Runden zusammen – und erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
+        <p>Füll oben das Formular aus und schick deine Bewerbung direkt ab. Du bekommst eine Bestätigungs-Email, Eminence prüft deine Bewerbung und entscheidet, ob du angenommen wirst und welche Rolle du bekommst. Danach spielen wir ein paar Probe-Runden zusammen – und erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.</p>
       </details>
       <details class="reveal">
         <summary>Kann ich mit jeder Plattform beitreten?</summary>
