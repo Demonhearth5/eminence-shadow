@@ -366,6 +366,7 @@ input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
 }
 /* Musik-Button unten rechts: Clan-Night-Song an/aus */
 .music-dock{position:fixed;right:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
+.music-dock[hidden]{display:none}
 .music-btn{display:inline-flex;align-items:center;gap:.6rem;min-height:52px;padding:.45rem 1.05rem .45rem .5rem;border-radius:999px;border:1px solid rgba(167,139,250,.6);background:linear-gradient(150deg,rgba(36,26,94,.94),rgba(10,7,28,.94));color:var(--text);font:inherit;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 24px rgba(124,58,237,.4);backdrop-filter:blur(10px);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
 .music-btn:hover{border-color:var(--cyan);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 30px rgba(56,189,248,.5)}
 .music-btn:active{transform:scale(.97)}
@@ -1311,8 +1312,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
 </footer>
 
 <!-- Musik-Button: Clan-Night-Song unten rechts. EIN Antippen startet den
-     Song sofort, nochmal antippen stoppt ihn. Kein Player-Panel. -->
-<div class="music-dock">
+     Song sofort, nochmal antippen stoppt ihn. Kein Player-Panel.
+     Vorerst nur für den Admin (Eminence) sichtbar: Das Dock startet
+     versteckt und wird erst eingeblendet, wenn ein Admin-Profil
+     (is_admin = true) angemeldet ist. Für alle anderen Besucher und
+     Mitglieder bleibt der Button unsichtbar. -->
+<div class="music-dock" id="musicDock" hidden>
   <div class="music-frame" id="musicFrame" aria-hidden="true"></div>
   <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Bye Bye Bye von *NSYNC abspielen">
     <span class="note" aria-hidden="true">
@@ -1328,7 +1333,13 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
 var btn = document.getElementById("musicBtn");
 var frame = document.getElementById("musicFrame");
 var stateLabel = document.getElementById("musicState");
+var dock = document.getElementById("musicDock");
 if (!btn || !frame) return;
+/* Admin-Gate: Button nur für Eminence (Profil is_admin = true). Startet
+   versteckt; das Supabase-Skript meldet jeden Login-Status per
+   "es-auth"-Event mit dem Profil. Ohne Admin-Profil bleibt der Button
+   unsichtbar und unbenutzbar. */
+var adminAllowed = false;
 
 /* Offizielles YouTube-Musikvideo über die IFrame-API. Der Player wird erst
    beim ersten Antippen erzeugt – direkt im Klick-Handler, mit autoplay=1
@@ -1466,11 +1477,24 @@ function stopMusic(){
 }
 
 btn.addEventListener("click", function(){
+  if (!adminAllowed) return; /* nur Admin darf den Song starten */
   if (wantPlay) stopMusic(); else startMusic();
 });
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && wantPlay) stopMusic();
 });
+
+/* Sichtbarkeit an den Login-Status koppeln: Admin angemeldet = Button da,
+   sonst weg (und laufende Musik stoppt, z. B. beim Abmelden). */
+function applyAdminGate(profile){
+  adminAllowed = !!(profile && profile.is_admin);
+  if (dock) dock.hidden = !adminAllowed;
+  if (!adminAllowed && wantPlay) stopMusic();
+}
+document.addEventListener("es-auth", function(e){
+  applyAdminGate(e && e.detail ? e.detail.profile : null);
+});
+if (window.ES) applyAdminGate(window.ES.profile);
 })();
 </script>
 
