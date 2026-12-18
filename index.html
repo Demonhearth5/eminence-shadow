@@ -1571,17 +1571,17 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   }
 
   // Direktversand an Eminence, robust gegen Server-Hänger, zwei unabhängige Wege:
-  // Weg 1: FormSubmit-AJAX an den Alias-Endpunkt, bis zu 3 Versuche,
-  //        25 Sekunden Timeout pro Versuch, Pausen von 3 und 6 Sekunden.
+  // Weg 1: FormSubmit-AJAX an den Alias-Endpunkt, nur EIN Versuch
+  //        mit 15 Sekunden Timeout, keine Wiederholungen.
   //        Mit eigenem Bild als multipart FormData, Bild im Feld "attachment".
-  // Weg 2: Web3Forms (öffentlicher Access-Key), falls Weg 1 komplett fehlschlägt,
+  // Weg 2: Web3Forms (öffentlicher Access-Key), sofort falls Weg 1 fehlschlägt,
   //        ebenfalls mit Anhang; lehnt der Dienst den Anhang ab, geht dieselbe
   //        Nachricht ohne Anhang raus, mit Hinweis-Feld "eigenes_bild".
   // Erst wenn auch Weg 2 fehlschlägt, zeigt das Formular seinen Kopier-Fallback.
   // Löst mit "formsubmit" oder "web3forms" auf, je nachdem, welcher Weg geklappt hat.
-  function postWithTimeout(url, options) {
+  function postWithTimeout(url, options, timeoutMs) {
     var controller = window.AbortController ? new AbortController() : null;
-    var timer = controller ? setTimeout(function(){ controller.abort(); }, 25000) : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, timeoutMs || 25000) : null;
     if (controller) options.signal = controller.signal;
     return fetch(url, options)
       .then(function(res){
@@ -1596,12 +1596,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         throw err;
       });
   }
-  function postJsonWithTimeout(url, payload) {
+  function postJsonWithTimeout(url, payload, timeoutMs) {
     return postWithTimeout(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(payload)
-    });
+    }, timeoutMs);
   }
   function buildFormData(payload, attachment) {
     var formData = new FormData();
@@ -1613,32 +1613,27 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     if (attachment) formData.append("attachment", attachment.blob, attachment.filename);
     return formData;
   }
-  function postFormDataWithTimeout(url, payload, attachment) {
+  function postFormDataWithTimeout(url, payload, attachment, timeoutMs) {
     // Kein eigener Content-Type: der Browser setzt multipart/form-data mit Boundary.
     return postWithTimeout(url, {
       method: "POST",
       headers: { "Accept": "application/json" },
       body: buildFormData(payload, attachment)
-    });
+    }, timeoutMs);
   }
   function sendFormWithRetry(payload, web3Payload, onAttempt, attachment) {
-    var pauses = [3000, 6000];
-    function attempt(n) {
-      if (onAttempt) onAttempt(n, 3);
-      var request = attachment
-        ? postFormDataWithTimeout(
-            "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload, attachment)
-        : postJsonWithTimeout(
-            "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload);
-      return request.then(function(){
-        return "formsubmit";
-      }, function(err){
-        if (n < 3) {
-          return new Promise(function(resolve){ setTimeout(resolve, pauses[n - 1]); })
-            .then(function(){ return attempt(n + 1); });
-        }
-        // Weg 1 ist komplett fehlgeschlagen: zweiter, unabhängiger Sende-Weg.
-        if (onAttempt) onAttempt("web3forms", 3);
+    // Weg 1: genau ein FormSubmit-Versuch (15 Sekunden Timeout).
+    if (onAttempt) onAttempt(1, 1);
+    var request = attachment
+      ? postFormDataWithTimeout(
+          "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload, attachment, 15000)
+      : postJsonWithTimeout(
+          "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload, 15000);
+    return request.then(function(){
+      return "formsubmit";
+    }, function(err){
+        // Weg 1 ist fehlgeschlagen: sofort Methode 2 (Web3Forms).
+        if (onAttempt) onAttempt("web3forms", 1);
         var web3 = {
           access_key: "f99e6e2c-37fc-408f-843e-5f9a46fc4358",
           from_name: "Eminence Shadow Website"
@@ -1662,9 +1657,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
             return postJsonWithTimeout("https://api.web3forms.com/submit", web3WithoutImage)
               .then(function(){ return "web3forms"; });
           });
-      });
-    }
-    return attempt(1);
+    });
   }
 
   // Beitrittsformular: Direktversand per Email an Eminence.
@@ -1773,10 +1766,6 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         if (n === "web3forms") {
           joinSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           formMsg.textContent = "Deine Bewerbung wird gesendet … zweiter Sende-Weg";
-          formMsg.classList.add("show");
-        } else if (n > 1) {
-          joinSubmitBtn.textContent = "Wird gesendet … Versuch " + n + " von " + total;
-          formMsg.textContent = "Deine Bewerbung wird gesendet … Versuch " + n + " von " + total;
           formMsg.classList.add("show");
         }
       }, attachment).then(function(route){
@@ -1915,10 +1904,6 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         if (n === "web3forms") {
           cardSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           cardFormMsg.textContent = "Deine Anfrage wird gesendet … zweiter Sende-Weg";
-          cardFormMsg.classList.add("show");
-        } else if (n > 1) {
-          cardSubmitBtn.textContent = "Wird gesendet … Versuch " + n + " von " + total;
-          cardFormMsg.textContent = "Deine Anfrage wird gesendet … Versuch " + n + " von " + total;
           cardFormMsg.classList.add("show");
         }
       }, attachment).then(function(){
@@ -2101,10 +2086,6 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         if (n === "web3forms") {
           studioSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           studioMsg.textContent = "Deine Karte wird zur Bestätigung gesendet … zweiter Sende-Weg";
-          studioMsg.classList.add("show");
-        } else if (n > 1) {
-          studioSubmitBtn.textContent = "Wird gesendet … Versuch " + n + " von " + total;
-          studioMsg.textContent = "Deine Karte wird zur Bestätigung gesendet … Versuch " + n + " von " + total;
           studioMsg.classList.add("show");
         }
       }, attachment).then(function(){
