@@ -140,6 +140,17 @@ header.nav{position:sticky;top:0;z-index:70;background:rgba(7,5,16,.86);backdrop
 .member{text-align:left}
 .member .avatar{width:64px;height:64px;flex-basis:64px;font-size:1.25rem;border-radius:18px;margin-bottom:1rem}
 .member.leader{border-color:rgba(103,232,249,.55);box-shadow:0 0 30px rgba(56,189,248,.18)}
+.member.admin{position:relative;overflow:hidden;background:radial-gradient(320px 220px at 50% -10%,rgba(124,58,237,.55),transparent 70%),linear-gradient(170deg,#241a5e,var(--panel) 72%);border-color:rgba(167,139,250,.75);box-shadow:0 0 0 1px rgba(103,232,249,.35),0 18px 44px rgba(0,0,0,.5),0 0 38px rgba(124,58,237,.45)}
+.member.admin::after{content:"";position:absolute;inset:0;border-radius:var(--radius);padding:1px;background:linear-gradient(160deg,rgba(103,232,249,.85),transparent 42%,rgba(232,121,249,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.member.admin .avatar{width:76px;height:76px;flex-basis:76px;font-size:1.45rem;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 30%,#2a1c66 52%,#05030d);border-color:rgba(167,139,250,.9);color:#ddd6fe;box-shadow:0 0 34px rgba(139,92,246,.85),inset 0 0 22px rgba(124,58,237,.6)}
+.member.admin h3{font-size:1.4rem;text-transform:uppercase;text-shadow:0 0 20px rgba(139,92,246,.75)}
+.admin-pill{display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.34rem .95rem;border-radius:999px;background:linear-gradient(120deg,#f59e0b,#facc15);color:#1c1206;font-family:"Orbitron",sans-serif;font-weight:900;font-size:.86rem;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 22px rgba(250,204,21,.45)}
+.admin-pill svg{width:17px;height:17px;fill:#1c1206}
+.member-facts{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;gap:.5rem}
+.member-facts li{display:flex;flex-wrap:wrap;gap:.15rem .8rem;justify-content:space-between;align-items:baseline;background:rgba(7,5,16,.55);border:1px solid rgba(167,139,250,.4);border-radius:13px;padding:.55rem .85rem}
+.member-facts span{color:var(--faint);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.84rem}
+.member-facts b{color:#fff;text-align:right}
+.member-motto{margin-top:1.05rem;text-align:center;font-style:italic}
 .role{color:var(--cyan);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.85rem}
 .placeholder-tag{display:inline-block;margin-top:.8rem;padding:.1rem .6rem;border-radius:999px;border:1px dashed rgba(167,139,250,.55);color:var(--muted);font-size:.9rem;font-weight:600;text-decoration:none}
 
@@ -478,12 +489,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <p class="muted">Unser Clan-Tag ist [ES]. Neue Schatten erscheinen hier, sobald Eminence ihre Bewerbung angenommen hat. Offene Positionen warten auf neue Mitglieder – bewirb dich und werde Teil der Armee.</p>
       </div>
       <div class="grid grid-4">
-        <article class="card member leader reveal">
-          <div class="avatar" aria-hidden="true">E</div>
-          <p class="role">Leader</p>
+        <article class="card member leader admin reveal">
+          <div class="avatar" aria-hidden="true">ES</div>
+          <p class="role">Admin · Leader</p>
           <h3>[ES] Eminence</h3>
           <p class="muted">Gründer und Anführer des Clans. Hält die Truppe zusammen und gibt die Richtung vor.</p>
-          <span class="placeholder-tag">Gründer</span>
+          <span class="admin-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 7.5 12 12 5.5 16.5 12 21 8.5 19.4 18H4.6L3 8.5Zm1.8 11.5h14.4v1.6H4.8V20Z"/></svg>Admin · Gründer</span>
+          <ul class="member-facts">
+            <li><span>Hauptspiel</span><b>Fortnite</b></li>
+            <li><span>Plattform</span><b>Mehrere Plattformen · Crossplay</b></li>
+            <li><span>Clan</span><b>Eminence Shadow</b></li>
+          </ul>
+          <p class="member-motto spruch">Aus dem Schatten. Für den Sieg.</p>
         </article>
         <article class="card member reveal">
           <div class="avatar" aria-hidden="true">?</div>
