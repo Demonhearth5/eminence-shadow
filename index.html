@@ -173,6 +173,16 @@ header.nav{position:sticky;top:0;z-index:70;background:rgba(7,5,16,.86);backdrop
 @media (max-width:860px){.studio-grid{grid-template-columns:1fr}.studio-preview{position:static}}
 @media (max-width:520px){.style-grid{grid-template-columns:1fr 1fr 1fr;gap:.5rem}.style-option span{font-size:.88rem;padding:.45rem .3rem}}
 
+/* Eigenes Bild importieren (Bewerbung, Karten-Studio, Karte anpassen) */
+input[type="file"]{cursor:pointer}
+input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05rem;border:0;border-radius:999px;background:linear-gradient(120deg,var(--violet),#2563eb);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.upload-preview{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-top:.85rem}
+.upload-preview[hidden]{display:none}
+.upload-preview img{width:118px;height:93px;object-fit:cover;border-radius:13px;border:1px solid rgba(103,232,249,.55);box-shadow:0 0 22px rgba(56,189,248,.28)}
+.upload-meta{margin:0 0 .55rem;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.copy-image-hint{margin:.7rem 0 0;color:#bae6fd;font-weight:700;line-height:1.45}
+.copy-image-hint[hidden]{display:none}
+
 /* Games */
 .game-art{height:150px;border-radius:16px;margin:-.4rem -.4rem 1.1rem;position:relative;overflow:hidden;border:1px solid var(--line)}
 .game-art::before{content:"";position:absolute;inset:0;background:
@@ -647,12 +657,25 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
                 <label for="studioImageWish">Eigener Bildwunsch (KI erstellt ihn nach Eminences Bestätigung)</label>
                 <textarea id="studioImageWish" name="bildwunsch_ki" maxlength="280" placeholder="Optional: Beschreib dein Wunschbild, z. B. Schatten-Krieger mit violetten Augen und Nebel" style="min-height:88px"></textarea>
               </div>
+              <div class="field">
+                <label for="studioOwnImage">Eigenes Bild importieren</label>
+                <input id="studioOwnImage" name="eigenes_bild_datei" type="file" accept="image/*" aria-describedby="studioOwnImageHint">
+                <p class="field-hint" id="studioOwnImageHint">Optional. Dein Bild kommt erst nach Eminences Bestätigung auf deine Karte. Es ersetzt in der Vorschau das Stil-Bild – der gewählte Stil bleibt als Alternative.</p>
+                <div class="upload-preview" id="studioOwnImagePreview" hidden>
+                  <img id="studioOwnImageImg" alt="Vorschau deines eigenen Kartenbilds">
+                  <div>
+                    <p class="upload-meta" id="studioOwnImageMeta" aria-live="polite"></p>
+                    <button class="btn btn-ghost btn-small" type="button" id="studioOwnImageRemove">Bild entfernen</button>
+                  </div>
+                </div>
+              </div>
               <input type="text" id="studioHoneypot" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
               <button class="btn btn-primary" type="submit" id="studioSubmitBtn" style="width:100%">Karte zur Bestätigung senden</button>
               <p class="muted" style="font-size:.95rem;margin-top:.8rem">Du erstellst deine Karte selbst – Eminence bestätigt sie persönlich. Erst nach seiner Bestätigung erscheint sie im Mitglieder-Bereich.</p>
               <div class="app-box" id="studioBox" hidden>
                 <strong>Direktversand nicht geklappt – kein Problem.</strong>
                 <p class="muted" style="margin:.3rem 0 0">Kopier deine Karten-Angaben und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord). Er bestätigt deine Karte persönlich, erst danach erscheint sie im Mitglieder-Bereich.</p>
+                <p class="copy-image-hint" id="studioCopyImageHint" hidden>Dein Bild kann hier nicht mitkopiert werden – schick es Eminence per WhatsApp.</p>
                 <label for="studioText" style="margin-top:.8rem">Karten-Angaben</label>
                 <textarea id="studioText" readonly></textarea>
                 <button class="btn btn-primary" type="button" id="copyStudioBtn" style="width:100%">Karten-Angaben kopieren</button>
@@ -715,12 +738,25 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
             <textarea id="cardImageWish" name="bildwunsch_ki" maxlength="280" placeholder="z. B. Schatten-Krieger mit violetten Augen und violett-blauem Nebel" style="min-height:88px"></textarea>
             <p class="field-hint">Die Änderung wird mit KI erstellt und erst nach Eminences Bestätigung übernommen.</p>
           </div>
+          <div class="field">
+            <label for="cardOwnImage">Eigenes Bild importieren</label>
+            <input id="cardOwnImage" name="eigenes_bild_datei" type="file" accept="image/*" aria-describedby="cardOwnImageHint">
+            <p class="field-hint" id="cardOwnImageHint">Optional. Dein Bild kommt erst nach Eminences Bestätigung auf deine Karte.</p>
+            <div class="upload-preview" id="cardOwnImagePreview" hidden>
+              <img id="cardOwnImageImg" alt="Vorschau deines eigenen Kartenbilds">
+              <div>
+                <p class="upload-meta" id="cardOwnImageMeta" aria-live="polite"></p>
+                <button class="btn btn-ghost btn-small" type="button" id="cardOwnImageRemove">Bild entfernen</button>
+              </div>
+            </div>
+          </div>
           <input type="text" id="cardHoneypot" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
           <button class="btn btn-primary" type="submit" id="cardEditSubmitBtn" style="width:100%">Änderung anfragen</button>
           <p class="muted" style="font-size:.95rem;margin-top:.8rem">Deine Anfrage geht direkt an Eminence. Du bekommst eine Bestätigungs-Email – deine Karte wird erst nach seiner Bestätigung angepasst.</p>
           <div class="app-box" id="cardChangeBox" hidden>
             <strong>Direktversand nicht geklappt – kein Problem.</strong>
             <p class="muted" style="margin:.3rem 0 0">Kopier deine Anfrage und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord). Er bestätigt sie persönlich, erst danach wird deine Karte angepasst.</p>
+            <p class="copy-image-hint" id="cardCopyImageHint" hidden>Dein Bild kann hier nicht mitkopiert werden – schick es Eminence per WhatsApp.</p>
             <label for="cardChangeText" style="margin-top:.8rem">Anfragetext</label>
             <textarea id="cardChangeText" readonly></textarea>
             <button class="btn btn-primary" type="button" id="copyCardChangeBtn" style="width:100%">Anfrage kopieren</button>
@@ -1134,6 +1170,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
             <textarea id="joinCardImage" name="karten_bildwunsch_ki" maxlength="280" placeholder="z. B. Schatten-Krieger mit violetten Augen und violett-blauem Nebel" style="min-height:88px"></textarea>
             <p class="field-hint">Nach deiner Annahme erstellt unsere KI deine Spielerkarte aus deinen Angaben. Eminence bestätigt sie, bevor sie auf die Seite kommt.</p>
           </div>
+          <div class="field">
+            <label for="joinCardOwnImage">Eigenes Bild importieren</label>
+            <input id="joinCardOwnImage" name="eigenes_bild_datei" type="file" accept="image/*" aria-describedby="joinCardOwnImageHint">
+            <p class="field-hint" id="joinCardOwnImageHint">Optional. Dein Bild kommt erst nach Eminences Bestätigung auf deine Karte.</p>
+            <div class="upload-preview" id="joinCardOwnImagePreview" hidden>
+              <img id="joinCardOwnImageImg" alt="Vorschau deines eigenen Kartenbilds">
+              <div>
+                <p class="upload-meta" id="joinCardOwnImageMeta" aria-live="polite"></p>
+                <button class="btn btn-ghost btn-small" type="button" id="joinCardOwnImageRemove">Bild entfernen</button>
+              </div>
+            </div>
+          </div>
         </fieldset>
         <input type="text" id="honeypot" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
         <button class="btn btn-primary" type="submit" id="joinSubmitBtn" style="width:100%">Bewerbung senden</button>
@@ -1141,6 +1189,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         <div class="app-box" id="applicationBox" hidden>
           <strong>Direktversand nicht geklappt – kein Problem.</strong>
           <p class="muted" style="margin:.3rem 0 0">Kopier deine Bewerbung und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord). Er prüft sie und entscheidet, ob du in die Schattenarmee kommst.</p>
+          <p class="copy-image-hint" id="applicationCopyImageHint" hidden>Dein Bild kann hier nicht mitkopiert werden – schick es Eminence per WhatsApp.</p>
           <label for="applicationText" style="margin-top:.8rem">Bewerbungstext</label>
           <textarea id="applicationText" readonly></textarea>
           <button class="btn btn-primary" type="button" id="copyApplicationBtn" style="width:100%">Bewerbung kopieren</button>
@@ -1371,20 +1420,168 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   document.getElementById("shareWhatsAppBtn").href =
     "https://wa.me/?text=" + encodeURIComponent(inviteText);
 
+  // Eigenes Bild importieren: Vorschau sofort, dann clientseitig auf
+  // max. 1200px Kantenlänge und JPEG komprimieren (Ziel unter ~1 MB),
+  // damit es als Email-Anhang mitgesendet werden kann.
+  function formatFileSize(bytes) {
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1).replace(".", ",") + " MB";
+  }
+  function loadImageForCanvas(file) {
+    function viaImgElement() {
+      return new Promise(function(resolve, reject){
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function(){ URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+        img.src = url;
+      });
+    }
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: "from-image" })
+        .catch(function(){ return createImageBitmap(file); })
+        .catch(viaImgElement);
+    }
+    return viaImgElement();
+  }
+  function canvasToJpeg(canvas, quality) {
+    return new Promise(function(resolve, reject){
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob){
+          if (blob) resolve(blob); else reject(new Error("jpeg failed"));
+        }, "image/jpeg", quality);
+      } else {
+        try {
+          var dataUrl = canvas.toDataURL("image/jpeg", quality);
+          var binary = atob(dataUrl.split(",")[1]);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          resolve(new Blob([bytes], { type: "image/jpeg" }));
+        } catch (err) { reject(err); }
+      }
+    });
+  }
+  function compressImageToJpeg(file) {
+    return loadImageForCanvas(file).then(function(img){
+      var width = img.naturalWidth || img.width;
+      var height = img.naturalHeight || img.height;
+      if (!width || !height) throw new Error("image size unknown");
+      function render(scale) {
+        var targetWidth = Math.max(1, Math.round(width * scale));
+        var targetHeight = Math.max(1, Math.round(height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#0b0721"; // JPEG kennt keine Transparenz: dunkler Karten-Hintergrund
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        var qualities = [0.85, 0.75, 0.65, 0.55, 0.45];
+        function tryQuality(index) {
+          return canvasToJpeg(canvas, qualities[index]).then(function(blob){
+            if (blob.size <= 950 * 1024 || index === qualities.length - 1) {
+              return { blob: blob, width: targetWidth, height: targetHeight };
+            }
+            return tryQuality(index + 1);
+          });
+        }
+        return tryQuality(0);
+      }
+      var scale = Math.min(1, 1200 / Math.max(width, height));
+      return render(scale).then(function(result){
+        if (result.blob.size > 1024 * 1024 && Math.max(result.width, result.height) > 700) {
+          return render(scale * 0.75); // immer noch zu groß: einmal kleiner rendern
+        }
+        return result;
+      });
+    });
+  }
+  // Verwaltet ein Upload-Feld: Auswahl, Vorschau, Entfernen, komprimierter Anhang.
+  function createImageUpload(options) {
+    var input = document.getElementById(options.inputId);
+    var preview = document.getElementById(options.previewId);
+    var previewImg = document.getElementById(options.imgId);
+    var meta = document.getElementById(options.metaId);
+    var removeBtn = document.getElementById(options.removeId);
+    var state = { blob: null, url: null, fileName: "", ready: null, token: 0 };
+    function notify() { if (options.onChange) options.onChange(); }
+    function clear() {
+      state.token++;
+      state.blob = null;
+      state.fileName = "";
+      state.ready = null;
+      if (state.url) { URL.revokeObjectURL(state.url); state.url = null; }
+      input.value = "";
+      previewImg.removeAttribute("src");
+      meta.textContent = "";
+      preview.hidden = true;
+      notify();
+    }
+    input.addEventListener("change", function(){
+      var file = input.files && input.files[0];
+      if (!file) { clear(); return; }
+      if (file.type.indexOf("image/") !== 0) {
+        clear();
+        if (options.onError) options.onError("Das ist kein Bild – wähl bitte eine Bilddatei (z. B. JPG oder PNG) oder sende ohne eigenes Bild.");
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        clear();
+        if (options.onError) options.onError("Dein Bild ist zu groß (über 25 MB) – wähl bitte ein kleineres Bild oder sende ohne eigenes Bild.");
+        return;
+      }
+      var token = ++state.token;
+      state.blob = null;
+      state.fileName = file.name || "eigenes-bild";
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.url = URL.createObjectURL(file);
+      previewImg.src = state.url; // Vorschau sofort, noch vor der Komprimierung
+      meta.textContent = state.fileName + " · Bild wird vorbereitet …";
+      preview.hidden = false;
+      notify();
+      state.ready = compressImageToJpeg(file).then(function(result){
+        if (token !== state.token) return null;
+        state.blob = result.blob;
+        meta.textContent = state.fileName + " · " + result.width + "×" + result.height +
+          " · " + formatFileSize(result.blob.size) + " · wird als Anhang mitgesendet";
+        return result.blob;
+      }, function(){
+        if (token !== state.token) return null;
+        clear();
+        if (options.onError) options.onError("Dieses Bild konnte nicht gelesen werden – wähl bitte ein anderes Bild (JPG oder PNG) oder sende ohne eigenes Bild.");
+        return null;
+      });
+    });
+    removeBtn.addEventListener("click", clear);
+    return {
+      hasImage: function(){ return !!state.url; },
+      previewUrl: function(){ return state.url; },
+      clear: clear,
+      // Löst mit { blob, filename } auf (oder null ohne Bild / bei Lesefehler).
+      getAttachment: function(gamerName) {
+        var ready = state.ready || Promise.resolve(state.blob);
+        return ready.then(function(blob){
+          if (!blob) return null;
+          var safeName = String(gamerName || "").replace(/[^a-zA-Z0-9_-]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "mitglied";
+          return { blob: blob, filename: "karte-" + safeName + ".jpg" };
+        });
+      }
+    };
+  }
+
   // Direktversand an Eminence, robust gegen Server-Hänger, zwei unabhängige Wege:
   // Weg 1: FormSubmit-AJAX an den Alias-Endpunkt, bis zu 3 Versuche,
   //        25 Sekunden Timeout pro Versuch, Pausen von 3 und 6 Sekunden.
-  // Weg 2: Web3Forms (öffentlicher Access-Key), falls Weg 1 komplett fehlschlägt.
+  //        Mit eigenem Bild als multipart FormData, Bild im Feld "attachment".
+  // Weg 2: Web3Forms (öffentlicher Access-Key), falls Weg 1 komplett fehlschlägt,
+  //        ebenfalls mit Anhang; lehnt der Dienst den Anhang ab, geht dieselbe
+  //        Nachricht ohne Anhang raus, mit Hinweis-Feld "eigenes_bild".
   // Erst wenn auch Weg 2 fehlschlägt, zeigt das Formular seinen Kopier-Fallback.
   // Löst mit "formsubmit" oder "web3forms" auf, je nachdem, welcher Weg geklappt hat.
-  function postJsonWithTimeout(url, payload) {
+  function postWithTimeout(url, options) {
     var controller = window.AbortController ? new AbortController() : null;
     var timer = controller ? setTimeout(function(){ controller.abort(); }, 25000) : null;
-    var options = {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
-    };
     if (controller) options.signal = controller.signal;
     return fetch(url, options)
       .then(function(res){
@@ -1399,13 +1596,41 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         throw err;
       });
   }
-  function sendFormWithRetry(payload, web3Payload, onAttempt) {
+  function postJsonWithTimeout(url, payload) {
+    return postWithTimeout(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  }
+  function buildFormData(payload, attachment) {
+    var formData = new FormData();
+    for (var key in payload) {
+      if (Object.prototype.hasOwnProperty.call(payload, key)) {
+        formData.append(key, payload[key] == null ? "" : String(payload[key]));
+      }
+    }
+    if (attachment) formData.append("attachment", attachment.blob, attachment.filename);
+    return formData;
+  }
+  function postFormDataWithTimeout(url, payload, attachment) {
+    // Kein eigener Content-Type: der Browser setzt multipart/form-data mit Boundary.
+    return postWithTimeout(url, {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: buildFormData(payload, attachment)
+    });
+  }
+  function sendFormWithRetry(payload, web3Payload, onAttempt, attachment) {
     var pauses = [3000, 6000];
     function attempt(n) {
       if (onAttempt) onAttempt(n, 3);
-      return postJsonWithTimeout(
-        "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload
-      ).then(function(){
+      var request = attachment
+        ? postFormDataWithTimeout(
+            "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload, attachment)
+        : postJsonWithTimeout(
+            "https://formsubmit.co/ajax/b69b15a133788c714322b00201e695fc", payload);
+      return request.then(function(){
         return "formsubmit";
       }, function(err){
         if (n < 3) {
@@ -1421,8 +1646,22 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         for (var key in web3Payload) {
           if (Object.prototype.hasOwnProperty.call(web3Payload, key)) web3[key] = web3Payload[key];
         }
-        return postJsonWithTimeout("https://api.web3forms.com/submit", web3)
-          .then(function(){ return "web3forms"; });
+        if (!attachment) {
+          return postJsonWithTimeout("https://api.web3forms.com/submit", web3)
+            .then(function(){ return "web3forms"; });
+        }
+        return postFormDataWithTimeout("https://api.web3forms.com/submit", web3, attachment)
+          .then(function(){ return "web3forms"; })
+          .catch(function(){
+            // Anhang wurde abgelehnt: ohne Anhang senden, Bild per WhatsApp nachreichen.
+            var web3WithoutImage = {};
+            for (var k in web3) {
+              if (Object.prototype.hasOwnProperty.call(web3, k)) web3WithoutImage[k] = web3[k];
+            }
+            web3WithoutImage.eigenes_bild = "ja – Bild bitte per WhatsApp an Eminence schicken";
+            return postJsonWithTimeout("https://api.web3forms.com/submit", web3WithoutImage)
+              .then(function(){ return "web3forms"; });
+          });
       });
     }
     return attempt(1);
@@ -1436,6 +1675,20 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   var applicationText = document.getElementById("applicationText");
   var joinSubmitBtn = document.getElementById("joinSubmitBtn");
   var joinSending = false;
+  var joinUpload = createImageUpload({
+    inputId: "joinCardOwnImage",
+    previewId: "joinCardOwnImagePreview",
+    imgId: "joinCardOwnImageImg",
+    metaId: "joinCardOwnImageMeta",
+    removeId: "joinCardOwnImageRemove",
+    onChange: function(){
+      if (!joinUpload.hasImage()) document.getElementById("applicationCopyImageHint").hidden = true;
+    },
+    onError: function(message){
+      formMsg.textContent = message;
+      formMsg.classList.add("show");
+    }
+  });
   form.addEventListener("submit", function(e){
     e.preventDefault();
     if (joinSending) return;
@@ -1449,6 +1702,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     var cardSlogan = document.getElementById("joinCardSlogan").value.trim();
     var cardAbout = document.getElementById("joinCardAbout").value.trim();
     var cardImage = document.getElementById("joinCardImage").value.trim();
+    var wantsImage = joinUpload.hasImage();
     if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0) {
       formMsg.textContent = "Fast geschafft: Trag bitte deinen Gamer-Namen und eine gültige Email-Adresse ein – dorthin geht deine Bestätigung.";
       formMsg.classList.add("show");
@@ -1463,10 +1717,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       "Plattform: " + platform + "\n" +
       "Gewünschte Rolle: " + role +
       (message ? "\nNachricht: " + message : "") +
-      ((cardSlogan || cardAbout || cardImage) ? "\n— Deine Spielerkarte (optional) —" : "") +
+      ((cardSlogan || cardAbout || cardImage || wantsImage) ? "\n— Deine Spielerkarte (optional) —" : "") +
       (cardSlogan ? "\nSlogan: " + cardSlogan : "") +
       (cardAbout ? "\nKurzbeschreibung: " + cardAbout : "") +
-      (cardImage ? "\nBildwunsch für KI: " + cardImage : "");
+      (cardImage ? "\nBildwunsch für KI: " + cardImage : "") +
+      (wantsImage ? "\nEigenes Bild: ja – kann nicht mitkopiert werden, bitte per WhatsApp an Eminence schicken" : "");
+    document.getElementById("applicationCopyImageHint").hidden = !wantsImage;
     document.getElementById("whatsAppApplicationBtn").href =
       "https://wa.me/?text=" + encodeURIComponent(applicationText.value);
     joinSending = true;
@@ -1474,7 +1730,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     joinSubmitBtn.textContent = "Wird gesendet …";
     formMsg.textContent = "Deine Bewerbung wird gesendet …";
     formMsg.classList.add("show");
-    sendFormWithRetry({
+    var joinPayload = {
         name: name,
         email: email,
         hauptspiel: game,
@@ -1489,7 +1745,8 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         _captcha: "false",
         _honey: "",
         _autoresponse: "Willkommen bei Eminence Shadow, " + name + "! Deine Bewerbung ist bei uns eingegangen. Eminence prüft sie persönlich und meldet sich bei dir. Erst nach seiner Annahme erscheinst du im Mitglieder-Bereich. Aus dem Schatten. Für den Sieg. [ES] – https://eminence-shadow.vercel.app"
-      }, {
+      };
+    var joinWeb3Payload = {
         subject: "Neue Bewerbung: " + name + " – Eminence Shadow",
         replyto: email,
         name: name,
@@ -1501,7 +1758,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         karten_slogan: cardSlogan,
         karten_beschreibung: cardAbout,
         karten_bildwunsch_ki: cardImage
-      }, function(n, total){
+      };
+    if (wantsImage) {
+      joinPayload.eigenes_bild = "ja – als Anhang mitgesendet";
+      joinWeb3Payload.eigenes_bild = "ja – als Anhang mitgesendet";
+    }
+    joinUpload.getAttachment(name).then(function(attachment){
+      if (wantsImage && !attachment) {
+        formMsg.textContent = "Dein Bild konnte nicht vorbereitet werden – wähl bitte ein anderes Bild (JPG oder PNG) oder entferne es und sende ohne Bild.";
+        formMsg.classList.add("show");
+        return null;
+      }
+      return sendFormWithRetry(joinPayload, joinWeb3Payload, function(n, total){
         if (n === "web3forms") {
           joinSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           formMsg.textContent = "Deine Bewerbung wird gesendet … zweiter Sende-Weg";
@@ -1511,14 +1779,16 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           formMsg.textContent = "Deine Bewerbung wird gesendet … Versuch " + n + " von " + total;
           formMsg.classList.add("show");
         }
-      }).then(function(route){
-      if (window.__pzMarkApplied) window.__pzMarkApplied();
-      form.reset();
-      applicationBox.hidden = true;
-      formMsg.textContent = route === "web3forms"
-        ? "Bewerbung gesendet! Eminence prüft deine Bewerbung – erst nach seiner Annahme erscheinst du im Mitglieder-Bereich."
-        : "Bewerbung gesendet! Du bekommst eine Bestätigungs-Email. Eminence prüft deine Bewerbung – erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.";
-      formMsg.classList.add("show");
+      }, attachment).then(function(route){
+        if (window.__pzMarkApplied) window.__pzMarkApplied();
+        form.reset();
+        joinUpload.clear();
+        applicationBox.hidden = true;
+        formMsg.textContent = route === "web3forms"
+          ? "Bewerbung gesendet! Eminence prüft deine Bewerbung – erst nach seiner Annahme erscheinst du im Mitglieder-Bereich."
+          : "Bewerbung gesendet! Du bekommst eine Bestätigungs-Email. Eminence prüft deine Bewerbung – erst nach seiner Annahme erscheinst du im Mitglieder-Bereich.";
+        formMsg.classList.add("show");
+      });
     }).catch(function(){
       applicationBox.hidden = false;
       formMsg.textContent = "Das Senden hat leider nicht geklappt, " + name + ". Deine Bewerbung steht unten – kopier sie und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
@@ -1555,6 +1825,20 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   var cardChangeText = document.getElementById("cardChangeText");
   var cardSubmitBtn = document.getElementById("cardEditSubmitBtn");
   var cardSending = false;
+  var cardUpload = createImageUpload({
+    inputId: "cardOwnImage",
+    previewId: "cardOwnImagePreview",
+    imgId: "cardOwnImageImg",
+    metaId: "cardOwnImageMeta",
+    removeId: "cardOwnImageRemove",
+    onChange: function(){
+      if (!cardUpload.hasImage()) document.getElementById("cardCopyImageHint").hidden = true;
+    },
+    onError: function(message){
+      cardFormMsg.textContent = message;
+      cardFormMsg.classList.add("show");
+    }
+  });
   cardToggleBtn.addEventListener("click", function(){
     var open = cardForm.hidden;
     cardForm.hidden = !open;
@@ -1571,6 +1855,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     var changeType = document.getElementById("cardChangeType").value;
     var wish = document.getElementById("cardWish").value.trim();
     var imageWish = document.getElementById("cardImageWish").value.trim();
+    var wantsImage = cardUpload.hasImage();
     if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0 || !wish) {
       cardFormMsg.textContent = "Fast geschafft: Trag bitte deinen Gamer-Namen, eine gültige Email-Adresse und deinen Wunsch ein – Eminence braucht alles drei, um deine Karte anzupassen.";
       cardFormMsg.classList.add("show");
@@ -1585,7 +1870,9 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       "Email: " + email + "\n" +
       "Änderung: " + changeType + "\n" +
       "Wunsch / neuer Text: " + wish +
-      (imageWish ? "\nBildwunsch für KI: " + imageWish : "");
+      (imageWish ? "\nBildwunsch für KI: " + imageWish : "") +
+      (wantsImage ? "\nEigenes Bild: ja – kann nicht mitkopiert werden, bitte per WhatsApp an Eminence schicken" : "");
+    document.getElementById("cardCopyImageHint").hidden = !wantsImage;
     document.getElementById("whatsAppCardChangeBtn").href =
       "https://wa.me/?text=" + encodeURIComponent(cardChangeText.value);
     cardSending = true;
@@ -1593,7 +1880,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     cardSubmitBtn.textContent = "Wird gesendet …";
     cardFormMsg.textContent = "Deine Anfrage wird gesendet …";
     cardFormMsg.classList.add("show");
-    sendFormWithRetry({
+    var cardPayload = {
         name: name,
         email: email,
         aenderung: changeType,
@@ -1604,7 +1891,8 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         _captcha: "false",
         _honey: "",
         _autoresponse: "Deine Änderungs-Anfrage für deine Spielerkarte ist eingegangen, " + name + "! Eminence bestätigt sie persönlich – erst nach seiner Bestätigung wird deine Karte angepasst. Aus dem Schatten. Für den Sieg. [ES] – https://eminence-shadow.vercel.app"
-      }, {
+      };
+    var cardWeb3Payload = {
         subject: "Karten-Änderung: " + name + " – Eminence Shadow",
         replyto: email,
         name: name,
@@ -1612,7 +1900,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         aenderung: changeType,
         wunsch: wish,
         bildwunsch_ki: imageWish
-      }, function(n, total){
+      };
+    if (wantsImage) {
+      cardPayload.eigenes_bild = "ja – als Anhang mitgesendet";
+      cardWeb3Payload.eigenes_bild = "ja – als Anhang mitgesendet";
+    }
+    cardUpload.getAttachment(name).then(function(attachment){
+      if (wantsImage && !attachment) {
+        cardFormMsg.textContent = "Dein Bild konnte nicht vorbereitet werden – wähl bitte ein anderes Bild (JPG oder PNG) oder entferne es und sende ohne Bild.";
+        cardFormMsg.classList.add("show");
+        return null;
+      }
+      return sendFormWithRetry(cardPayload, cardWeb3Payload, function(n, total){
         if (n === "web3forms") {
           cardSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           cardFormMsg.textContent = "Deine Anfrage wird gesendet … zweiter Sende-Weg";
@@ -1622,11 +1921,13 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           cardFormMsg.textContent = "Deine Anfrage wird gesendet … Versuch " + n + " von " + total;
           cardFormMsg.classList.add("show");
         }
-      }).then(function(){
-      cardForm.reset();
-      cardChangeBox.hidden = true;
-      cardFormMsg.textContent = "Anfrage gesendet! Eminence bestätigt sie persönlich – erst danach wird deine Karte angepasst.";
-      cardFormMsg.classList.add("show");
+      }, attachment).then(function(){
+        cardForm.reset();
+        cardUpload.clear();
+        cardChangeBox.hidden = true;
+        cardFormMsg.textContent = "Anfrage gesendet! Eminence bestätigt sie persönlich – erst danach wird deine Karte angepasst.";
+        cardFormMsg.classList.add("show");
+      });
     }).catch(function(){
       cardChangeBox.hidden = false;
       cardFormMsg.textContent = "Das Senden hat leider nicht geklappt, " + name + ". Deine Anfrage steht unten – kopier sie und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
@@ -1656,6 +1957,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   var studioText = document.getElementById("studioText");
   var studioSubmitBtn = document.getElementById("studioSubmitBtn");
   var studioSending = false;
+  var studioUpload = null; // wird unten erstellt, sobald die Vorschau-Funktion steht
   function studioStyle() {
     var checked = studioForm.querySelector('input[name="studioStyle"]:checked');
     return checked || studioForm.querySelector('input[name="studioStyle"]');
@@ -1672,11 +1974,19 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     document.getElementById("studioPreviewSlogan").textContent = slogan || "Dein Slogan erscheint hier.";
     document.getElementById("studioPreviewPlatform").textContent = platform + " · Crossplay";
     document.getElementById("studioPreviewGame").textContent = game || "Fortnite";
-    document.getElementById("studioPreviewStyle").textContent = style.value;
     var img = document.getElementById("studioPreviewImg");
-    var src = style.getAttribute("data-img");
-    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
-    img.alt = style.getAttribute("data-alt") || "";
+    var ownImageUrl = studioUpload ? studioUpload.previewUrl() : null;
+    if (ownImageUrl) {
+      // Eigenes Bild hat Vorrang vor dem Stil-Bild, der Stil bleibt Alternative.
+      if (img.getAttribute("src") !== ownImageUrl) img.setAttribute("src", ownImageUrl);
+      img.alt = "Dein eigenes Kartenbild";
+      document.getElementById("studioPreviewStyle").textContent = "Eigenes Bild";
+    } else {
+      document.getElementById("studioPreviewStyle").textContent = style.value;
+      var src = style.getAttribute("data-img");
+      if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+      img.alt = style.getAttribute("data-alt") || "";
+    }
   }
   studioToggleBtn.addEventListener("click", function(){
     var open = studioPanel.hidden;
@@ -1696,6 +2006,21 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
   studioForm.querySelectorAll('input[name="studioStyle"]').forEach(function(radio){
     radio.addEventListener("change", updateStudioPreview);
   });
+  studioUpload = createImageUpload({
+    inputId: "studioOwnImage",
+    previewId: "studioOwnImagePreview",
+    imgId: "studioOwnImageImg",
+    metaId: "studioOwnImageMeta",
+    removeId: "studioOwnImageRemove",
+    onChange: function(){
+      if (!studioUpload.hasImage()) document.getElementById("studioCopyImageHint").hidden = true;
+      updateStudioPreview();
+    },
+    onError: function(message){
+      studioMsg.textContent = message;
+      studioMsg.classList.add("show");
+    }
+  });
   updateStudioPreview();
   studioForm.addEventListener("submit", function(e){
     e.preventDefault();
@@ -1709,6 +2034,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     var game = document.getElementById("studioGame").value.trim() || "Fortnite";
     var style = studioStyle().value;
     var imageWish = document.getElementById("studioImageWish").value.trim();
+    var wantsImage = studioUpload.hasImage();
     if (!name || !email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0) {
       studioMsg.textContent = "Fast geschafft: Trag bitte deinen Gamer-Namen und eine gültige Email-Adresse ein – Eminence braucht beides, um deine Karte zu bestätigen.";
       studioMsg.classList.add("show");
@@ -1724,7 +2050,9 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
       "\nPlattform: " + platform +
       "\nHauptspiel: " + game +
       "\nStil: " + style +
-      (imageWish ? "\nEigener Bildwunsch für KI: " + imageWish : "");
+      (imageWish ? "\nEigener Bildwunsch für KI: " + imageWish : "") +
+      (wantsImage ? "\nEigenes Bild: ja – kann nicht mitkopiert werden, bitte per WhatsApp an Eminence schicken" : "");
+    document.getElementById("studioCopyImageHint").hidden = !wantsImage;
     document.getElementById("whatsAppStudioBtn").href =
       "https://wa.me/?text=" + encodeURIComponent(studioText.value);
     studioSending = true;
@@ -1732,7 +2060,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
     studioSubmitBtn.textContent = "Wird gesendet …";
     studioMsg.textContent = "Deine Karte wird zur Bestätigung gesendet …";
     studioMsg.classList.add("show");
-    sendFormWithRetry({
+    var studioPayload = {
         name: name,
         email: email,
         slogan: slogan,
@@ -1746,7 +2074,8 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         _captcha: "false",
         _honey: "",
         _autoresponse: "Deine Spielerkarte ist bei Eminence Shadow eingegangen, " + name + "! Eminence bestätigt sie persönlich – erst nach seiner Bestätigung erscheint sie im Mitglieder-Bereich. Aus dem Schatten. Für den Sieg. [ES] – https://eminence-shadow.vercel.app"
-      }, {
+      };
+    var studioWeb3Payload = {
         subject: "Karten-Erstellung: " + name + " – Eminence Shadow",
         replyto: email,
         name: name,
@@ -1757,7 +2086,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
         hauptspiel: game,
         stil: style,
         bildwunsch_ki: imageWish
-      }, function(n, total){
+      };
+    if (wantsImage) {
+      studioPayload.eigenes_bild = "ja – als Anhang mitgesendet";
+      studioWeb3Payload.eigenes_bild = "ja – als Anhang mitgesendet";
+    }
+    studioUpload.getAttachment(name).then(function(attachment){
+      if (wantsImage && !attachment) {
+        studioMsg.textContent = "Dein Bild konnte nicht vorbereitet werden – wähl bitte ein anderes Bild (JPG oder PNG) oder entferne es und sende ohne Bild.";
+        studioMsg.classList.add("show");
+        return null;
+      }
+      return sendFormWithRetry(studioPayload, studioWeb3Payload, function(n, total){
         if (n === "web3forms") {
           studioSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
           studioMsg.textContent = "Deine Karte wird zur Bestätigung gesendet … zweiter Sende-Weg";
@@ -1767,13 +2107,14 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(2.6rem + max(env(s
           studioMsg.textContent = "Deine Karte wird zur Bestätigung gesendet … Versuch " + n + " von " + total;
           studioMsg.classList.add("show");
         }
-      }).then(function(){
-      studioForm.reset();
-      document.getElementById("studioGame").value = "Fortnite";
-      updateStudioPreview();
-      studioBox.hidden = true;
-      studioMsg.textContent = "Karte gesendet! Eminence bestätigt sie persönlich – erst nach seiner Bestätigung erscheint sie im Mitglieder-Bereich.";
-      studioMsg.classList.add("show");
+      }, attachment).then(function(){
+        studioForm.reset();
+        document.getElementById("studioGame").value = "Fortnite";
+        studioUpload.clear(); // löst updateStudioPreview aus: Stil-Bild wieder sichtbar
+        studioBox.hidden = true;
+        studioMsg.textContent = "Karte gesendet! Eminence bestätigt sie persönlich – erst nach seiner Bestätigung erscheint sie im Mitglieder-Bereich.";
+        studioMsg.classList.add("show");
+      });
     }).catch(function(){
       studioBox.hidden = false;
       studioMsg.textContent = "Das Senden hat leider nicht geklappt, " + name + ". Deine Karten-Angaben stehen unten – kopier sie und schick sie Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
