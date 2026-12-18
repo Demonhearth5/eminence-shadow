@@ -1346,6 +1346,7 @@ function setMsg(id, text){
 }
 function friendlyError(err, fallback){
   var m = err && err.message ? String(err.message) : "";
+  if (/row-level security|violates row-level/i.test(m)) return "Das Speichern wurde von der Datenbank abgelehnt – versuch es bitte gleich noch einmal. Wenn es weiter nicht geht, schick deine Angaben Eminence per WhatsApp.";
   if (/permission denied/i.test(m)) return "Die Datenbank lässt das gerade noch nicht zu – Eminence muss noch die Zugriffsrechte freischalten. Versuch es bitte später noch einmal.";
   if (/invalid login credentials/i.test(m)) return "Email oder Passwort stimmt nicht. Prüf beides und versuch es noch einmal.";
   if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine Email-Adresse über den Link in der Bestätigungs-Email, dann kannst du dich anmelden.";
@@ -1394,6 +1395,11 @@ ES.submitApplication = function(data, attachment){
       card_description: data.cardAbout || null, card_image_prompt: data.cardImage || null,
       card_image_url: imageUrl, status: "pending"
     };
+    /* Wichtig: kein .select() anhängen! Bewerber sind anonym und haben keine
+       Select-Policy auf applications – ein Zurücklesen (return=representation)
+       würde mit „new row violates row-level security policy“ fehlschlagen,
+       obwohl der Insert selbst erlaubt ist. Ohne .select() sendet supabase-js
+       return=minimal (HTTP 201, keine Zeile zurück); Erfolg = kein Fehler. */
     return sb.from("applications").insert(row).then(function(res){
       if (res.error) throw res.error;
       return { imageUrl: imageUrl };
@@ -1413,6 +1419,8 @@ ES.submitCardChange = function(data, attachment){
       image_url: imageUrl, ai_prompt: data.aiPrompt || null,
       note: data.note || null, status: "pending"
     };
+    /* Wie bei der Bewerbung: kein .select() / kein Zurücklesen der Zeile,
+       Erfolg allein über den Fehler-Status (return=minimal). */
     return sb.from("card_changes").insert(row).then(function(res){
       if (res.error) throw res.error;
       return { imageUrl: imageUrl };
@@ -1427,8 +1435,11 @@ ES.saveScore = function(game, difficulty, score){
   return sb.from("scores").select("best_score")
     .eq("user_id", ES.user.id).eq("game", SCORE_GAME[game]).eq("difficulty", difficulty)
     .maybeSingle().then(function(res){
-      if (res.error) throw res.error;
+      /* Fehlgeschlagenes Lesen ist kein Gesamtfehler: einfach nichts
+         speichern (lokaler Highscore bleibt), kein Fehler für den Spieler. */
+      if (res.error) return false;
       if (res.data && res.data.best_score >= score) return false;
+      /* Upsert ohne .select(): keine Zeile zurücklesen (return=minimal). */
       return sb.from("scores").upsert({
         user_id: ES.user.id, game: SCORE_GAME[game], difficulty: difficulty,
         best_score: score, updated_at: new Date().toISOString()
@@ -2154,6 +2165,8 @@ function decideRound(mine, theirs){
     showArena(endText + " Endstand " + match.you + " : " + match.opp);
     lobbyStatus(endText + " Endstand " + match.you + " : " + match.opp + " (Best-of-5).");
     if (sb){
+      /* Insert ohne .select(): keine Zeile zurücklesen (return=minimal);
+         ein Fehler hier darf das Duell-Ergebnis nie als Fehler zeigen. */
       sb.from("duels").insert({
         player1_id: ES.user.id, player2_id: match.opponentId,
         winner_id: won ? ES.user.id : match.opponentId,
