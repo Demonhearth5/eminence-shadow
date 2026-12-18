@@ -374,16 +374,19 @@ input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
 .music-btn .music-label{text-align:left;line-height:1.15}
 .music-btn .music-label b{display:block;font-family:"Orbitron",sans-serif;font-size:.86rem;letter-spacing:.06em}
 .music-btn .music-label small{display:block;color:var(--cyan);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.music-panel{width:min(340px,calc(100vw - 28px));border-radius:18px;border:1px solid rgba(167,139,250,.55);background:linear-gradient(170deg,#1c1850,#0b0721);box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 34px rgba(124,58,237,.35);padding:.8rem;animation:musicIn .25s ease-out}
-@keyframes musicIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.music-panel{animation:none}.music-btn{transition:none}}
-.music-head{display:flex;align-items:center;gap:.55rem;margin:0 .15rem .65rem}
-.music-head p{margin:0;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#ddd6fe}
-.music-close{margin-left:auto;flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(7,5,16,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
-.music-close:hover{border-color:var(--cyan)}
-.music-close svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
-.music-frame{border-radius:12px;overflow:hidden;background:#000;line-height:0}
-.music-frame iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0}
+/* Kein sichtbares Player-Panel: Der Video-Frame bleibt unsichtbar hinter dem
+   Button, der Button selbst ist der An/Aus-Schalter. */
+.music-frame{position:absolute;right:0;bottom:0;width:180px;height:101px;opacity:0;pointer-events:none;overflow:hidden;line-height:0}
+.music-frame iframe{display:block;width:180px;height:101px;border:0}
+.music-btn{position:relative;z-index:1}
+.music-btn .note .icon-play{display:block;margin-left:2px}
+.music-btn .note .song-eq{display:none;height:16px}
+.music-btn .note .song-eq i{background:#fff}
+.music-btn.is-playing{border-color:var(--cyan);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 34px rgba(56,189,248,.55)}
+.music-btn.is-playing .note{background:linear-gradient(140deg,#0891b2,var(--violet));box-shadow:0 0 20px rgba(56,189,248,.8)}
+.music-btn.is-playing .note .icon-play{display:none}
+.music-btn.is-playing .note .song-eq{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.music-btn{transition:none}}
 .rules{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
 .rules li{display:flex;gap:.9rem;align-items:flex-start;background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.25rem}
 .rules .num{flex:0 0 38px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:"Orbitron",sans-serif;font-weight:800;background:rgba(139,92,246,.2);border:1px solid rgba(167,139,250,.55);color:#ddd6fe}
@@ -1307,59 +1310,166 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
   </div>
 </footer>
 
-<!-- Musik-Button: Clan-Night-Song unten rechts, antippen = Player an/aus -->
+<!-- Musik-Button: Clan-Night-Song unten rechts. EIN Antippen startet den
+     Song sofort, nochmal antippen stoppt ihn. Kein Player-Panel. -->
 <div class="music-dock">
-  <div class="music-panel" id="musicPanel" hidden>
-    <div class="music-head">
-      <span class="song-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <p>Clan-Night-Song</p>
-      <button class="music-close" id="musicClose" type="button" aria-label="Musik-Player schließen und Musik stoppen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    </div>
-    <div class="music-frame" id="musicFrame"></div>
-  </div>
-  <button class="music-btn" id="musicBtn" type="button" aria-expanded="false" aria-controls="musicPanel" aria-label="Musik-Player öffnen: Bye Bye Bye von *NSYNC">
-    <span class="note" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
-    <span class="music-label"><b>Bye Bye Bye</b><small>*NSYNC</small></span>
+  <div class="music-frame" id="musicFrame" aria-hidden="true"></div>
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Bye Bye Bye von *NSYNC abspielen">
+    <span class="note" aria-hidden="true">
+      <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <span class="song-eq"><i></i><i></i><i></i><i></i></span>
+    </span>
+    <span class="music-label"><b>Bye Bye Bye</b><small id="musicState">*NSYNC</small></span>
   </button>
 </div>
 <script>
 (function(){
 "use strict";
 var btn = document.getElementById("musicBtn");
-var panel = document.getElementById("musicPanel");
 var frame = document.getElementById("musicFrame");
-var closeBtn = document.getElementById("musicClose");
-if (!btn || !panel || !frame) return;
-/* Offizielles YouTube-Musikvideo, kein Autoplay: Der Player wird erst beim
-   Antippen geladen, Play drückt der Besucher selbst im Video. */
-var SRC = "https://www.youtube.com/embed/Eo-KmOd3i7s?rel=0&playsinline=1";
-function openPlayer(){
+var stateLabel = document.getElementById("musicState");
+if (!btn || !frame) return;
+
+/* Offizielles YouTube-Musikvideo über die IFrame-API. Der Player wird erst
+   beim ersten Antippen erzeugt – direkt im Klick-Handler, mit autoplay=1
+   und allow="autoplay", damit der Song mit Ton startet (auch iOS/Safari).
+   Kein sichtbares Panel: Der Frame bleibt unsichtbar hinter dem Button. */
+var VIDEO_ID = "Eo-KmOd3i7s";
+var player = null;       /* YT.Player, sobald die API den Frame steuert */
+var iframeEl = null;     /* der unsichtbare Video-Frame */
+var iframeLoaded = false;
+var apiLoading = false;
+var wantPlay = false;    /* Besucher-Wunsch: an oder aus */
+var ended = false;
+var watchdog = null;
+
+function setUi(playing, label){
+  btn.classList.toggle("is-playing", !!playing);
+  btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  btn.setAttribute("aria-label", playing
+    ? "Musik stoppen: Bye Bye Bye von *NSYNC"
+    : "Bye Bye Bye von *NSYNC abspielen");
+  if (stateLabel) stateLabel.textContent = label;
+}
+function clearWatchdog(){
+  if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+}
+function destroyPlayer(){
+  clearWatchdog();
+  if (player && player.destroy) { try { player.destroy(); } catch (e) {} }
+  player = null;
+  iframeEl = null;
+  iframeLoaded = false;
+  frame.innerHTML = "";
+  ended = false;
+}
+function failAndReset(){
+  /* Autoplay wurde blockiert oder der Player lädt nicht: sauber zurück auf
+     Anfang, damit der nächste Tipp frisch im Klick startet. */
+  wantPlay = false;
+  destroyPlayer();
+  setUi(false, "Nochmal antippen");
+}
+
+function loadApi(){
+  if (apiLoading || (window.YT && window.YT.Player)) { wrapPlayer(); return; }
+  apiLoading = true;
+  var tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  tag.onerror = function(){ apiLoading = false; };
+  document.head.appendChild(tag);
+}
+window.onYouTubeIframeAPIReady = function(){
+  apiLoading = false;
+  wrapPlayer();
+};
+function wrapPlayer(){
+  if (player || !iframeEl || !(window.YT && window.YT.Player)) return;
+  player = new window.YT.Player(iframeEl, {
+    events: {
+      onReady: function(e){
+        try { e.target.unMute(); e.target.setVolume(100); } catch (err) {}
+        if (wantPlay) { try { e.target.playVideo(); } catch (err) {} }
+        else { try { e.target.pauseVideo(); } catch (err) {} }
+      },
+      onStateChange: function(e){
+        var S = window.YT.PlayerState;
+        if (e.data === S.PLAYING) {
+          ended = false;
+          clearWatchdog();
+          if (wantPlay) setUi(true, "Läuft · *NSYNC");
+        } else if (e.data === S.ENDED) {
+          ended = true;
+          wantPlay = false;
+          clearWatchdog();
+          setUi(false, "*NSYNC");
+        } else if (e.data === S.PAUSED && wantPlay) {
+          /* Trotz Tipp pausiert = Autoplay blockiert. Einmal direkt
+             nachstarten, sonst ehrlich zurücksetzen statt stumm zu bleiben. */
+          try { player.playVideo(); } catch (err) {}
+          clearWatchdog();
+          watchdog = setTimeout(function(){
+            if (wantPlay && player && player.getPlayerState &&
+                player.getPlayerState() !== window.YT.PlayerState.PLAYING &&
+                player.getPlayerState() !== window.YT.PlayerState.BUFFERING) {
+              failAndReset();
+            }
+          }, 2500);
+        }
+      },
+      onError: function(){ if (wantPlay) failAndReset(); }
+    }
+  });
+}
+
+function startMusic(){
+  wantPlay = true;
+  setUi(true, "Läuft · *NSYNC");
+  if (player && player.playVideo) {
+    /* Direkt im Klick-Handler: startet mit Ton, auch auf iOS. */
+    try {
+      player.unMute();
+      player.setVolume(100);
+      if (ended) { player.seekTo(0, true); ended = false; }
+      player.playVideo();
+    } catch (e) { failAndReset(); }
+    return;
+  }
+  if (iframeEl) { loadApi(); return; } /* Frame lädt schon, API steuert gleich */
   var f = document.createElement("iframe");
   f.title = "YouTube-Musikvideo: Bye Bye Bye von *NSYNC";
-  f.src = SRC;
-  f.setAttribute("allow", "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share");
-  f.setAttribute("allowfullscreen", "");
+  f.src = "https://www.youtube.com/embed/" + VIDEO_ID +
+    "?autoplay=1&enablejsapi=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1";
+  f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
   f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  frame.appendChild(f);
-  panel.hidden = false;
-  btn.setAttribute("aria-expanded", "true");
-  btn.setAttribute("aria-label", "Musik-Player schließen und Musik stoppen");
+  f.setAttribute("tabindex", "-1");
+  f.onload = function(){ iframeLoaded = true; };
+  iframeEl = f;
+  frame.appendChild(f); /* Erzeugen im Klick = Autoplay mit Ton erlaubt */
+  loadApi();
+  /* Falls der Frame gar nicht lädt, nicht ewig „Läuft“ zeigen. Lädt er,
+     spielt der Song auch dann weiter, wenn nur die Steuer-API blockiert ist. */
+  clearWatchdog();
+  watchdog = setTimeout(function(){
+    if (wantPlay && !player && !iframeLoaded) failAndReset();
+  }, 12000);
 }
-function closePlayer(){
-  panel.hidden = true;
-  frame.innerHTML = ""; /* Player entfernen = Musik stoppt sofort */
-  btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-label", "Musik-Player öffnen: Bye Bye Bye von *NSYNC");
+function stopMusic(){
+  wantPlay = false;
+  clearWatchdog();
+  setUi(false, "*NSYNC");
+  if (player && player.pauseVideo) {
+    try { player.pauseVideo(); } catch (e) { destroyPlayer(); }
+  } else if (iframeEl) {
+    destroyPlayer(); /* API noch nicht da: Frame raus = Musik sofort aus */
+  }
 }
+
 btn.addEventListener("click", function(){
-  if (panel.hidden) openPlayer(); else closePlayer();
-});
-if (closeBtn) closeBtn.addEventListener("click", function(){
-  closePlayer();
-  btn.focus();
+  if (wantPlay) stopMusic(); else startMusic();
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && !panel.hidden){ closePlayer(); btn.focus(); }
+  if (e.key === "Escape" && wantPlay) stopMusic();
 });
 })();
 </script>
