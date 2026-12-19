@@ -707,6 +707,31 @@ textarea{min-height:120px;resize:vertical}
 .flags-box .form-msg{margin-top:.9rem}
 @media (prefers-reduced-motion:reduce){.flag-switch,.flag-switch .knob{transition:none}}
 
+/* Besucher-Statistik (nur Admin-Bereich) */
+.stats-box{border:1px solid rgba(103,232,249,.45);background:rgba(56,189,248,.05);border-radius:16px;padding:1.1rem 1.2rem;margin-top:1.2rem}
+.stats-box h4{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .3rem;font-size:1rem;color:#bae6fd}
+.stats-head{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-start;justify-content:space-between}
+.stats-head .muted{margin:0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem}
+.stat-tile{border:1px solid var(--line);background:rgba(7,5,16,.55);border-radius:14px;padding:.85rem .9rem;min-width:0}
+.stat-tile b{display:block;font-family:"Orbitron",sans-serif;font-size:1.65rem;line-height:1.1;color:#fff}
+.stat-tile span{display:block;color:var(--muted);font-weight:600;line-height:1.3;margin-top:.25rem}
+.stats-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.1rem}
+.stats-cols h5{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .45rem;font-size:.85rem;color:#bae6fd}
+.stats-list{list-style:none;margin:0;padding:0}
+.stats-list li{display:flex;justify-content:space-between;gap:.8rem;padding:.32rem 0;border-top:1px solid rgba(167,139,250,.16);color:var(--muted);font-weight:600}
+.stats-list li:first-child{border-top:0}
+.stats-list li b{color:#fff;font-family:"Orbitron",sans-serif;font-size:.92rem}
+.stats-recent{margin-top:1.1rem}
+.stats-recent h5{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .45rem;font-size:.85rem;color:#bae6fd}
+.visit-row{display:flex;flex-wrap:wrap;gap:.25rem .8rem;align-items:baseline;padding:.55rem 0;border-top:1px solid rgba(167,139,250,.16)}
+.visit-row:first-of-type{border-top:0}
+.visit-who{font-weight:700;color:#fff}
+.visit-who.member{color:#fde68a}
+.visit-meta{color:var(--muted);font-weight:600}
+.visit-time{color:var(--cyan);font-weight:700;white-space:nowrap}
+@media (max-width:760px){.stats-grid{grid-template-columns:1fr 1fr}.stats-cols{grid-template-columns:1fr}}
+
 /* FAQ */
 details{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:.4rem 1.4rem;margin-bottom:.9rem}
 summary{cursor:pointer;font-weight:700;font-size:1.12rem;display:flex;align-items:center;padding:.7rem 0;list-style:none}
@@ -718,6 +743,7 @@ details p{color:var(--muted);padding-bottom:1rem}
 footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#05030d}
 .footer-inner{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;color:var(--faint)}
 .footer-inner .display{color:var(--text);text-transform:uppercase;font-weight:800}
+.footer-note{flex:1 1 100%;font-size:.92rem;color:var(--faint)}
 
 /* Inhalte sind immer sichtbar; keine Scroll-Animation, die sie verstecken könnte. */
 .reveal{opacity:1;transform:none}
@@ -1095,6 +1121,18 @@ ESFlags.ready = load();
             <p class="muted">Schalter an = für alle sichtbar, auch ohne Anmeldung. Schalter aus = nur für dich als Admin sichtbar. Umschalten speichert sofort – du kannst mir im Chat auch einfach sagen: „Shadow Cookie freigeben“ oder „Musik-Button sperren“.</p>
             <div id="flagsList" aria-live="polite"></div>
             <div class="form-msg" id="flagsMsg" role="status" aria-live="polite"></div>
+          </div>
+          <div class="stats-box" id="statsBox">
+            <div class="stats-head">
+              <div>
+                <h4>Besucher-Statistik</h4>
+                <p class="muted">Nur für dich als Admin: Wer war auf der Seite – anonym gezählt, angemeldete Mitglieder mit Gamer-Name.</p>
+              </div>
+              <button class="btn btn-ghost btn-small" type="button" id="statsRefreshBtn">Aktualisieren</button>
+            </div>
+            <div id="statsContent" aria-live="polite">
+              <p class="muted" style="margin-top:.8rem">Statistik wird geladen …</p>
+            </div>
           </div>
           <p style="margin-top:.8rem"><button class="btn btn-ghost btn-small" type="button" id="adminRefreshBtn">Aktualisieren</button></p>
           <div id="adminApplications" aria-live="polite"></div>
@@ -1841,6 +1879,7 @@ ESFlags.ready = load();
     <span class="display">Eminence Shadow</span>
     <span class="spruch">Aus dem Schatten. Für den Sieg.</span>
     <span>© <span id="year">2026</span> · Clan &amp; Community</span>
+    <span class="footer-note">Besuche werden anonym gezählt (ungefähre Stadt, Gerät) – Auswertung nur durch Eminence.</span>
   </div>
 </footer>
 
@@ -3146,8 +3185,375 @@ if (window.ESFlags){
   });
   document.addEventListener("es-flags", renderFlags);
 }
-function loadAdmin(){
+/* ---------- Besucher-Statistik: Zählung (für alle, unsichtbar) ----------
+   Jeder Besuch wird anonym in public.page_views gezählt: zufällige
+   Sitzungs-ID (nur sessionStorage, kein Tracking über Besuche hinweg),
+   Bereich, Herkunfts-Host, Gerät, Sprache und – falls der Standort-
+   Abruf klappt – ungefähre Stadt/Land (keine IP). Angemeldete
+   Mitglieder erscheinen mit Gamer-Name, alle anderen bleiben anonym.
+   Der zuerst sichtbare Bereich zählt bei jedem Seitenaufruf (auch
+   nach Reload); jeder weitere Hauptbereich höchstens einmal pro
+   Sitzung. Die Zählung läuft
+   komplett im Hintergrund: Sie blockiert nichts, zeigt nie Fehler
+   und der Standort wird erst nach dem Laden gebündelt abgerufen. */
+var VISIT_SECTIONS = ["start", "clan", "mitglieder", "games", "events", "playzone", "beitreten"];
+var SECTION_LABELS = {
+  start: "Start", clan: "Clan", mitglieder: "Mitglieder", games: "Games",
+  events: "Events", playzone: "Playzone", beitreten: "Beitreten",
+  regeln: "Regeln", highlights: "Highlights", faq: "FAQ"
+};
+function visitStore(key, value){
+  try {
+    if (value === undefined) return window.sessionStorage.getItem(key);
+    if (value === null) window.sessionStorage.removeItem(key);
+    else window.sessionStorage.setItem(key, value);
+  } catch (e) {}
+  return null;
+}
+var visitSessionId = visitStore("es-visit-session");
+if (!visitSessionId){
+  try {
+    visitSessionId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  } catch (e) {
+    visitSessionId = "s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  }
+  visitStore("es-visit-session", visitSessionId);
+}
+var visitSeen = {};
+try {
+  (JSON.parse(visitStore("es-visit-sections") || "[]") || []).forEach(function(s){
+    if (VISIT_SECTIONS.indexOf(s) !== -1) visitSeen[s] = true;
+  });
+} catch (e) { visitSeen = {}; }
+var visitQueue = [];
+var visitPlace = { country: null, city: null };
+var visitPlaceDone = false;
+var visitAuthDone = !sb;
+var visitMemberName = null;
+var visitInitialCounted = false;
+function visitDevice(){
+  var ua = navigator.userAgent || "";
+  var w = window.innerWidth || (window.screen && screen.width) || 0;
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return "Tablet";
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return "Tablet";
+  if (/iPhone|iPod|Android.*Mobile|Mobile|Windows Phone/i.test(ua)) return "Handy";
+  if (w > 0 && w < 768) return "Handy";
+  if (w >= 768 && w <= 1024 && ("ontouchstart" in window)) return "Tablet";
+  return "PC";
+}
+function visitReferrerHost(){
+  try {
+    if (!document.referrer) return "direkt";
+    var host = new URL(document.referrer).hostname;
+    if (!host || host === location.hostname) return "direkt";
+    return host.slice(0, 120);
+  } catch (e) { return "direkt"; }
+}
+function visitFlush(){
+  if (!sb || !visitPlaceDone || !visitAuthDone || !visitQueue.length) return;
+  var sections = visitQueue.splice(0, visitQueue.length);
+  var rows = sections.map(function(section){
+    return {
+      session_id: visitSessionId,
+      path: String(location.pathname || "/").slice(0, 200),
+      section: section,
+      referrer_host: visitReferrerHost(),
+      device: visitDevice(),
+      language: String(navigator.language || "").slice(0, 35) || null,
+      country: visitPlace.country,
+      city: visitPlace.city,
+      member_name: visitMemberName
+    };
+  });
+  try {
+    /* Kein .select(): Anonyme dürfen einfügen, aber nicht zurücklesen. */
+    var sent = sb.from("page_views").insert(rows);
+    if (sent && sent.then) sent.then(function(){}, function(){});
+  } catch (e) {}
+}
+function visitQueueSection(section){
+  if (VISIT_SECTIONS.indexOf(section) === -1) return;
+  /* Erster sichtbarer Bereich dieses Seitenaufrufs zählt immer,
+     auch wenn er in dieser Sitzung schon gesehen wurde (Reload).
+     Weitere Bereiche nur beim ersten Ansehen in dieser Sitzung. */
+  var isInitial = !visitInitialCounted;
+  visitInitialCounted = true;
+  if (!isInitial && visitSeen[section]) return;
+  visitSeen[section] = true;
+  visitStore("es-visit-sections", JSON.stringify(Object.keys(visitSeen)));
+  if (visitQueue.indexOf(section) === -1) visitQueue.push(section);
+  visitFlush();
+}
+/* Mitgliedsname erst nach dem es-auth-Event übernehmen, damit
+   angemeldete Mitglieder mit Namen gezählt werden. Meldet sich
+   jemand erst während der Sitzung an, steht der Name in noch nicht
+   gesendeten und in regulär neuen Bereichseinträgen – ohne
+   doppelten Eintrag für einen schon gezählten Bereich. */
+document.addEventListener("es-auth", function(e){
+  try {
+    var profile = e && e.detail ? e.detail.profile : null;
+    var name = profile && profile.gamer_name ? String(profile.gamer_name).trim().slice(0, 60) : null;
+    visitAuthDone = true;
+    visitMemberName = name || null;
+    visitFlush();
+  } catch (err) {}
+});
+/* Falls der Login-Status ausbleibt: nach 4 s anonym zählen. */
+setTimeout(function(){ visitAuthDone = true; visitFlush(); }, 4000);
+function visitLoadPlace(){
+  try {
+    var cached = JSON.parse(visitStore("es-visit-place") || "null");
+    if (cached && (cached.country || cached.city)){
+      visitPlace = {
+        country: cached.country ? String(cached.country).slice(0, 80) : null,
+        city: cached.city ? String(cached.city).slice(0, 80) : null
+      };
+      visitPlaceDone = true;
+      visitFlush();
+      return;
+    }
+  } catch (e) {}
+  if (!window.fetch){ visitPlaceDone = true; visitFlush(); return; }
+  var done = false;
+  function finish(){
+    if (done) return;
+    done = true;
+    visitPlaceDone = true;
+    visitFlush();
+  }
+  var controller = null, timer = null;
+  try {
+    if (window.AbortController){
+      controller = new AbortController();
+      timer = setTimeout(function(){ try { controller.abort(); } catch (e) {} }, 3000);
+    }
+  } catch (e) { controller = null; }
+  /* Nur Land + Stadt übernehmen, keine IP speichern. */
+  fetch("https://ipapi.co/json/", {
+    headers: { "Accept": "application/json" },
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if (!res.ok) throw new Error("place");
+    return res.json();
+  }).then(function(data){
+    if (data && !data.error){
+      visitPlace = {
+        country: data.country_name ? String(data.country_name).slice(0, 80) : null,
+        city: data.city ? String(data.city).slice(0, 80) : null
+      };
+      if (visitPlace.country || visitPlace.city){
+        visitStore("es-visit-place", JSON.stringify(visitPlace));
+      }
+    }
+  }).catch(function(){}).then(function(){
+    if (timer) clearTimeout(timer);
+    finish();
+  });
+  /* Sicherheitsnetz, falls der Abruf ohne Antwort hängt. */
+  setTimeout(finish, 3500);
+}
+(function scheduleVisitPlace(){
+  var started = false;
+  function start(){
+    if (started) return;
+    started = true;
+    if (window.requestIdleCallback){
+      requestIdleCallback(function(){ visitLoadPlace(); }, { timeout: 1500 });
+    } else {
+      setTimeout(visitLoadPlace, 350);
+    }
+  }
+  if (document.readyState === "complete") start();
+  else {
+    window.addEventListener("load", start);
+    setTimeout(start, 3000);
+  }
+})();
+/* Hauptbereiche beobachten: erster sichtbarer Bereich beim Laden
+   plus jeder weitere Bereich beim ersten Ansehen in dieser Sitzung. */
+try {
+  if (window.IntersectionObserver){
+    var visitObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) visitQueueSection(entry.target.id);
+      });
+    }, { rootMargin: "-35% 0px -50% 0px", threshold: 0 });
+    VISIT_SECTIONS.forEach(function(id){
+      var el = $(id);
+      if (el) visitObserver.observe(el);
+    });
+  } else {
+    visitQueueSection("start");
+  }
+} catch (e) {}
+
+/* ---------- Besucher-Statistik: Auswertung (nur Admin) ---------- */
+var statsLoading = false;
+var statsLastLoad = 0;
+function berlinParts(date){
+  var parts = {};
+  try {
+    new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(date).forEach(function(p){ parts[p.type] = p.value; });
+  } catch (e) {}
+  return parts;
+}
+function berlinDayKey(date){
+  var p = berlinParts(date);
+  if (p.year && p.month && p.day) return p.year + "-" + p.month + "-" + p.day;
+  return date.toISOString().slice(0, 10);
+}
+function topCounts(rows, pick, limit){
+  var counts = {};
+  rows.forEach(function(row){
+    var key = pick(row);
+    if (!key) return;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  return Object.keys(counts).map(function(key){
+    return { label: key, count: counts[key] };
+  }).sort(function(a, b){
+    return b.count - a.count || a.label.localeCompare(b.label, "de");
+  }).slice(0, limit);
+}
+function statsTopList(title, items, emptyText){
+  var col = document.createElement("div");
+  var h = document.createElement("h5"); h.textContent = title;
+  col.appendChild(h);
+  var ul = document.createElement("ul"); ul.className = "stats-list";
+  if (!items.length){
+    var li = document.createElement("li");
+    li.textContent = emptyText;
+    ul.appendChild(li);
+  } else {
+    items.forEach(function(item){
+      var li = document.createElement("li");
+      var name = document.createElement("span"); name.textContent = item.label;
+      var num = document.createElement("b"); num.textContent = String(item.count);
+      li.appendChild(name); li.appendChild(num);
+      ul.appendChild(li);
+    });
+  }
+  col.appendChild(ul);
+  return col;
+}
+function renderStats(rows){
+  var box = $("statsContent");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!rows.length){
+    var empty = document.createElement("p");
+    empty.className = "muted"; empty.style.marginTop = ".8rem";
+    empty.textContent = "Noch keine Besuche gezählt.";
+    box.appendChild(empty);
+    return;
+  }
+  var todayKey = berlinDayKey(new Date());
+  var weekStartKey = berlinDayKey(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
+  var today = 0, week = 0, memberToday = 0, sessionsToday = {};
+  rows.forEach(function(row){
+    var key = berlinDayKey(new Date(row.created_at));
+    if (key >= weekStartKey) week++;
+    if (key === todayKey){
+      today++;
+      if (row.session_id) sessionsToday[row.session_id] = true;
+      if (row.member_name) memberToday++;
+    }
+  });
+  var grid = document.createElement("div"); grid.className = "stats-grid";
+  [
+    [today, "Besuche heute"],
+    [week, "Besuche letzte 7 Tage"],
+    [Object.keys(sessionsToday).length, "Besucher (Sitzungen) heute"],
+    [memberToday, "Mitglieder-Besuche heute"]
+  ].forEach(function(tile){
+    var div = document.createElement("div"); div.className = "stat-tile";
+    var b = document.createElement("b"); b.textContent = String(tile[0]);
+    var span = document.createElement("span"); span.textContent = tile[1];
+    div.appendChild(b); div.appendChild(span);
+    grid.appendChild(div);
+  });
+  box.appendChild(grid);
+  var cols = document.createElement("div"); cols.className = "stats-cols";
+  cols.appendChild(statsTopList("Top Länder / Städte", topCounts(rows, function(row){
+    if (row.city && row.country) return row.city + ", " + row.country;
+    return row.city || row.country || null;
+  }, 5), "Noch keine Standortdaten"));
+  cols.appendChild(statsTopList("Geräte", topCounts(rows, function(row){
+    return row.device || null;
+  }, 5), "Noch keine Gerätedaten"));
+  cols.appendChild(statsTopList("Bereiche", topCounts(rows, function(row){
+    return row.section ? (SECTION_LABELS[row.section] || row.section) : null;
+  }, 7), "Noch keine Bereiche"));
+  box.appendChild(cols);
+  var recent = document.createElement("div"); recent.className = "stats-recent";
+  var rh = document.createElement("h5"); rh.textContent = "Letzte Besuche";
+  recent.appendChild(rh);
+  rows.slice(0, 20).forEach(function(row){
+    var when = new Date(row.created_at);
+    var p = berlinParts(when);
+    var timeText = (berlinDayKey(when) === todayKey)
+      ? (p.hour + ":" + p.minute + " Uhr")
+      : (p.day + "." + p.month + ". · " + p.hour + ":" + p.minute + " Uhr");
+    var place = (row.city && row.country) ? row.city + ", " + row.country
+      : (row.city || row.country || "unbekannt");
+    var line = document.createElement("div"); line.className = "visit-row";
+    var time = document.createElement("span");
+    time.className = "visit-time"; time.textContent = timeText;
+    var who = document.createElement("span");
+    who.className = "visit-who" + (row.member_name ? " member" : "");
+    who.textContent = row.member_name ? "[ES] " + row.member_name : "Besucher";
+    var meta = document.createElement("span");
+    meta.className = "visit-meta";
+    meta.textContent = place + " · " + (row.device || "Gerät unbekannt") + " · " +
+      (row.section ? (SECTION_LABELS[row.section] || row.section) : "Start") +
+      " · Herkunft: " + (row.referrer_host || "direkt");
+    line.appendChild(time); line.appendChild(who); line.appendChild(meta);
+    recent.appendChild(line);
+  });
+  box.appendChild(recent);
+}
+function loadStats(force){
+  if (!sb || !ES.isAdmin() || statsLoading) return;
+  if (!force && statsLastLoad && Date.now() - statsLastLoad < 10000) return;
+  var btn = $("statsRefreshBtn");
+  statsLoading = true;
+  if (btn){ btn.disabled = true; btn.textContent = "Wird geladen …"; }
+  Promise.resolve(
+    sb.from("page_views")
+      .select("created_at,session_id,section,referrer_host,device,country,city,member_name")
+      .order("created_at", { ascending: false })
+      .limit(500)
+  ).then(function(res){
+    if (res.error) throw res.error;
+    statsLastLoad = Date.now();
+    renderStats(res.data || []);
+  }).catch(function(){
+    var box = $("statsContent");
+    if (box){
+      box.innerHTML = "";
+      var p = document.createElement("p");
+      p.className = "muted"; p.style.marginTop = ".8rem";
+      p.textContent = "Die Statistik konnte nicht geladen werden – versuch es gleich noch einmal.";
+      box.appendChild(p);
+    }
+  }).then(function(){
+    statsLoading = false;
+    if (btn){ btn.disabled = false; btn.textContent = "Aktualisieren"; }
+  });
+}
+var statsRefresh = $("statsRefreshBtn");
+if (statsRefresh) statsRefresh.addEventListener("click", function(){ loadStats(true); });
+
+function loadAdmin(forceStats){
   if (!sb || !ES.isAdmin()) return;
+  loadStats(!!forceStats);
   /* Freigaben frisch laden (z. B. wenn sie per Chat umgeschaltet wurden)
      und Schalter anzeigen. */
   if (window.ESFlags){
@@ -3291,7 +3697,7 @@ function loadAdmin(){
     }).catch(function(){});
 }
 var adminRefresh = $("adminRefreshBtn");
-if (adminRefresh) adminRefresh.addEventListener("click", loadAdmin);
+if (adminRefresh) adminRefresh.addEventListener("click", function(){ loadAdmin(true); });
 
 
 })();
