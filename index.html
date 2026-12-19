@@ -282,6 +282,48 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .stage-overlay .ov-title.count{font-size:clamp(4rem,16vw,7rem);line-height:1;text-shadow:0 0 24px var(--cyan),0 0 70px var(--violet)}
 @media (prefers-reduced-motion:reduce){.hit-flash.go{animation:none;opacity:0}}
 .pz-note{color:var(--faint);font-size:.98rem;margin-top:.4rem}
+/* Shadow Cookie: Cookie Clicker, vorerst nur für den Admin sichtbar
+   (Karte startet hidden, siehe Skript in der Playzone). */
+.game-card[hidden]{display:none}
+.cookie-stage{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(167,139,250,.5);background:radial-gradient(520px 340px at 50% 42%,rgba(124,58,237,.42),transparent 68%),radial-gradient(420px 260px at 85% 100%,rgba(37,99,235,.28),transparent 65%),linear-gradient(180deg,#150f38,#070510 82%);box-shadow:inset 0 0 60px rgba(0,0,0,.55);display:grid;place-items:center;padding:2.4rem 1rem 2.6rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cookie-stage::before{content:"";position:absolute;width:min(430px,92vw);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(103,232,249,.35);box-shadow:0 0 44px rgba(124,58,237,.35),inset 0 0 44px rgba(37,99,235,.25);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.cookie-stage::before{animation:cookieRing 46s linear infinite}@keyframes cookieRing{to{transform:rotate(360deg)}}}
+.cookie-btn{position:relative;z-index:1;width:clamp(205px,58vw,278px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(196,181,253,.75);cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:
+radial-gradient(circle at 24% 26%,#0d0522 0 15px,rgba(13,5,34,0) 16px),
+radial-gradient(circle at 76% 20%,#0d0522 0 12px,rgba(13,5,34,0) 13px),
+radial-gradient(circle at 84% 58%,#0d0522 0 16px,rgba(13,5,34,0) 17px),
+radial-gradient(circle at 18% 66%,#0d0522 0 13px,rgba(13,5,34,0) 14px),
+radial-gradient(circle at 62% 84%,#0d0522 0 14px,rgba(13,5,34,0) 15px),
+radial-gradient(circle at 36% 86%,#0d0522 0 10px,rgba(13,5,34,0) 11px),
+radial-gradient(circle at 50% 62%,#160a33 0 11px,rgba(22,10,51,0) 12px),
+radial-gradient(circle at 32% 28%,#6d4bb8 0%,#452a7d 42%,#2a1754 72%,#170b33 100%);
+box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 46px rgba(139,92,246,.65),0 0 96px rgba(37,99,235,.4),inset 0 -18px 34px rgba(0,0,0,.55),inset 0 14px 28px rgba(221,214,254,.28);transition:transform .08s ease,box-shadow .15s ease}
+.cookie-btn:hover{box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 58px rgba(139,92,246,.85),0 0 112px rgba(56,189,248,.5),inset 0 -18px 34px rgba(0,0,0,.55),inset 0 14px 28px rgba(221,214,254,.3)}
+.cookie-btn:active{transform:scale(.955)}
+.cookie-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:6px}
+.cookie-eye{position:absolute;top:40%;width:15%;height:7.5%;border-radius:50%;background:#a5f3fc;box-shadow:0 0 16px rgba(103,232,249,.95),0 0 34px rgba(56,189,248,.8);pointer-events:none}
+.cookie-eye.left{left:27%}
+.cookie-eye.right{right:27%}
+.cookie-mouth{position:absolute;left:50%;top:52%;width:26%;height:13%;transform:translateX(-50%);border-bottom:5px solid rgba(165,243,252,.85);border-radius:50%;filter:drop-shadow(0 0 9px rgba(103,232,249,.75));pointer-events:none}
+.cookie-hint{position:relative;z-index:1;margin:1.35rem 0 0;color:#bae6fd;font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:.95rem;text-align:center}
+.shop-head{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:1.5rem 0 .7rem;font-size:1rem;color:#e6e2ff}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.shop-item{display:flex;align-items:center;gap:.85rem;width:100%;text-align:left;padding:.85rem 1rem;border-radius:16px;border:1px solid rgba(167,139,250,.5);background:linear-gradient(165deg,rgba(139,92,246,.18),rgba(13,10,31,.92));color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,box-shadow .15s ease,transform .08s ease}
+.shop-item:hover:not(:disabled){border-color:var(--cyan);box-shadow:0 0 22px rgba(56,189,248,.4)}
+.shop-item:active:not(:disabled){transform:scale(.98)}
+.shop-item:disabled{opacity:.52;cursor:not-allowed}
+.shop-icon{flex:0 0 46px;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(124,58,237,.55),rgba(37,99,235,.4));border:1px solid rgba(103,232,249,.5);color:#bae6fd}
+.shop-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shop-main{flex:1 1 auto;min-width:0}
+.shop-name{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.98rem;letter-spacing:.02em}
+.shop-owned{display:inline-flex;align-items:center;min-height:24px;padding:.05rem .55rem;border-radius:999px;background:rgba(56,189,248,.16);border:1px solid rgba(103,232,249,.55);color:#bae6fd;font-size:.82rem;font-weight:800}
+.shop-desc{display:block;color:var(--muted);font-size:.93rem;margin-top:.15rem}
+.shop-price{flex:0 0 auto;display:inline-flex;align-items:center;gap:.45rem;font-family:"Orbitron",sans-serif;font-weight:800;color:#bae6fd;white-space:nowrap}
+.shop-item:disabled .shop-price{color:#f0abfc}
+.mini-cookie{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1px solid rgba(196,181,253,.8);background:radial-gradient(circle at 35% 32%,#0d0522 0 2.5px,rgba(13,5,34,0) 3px),radial-gradient(circle at 68% 64%,#0d0522 0 2.5px,rgba(13,5,34,0) 3px),radial-gradient(circle at 34% 30%,#6d4bb8,#2a1754 78%);box-shadow:0 0 10px rgba(139,92,246,.75)}
+.cookie-msg{color:#bae6fd;font-weight:700;min-height:1.4em;margin:.9rem 0 0}
+@media (max-width:760px){.shop-grid{grid-template-columns:1fr}.cookie-stage{padding:2rem .8rem 2.2rem}}
+@media (prefers-reduced-motion:reduce){.cookie-btn,.shop-item{transition:none}.cookie-btn:active,.shop-item:active:not(:disabled){transform:none}}
 .profile-card{background:linear-gradient(170deg,rgba(35,27,82,.75),rgba(13,10,31,.96));border:1px solid rgba(167,139,250,.45);border-radius:26px;padding:1.6rem;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 36px rgba(124,58,237,.2);margin-bottom:2rem}
 .profile-card h3{font-size:clamp(1.25rem,3.2vw,1.7rem);text-transform:uppercase;margin:0 0 .4rem}
 .profile-status{color:#bae6fd;font-weight:700;font-size:1.08rem}
@@ -1079,6 +1121,46 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
           <button class="btn btn-primary" id="laufRestartBtn" type="button">Shadow Runner Neustart</button>
           <button class="btn btn-ghost" id="laufPauseBtn" type="button" disabled>Pause</button>
         </div>
+      </article>
+
+      <!-- Spiel 3: Shadow Cookie (Cookie Clicker) – vorerst nur für den
+           Admin sichtbar. Die Karte startet versteckt (hidden,
+           fail-closed) und wird erst eingeblendet, wenn ein Admin-Profil
+           (is_admin = true) angemeldet ist – gleiches es-auth-Muster wie
+           Musik-Button und Clan-Intro. Für alle anderen Besucher und
+           Mitglieder bleibt sie unsichtbar. -->
+      <article class="game-card" id="gameCookieCard" hidden>
+        <div class="game-head">
+          <h3>Shadow Cookie</h3>
+          <div class="pz-badges">
+            <span class="pz-badge easy">Admin-Vorschau</span>
+            <span class="pz-badge">Klicker · Endlos</span>
+          </div>
+        </div>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du Schattenfinger, Öfen und ganze Armeen, die automatisch für dich backen, plus Klick-Upgrades für mehr Cookies pro Tipp. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert.</p>
+        <div class="hud" aria-label="Spielstand Shadow Cookie">
+          <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
+          <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
+          <div class="chip"><span>Pro Klick</span><b id="cookiePerClick">+1</b></div>
+          <div class="chip"><span>Gesamt gebacken</span><b id="cookieTotal">0</b></div>
+        </div>
+        <div class="cookie-stage" id="cookieStage">
+          <button class="cookie-btn" id="cookieBtn" type="button" aria-label="Schatten-Cookie antippen: +1 Cookie">
+            <span class="cookie-eye left" aria-hidden="true"></span>
+            <span class="cookie-eye right" aria-hidden="true"></span>
+            <span class="cookie-mouth" aria-hidden="true"></span>
+          </button>
+          <p class="cookie-hint">Tippen &amp; backen</p>
+        </div>
+        <p class="cookie-msg" id="cookieMsg" aria-live="polite"></p>
+        <h4 class="shop-head">Automatisch backen</h4>
+        <div class="shop-grid" id="cookieShopAuto" aria-label="Shop: automatische Cookie-Produktion"></div>
+        <h4 class="shop-head">Klick-Upgrades</h4>
+        <div class="shop-grid" id="cookieShopClick" aria-label="Shop: Klick-Upgrades"></div>
+        <div class="game-controls">
+          <button class="btn btn-ghost" id="cookieResetBtn" type="button">Spielstand zurücksetzen</button>
+        </div>
+        <p class="pz-note">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe.</p>
       </article>
 
       <p class="pz-note" id="pzNote">Bestwerte werden pro Spiel und Schwierigkeit auf diesem Gerät gespeichert. Angenommene, angemeldete Mitglieder speichern ihre Highscores zusätzlich am Account für die Clan-Rangliste.</p>
@@ -3453,6 +3535,19 @@ function sanitizeBest(b){
   });
   return out;
 }
+function sanitizeCookie(c){
+  function num(v){ v=parseFloat(v); return (isFinite(v)&&v>0)?Math.min(v,1e15):0; }
+  function counts(o){
+    var out={};
+    if(o&&typeof o==="object") Object.keys(o).slice(0,32).forEach(function(k){
+      var v=parseInt(o[k],10);
+      if(isFinite(v)&&v>0) out[k]=Math.min(v,100000);
+    });
+    return out;
+  }
+  c=(c&&typeof c==="object")?c:{};
+  return {cookies:num(c.cookies),totalEarned:num(c.totalEarned),totalClicks:Math.floor(num(c.totalClicks)),items:counts(c.items),clickUp:counts(c.clickUp),lastSeen:num(c.lastSeen)};
+}
 function loadProfiles(){
   if(!bestStorageOk) return;
   try{
@@ -3463,7 +3558,7 @@ function loadProfiles(){
     profileStore.profiles=data.profiles.filter(function(pr){
       return pr&&typeof pr.name==="string"&&pr.name.trim();
     }).slice(0,12).map(function(pr){
-      return {name:pr.name.slice(0,24),platform:["PC","PlayStation","Mobile"].indexOf(pr.platform)>=0?pr.platform:"PC",applied:pr.applied===true,best:sanitizeBest(pr.best)};
+      return {name:pr.name.slice(0,24),platform:["PC","PlayStation","Mobile"].indexOf(pr.platform)>=0?pr.platform:"PC",applied:pr.applied===true,best:sanitizeBest(pr.best),cookie:sanitizeCookie(pr.cookie)};
     });
     profileStore.active=typeof data.active==="string"?data.active:null;
     profileStore.pendingApplied=data.pendingApplied===true;
@@ -5360,6 +5455,7 @@ function activateProfile(pr){
   renderProfileUI();
   prefillJoinForm();
   zielHUD(); laufHUD();
+  cookieProfileChanged();
 }
 $("profileForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -5385,7 +5481,7 @@ $("profileForm").addEventListener("submit",function(e){
     return;
   }
   /* Neues Profil übernimmt die bisherigen Gast-Bestwerte */
-  var pr={name:name,platform:platform,applied:true,best:sanitizeBest(guestBest)};
+  var pr={name:name,platform:platform,applied:true,best:sanitizeBest(guestBest),cookie:sanitizeCookie(guestCookie)};
   profileStore.profiles.push(pr);
   profileStore.pendingApplied=false;
   activateProfile(pr);
@@ -5397,6 +5493,7 @@ $("profileLogoutBtn").addEventListener("click",function(){
   saveProfiles();
   renderProfileUI();
   zielHUD(); laufHUD();
+  cookieProfileChanged();
 });
 window.__pzRenderProfileUI=renderProfileUI;
 window.__pzRenderLeaderboard=renderLeaderboard;
@@ -5418,6 +5515,271 @@ window.__pzUploadLocalScores=function(){
     });
   });
 };
+/* ================= Spiel 3: Shadow Cookie (Cookie Clicker) =================
+   Vorerst nur für den Admin: Karte startet hidden (fail-closed) und wird
+   erst per "es-auth"-Event eingeblendet, wenn ein Profil mit
+   is_admin = true angemeldet ist – gleiches Muster wie Musik-Button und
+   Clan-Intro. Spielstand hängt am lokalen Playzone-Profil (Gast: eigener
+   Schlüssel auf diesem Gerät), wie die Bestwerte der anderen Spiele. */
+var COOKIE_GUEST_KEY="eminence-shadow.playzone.cookie.guest.v1";
+var COOKIE_AUTO=[
+  {id:"finger",name:"Schattenfinger",desc:"Tippt von allein auf den Cookie",base:15,rate:0.2,growth:1.15,
+   icon:'<path d="M6 3l13 7.5-7 1.8L9.5 19z"/><path d="M17.5 3.5v3M21 7l-2.6 1.5"/>'},
+  {id:"ofen",name:"Schattenofen",desc:"Backt im violetten Feuer",base:100,rate:1,growth:1.15,
+   icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 20v-4.5a3 3 0 0 1 6 0V20"/><path d="M12 8.5c.9 1.2.9 2.3 0 3.4-.9-1.1-.9-2.2 0-3.4z"/>'},
+  {id:"portal",name:"Schattenportal",desc:"Cookies direkt aus der Schattenwelt",base:1100,rate:8,growth:1.15,
+   icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'},
+  {id:"armee",name:"Schattenarmee",desc:"Deine ganze Armee backt mit",base:12000,rate:47,growth:1.15,
+   icon:'<path d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><path d="M12 7.5v8M9.5 10h5"/>'},
+  {id:"festung",name:"Schattenfestung",desc:"Eine Festung voller Schattenöfen",base:130000,rate:260,growth:1.15,
+   icon:'<path d="M4 21V10l3 1.8V7h3.4v3h3.2V7H17v4.8L20 10v11z"/><path d="M10 21v-3.6a2 2 0 0 1 4 0V21"/>'},
+  {id:"monarch",name:"Schattenmonarch",desc:"Der Monarch selbst befiehlt: Backen!",base:1400000,rate:1400,growth:1.15,
+   icon:'<path d="M3.5 17.5L2.6 8l5.2 3.8L12 5l4.2 6.8L21.4 8l-.9 9.5z"/><path d="M4 20.5h16"/>'}
+];
+var COOKIE_CLICK=[
+  {id:"klaue",name:"Schattenklaue",desc:"Schärfere Krallen, mehr Cookies",base:50,add:1,growth:1.55,
+   icon:'<path d="M6.5 3c.4 6-.4 12-2.5 18"/><path d="M12.5 3c.3 6 0 12-1 18"/><path d="M18.5 3c.2 6 1 12 2.5 18"/>'},
+  {id:"faust",name:"Monarchenfaust",desc:"Ein Schlag wie ein Schattengewitter",base:5000,add:10,growth:1.55,
+   icon:'<path d="M13 2.5L4.5 13.5H10L8.8 21.5 18 10h-5.6z"/>'}
+];
+var guestCookie=sanitizeCookie(null);
+if(bestStorageOk){
+  try{
+    var rawGuestCookie=window.localStorage.getItem(COOKIE_GUEST_KEY);
+    if(rawGuestCookie) guestCookie=sanitizeCookie(JSON.parse(rawGuestCookie));
+  }catch(e){ guestCookie=sanitizeCookie(null); }
+}
+var cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
+var cookieAdmin=false, cookieTimer=null, cookieLastTick=0, cookieDirty=false, cookieLastSave=0;
+var cookiePendingMsg="", cookieResetArmed=false, cookieResetTimer=null, cookieLastPop=0;
+function cookieCps(){
+  var sum=0;
+  COOKIE_AUTO.forEach(function(it){ sum+=(cookieState.items[it.id]||0)*it.rate; });
+  return sum;
+}
+function cookiePerClick(){
+  var v=1;
+  COOKIE_CLICK.forEach(function(it){ v+=(cookieState.clickUp[it.id]||0)*it.add; });
+  return v;
+}
+function cookiePrice(it,owned){ return Math.ceil(it.base*Math.pow(it.growth,owned)); }
+function fmtCookies(n){
+  n=Math.floor(n);
+  if(n<1000) return String(n);
+  if(n<1000000) return n.toLocaleString("de-DE");
+  var units=[[1e12,"Bio."],[1e9,"Mrd."],[1e6,"Mio."]];
+  for(var i=0;i<units.length;i++){
+    if(n>=units[i][0]){
+      var v=(n/units[i][0]).toFixed(2).replace(".",",").replace(/,?0+$/,"");
+      return v+" "+units[i][1];
+    }
+  }
+  return String(n);
+}
+function fmtRate(n){
+  if(n>0&&n<10&&n%1!==0) return n.toFixed(1).replace(".",",");
+  return fmtCookies(n);
+}
+function cookieSave(){
+  cookieState.lastSeen=Date.now();
+  cookieDirty=false;
+  cookieLastSave=Date.now();
+  if(PZ.profile){ saveProfiles(); return; }
+  if(!bestStorageOk) return;
+  try{ window.localStorage.setItem(COOKIE_GUEST_KEY,JSON.stringify(cookieState)); }
+  catch(e){ bestStorageOk=false; updateBestNote(); }
+}
+var cookieRows=[];
+function buildCookieShop(container,items,kind){
+  items.forEach(function(it){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.className="shop-item";
+    var effect=kind==="auto"
+      ? "+"+fmtRate(it.rate)+" Cookies/Sek. · "+it.desc
+      : "+"+it.add+(it.add===1?" Cookie":" Cookies")+" pro Klick · "+it.desc;
+    btn.innerHTML='<span class="shop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">'+it.icon+"</svg></span>"
+      +'<span class="shop-main"><span class="shop-name">'+it.name+' <span class="shop-owned" hidden></span></span>'
+      +'<span class="shop-desc">'+effect+"</span></span>"
+      +'<span class="shop-price"><span class="mini-cookie" aria-hidden="true"></span><span class="shop-price-num"></span></span>';
+    btn.addEventListener("click",function(){ buyCookieItem(it,kind); });
+    container.appendChild(btn);
+    cookieRows.push({item:it,kind:kind,btn:btn,
+      ownedEl:btn.querySelector(".shop-owned"),
+      priceEl:btn.querySelector(".shop-price-num")});
+  });
+}
+function renderCookie(){
+  setTxt($("cookieCount"),fmtCookies(cookieState.cookies));
+  setTxt($("cookieCps"),fmtRate(cookieCps()));
+  setTxt($("cookiePerClick"),"+"+fmtCookies(cookiePerClick()));
+  setTxt($("cookieTotal"),fmtCookies(cookieState.totalEarned));
+  var label="Schatten-Cookie antippen: +"+fmtCookies(cookiePerClick())+(cookiePerClick()===1?" Cookie":" Cookies");
+  var btn=$("cookieBtn");
+  if(btn.getAttribute("aria-label")!==label) btn.setAttribute("aria-label",label);
+  cookieRows.forEach(function(row){
+    var owned=(row.kind==="auto"?cookieState.items:cookieState.clickUp)[row.item.id]||0;
+    var price=cookiePrice(row.item,owned);
+    setTxt(row.priceEl,fmtCookies(price));
+    row.ownedEl.hidden=owned===0;
+    if(owned>0) setTxt(row.ownedEl,"×"+owned);
+    row.btn.disabled=cookieState.cookies<price;
+    row.btn.setAttribute("aria-label",row.item.name+" kaufen für "+fmtCookies(price)+" Schatten-Cookies"
+      +(owned>0?", bereits "+owned+" vorhanden":""));
+  });
+}
+function buyCookieItem(it,kind){
+  if(!cookieAdmin) return;
+  var bag=kind==="auto"?cookieState.items:cookieState.clickUp;
+  var owned=bag[it.id]||0;
+  var price=cookiePrice(it,owned);
+  if(cookieState.cookies<price) return;
+  cookieState.cookies-=price;
+  bag[it.id]=owned+1;
+  cookieDirty=true;
+  ensureAudio();
+  tone(660,0.14,"triangle",0.4,990);
+  tone(990,0.16,"sine",0.26,1320,0.06);
+  setTxt($("cookieMsg"),it.name+" gekauft – deine Armee backt jetzt noch schneller, Schattenmonarch.");
+  renderCookie();
+  cookieSave();
+}
+function cookieClickAt(clientX,clientY){
+  if(!cookieAdmin) return;
+  var gain=cookiePerClick();
+  cookieState.cookies+=gain;
+  cookieState.totalEarned+=gain;
+  cookieState.totalClicks++;
+  cookieDirty=true;
+  var stage=$("cookieStage"), rect=stage.getBoundingClientRect();
+  var x=(clientX?clientX-rect.left:rect.width/2)+(Math.random()*36-18);
+  var y=(clientY?clientY-rect.top:rect.height/2-40);
+  floatScore(stage,x,y,"+"+fmtCookies(gain),gain>=10);
+  var btn=$("cookieBtn");
+  if(!PZ.reduced&&btn.animate){
+    btn.animate(
+      [{transform:"scale(1)"},{transform:"scale(0.93)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],
+      {duration:240,easing:"ease-out"});
+  }
+  var now=Date.now();
+  if(now-cookieLastPop>70){
+    cookieLastPop=now;
+    ensureAudio();
+    tone(500+Math.random()*160,0.09,"sine",0.3,760);
+    noise(0.05,0.06,2600);
+  }
+  renderCookie();
+}
+$("cookieBtn").addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  cookieClickAt(e.clientX,e.clientY);
+});
+$("cookieBtn").addEventListener("keydown",function(e){
+  if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){
+    e.preventDefault();
+    if(!e.repeat) cookieClickAt(0,0);
+  }
+});
+$("cookieResetBtn").addEventListener("click",function(){
+  if(!cookieAdmin) return;
+  var btn=this;
+  if(!cookieResetArmed){
+    cookieResetArmed=true;
+    btn.textContent="Wirklich alles zurücksetzen?";
+    setTxt($("cookieMsg"),"Nochmal tippen, dann fängt Shadow Cookie wieder bei 0 an.");
+    clearTimeout(cookieResetTimer);
+    cookieResetTimer=setTimeout(function(){
+      cookieResetArmed=false;
+      btn.textContent="Spielstand zurücksetzen";
+    },4000);
+    return;
+  }
+  clearTimeout(cookieResetTimer);
+  cookieResetArmed=false;
+  btn.textContent="Spielstand zurücksetzen";
+  var fresh=sanitizeCookie(null);
+  cookieState.cookies=fresh.cookies;
+  cookieState.totalEarned=fresh.totalEarned;
+  cookieState.totalClicks=fresh.totalClicks;
+  cookieState.items=fresh.items;
+  cookieState.clickUp=fresh.clickUp;
+  cookieDirty=true;
+  setTxt($("cookieMsg"),"Spielstand zurückgesetzt – die Schatten fangen von vorn an zu backen.");
+  renderCookie();
+  cookieSave();
+});
+function cookieProfileChanged(){
+  cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
+  cookieResetArmed=false;
+  $("cookieResetBtn").textContent="Spielstand zurücksetzen";
+  setTxt($("cookieMsg"),"");
+  renderCookie();
+}
+function cookieTick(){
+  var now=Date.now();
+  var dt=Math.min((now-cookieLastTick)/1000,2);
+  cookieLastTick=now;
+  var gain=cookieCps()*dt;
+  if(gain>0){
+    cookieState.cookies+=gain;
+    cookieState.totalEarned+=gain;
+    cookieDirty=true;
+    renderCookie();
+  }
+  if(cookieDirty&&now-cookieLastSave>5000) cookieSave();
+}
+/* Offline-Produktion: Warst du weg, hat deine Armee weitergebacken
+   (gedeckelt auf 2 Stunden, erst ab 2 Minuten Abwesenheit). */
+(function(){
+  var cps=cookieCps();
+  if(cookieState.lastSeen>0&&cps>0){
+    var elapsed=(Date.now()-cookieState.lastSeen)/1000;
+    if(elapsed>120){
+      var gain=cps*Math.min(elapsed,7200);
+      cookieState.cookies+=gain;
+      cookieState.totalEarned+=gain;
+      cookieDirty=true;
+      cookiePendingMsg="Während du weg warst, hat deine Schattenarmee +"+fmtCookies(gain)+" Cookies gebacken.";
+    }
+  }
+})();
+buildCookieShop($("cookieShopAuto"),COOKIE_AUTO,"auto");
+buildCookieShop($("cookieShopClick"),COOKIE_CLICK,"click");
+renderCookie();
+window.addEventListener("beforeunload",function(){ if(cookieDirty) cookieSave(); });
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&cookieDirty) cookieSave();
+  cookieLastTick=Date.now();
+});
+/* Admin-Gate wie bei Musik-Button und Clan-Intro: Nur ein Profil mit
+   is_admin = true sieht und spielt Shadow Cookie; sonst bleibt die Karte
+   versteckt und die Produktion pausiert (z. B. beim Abmelden). */
+var cookieCard=$("gameCookieCard");
+var pzHeadEl=document.querySelector(".pz-top h2");
+var pzIntroEl=document.querySelector(".pz-top .muted");
+var pzHeadOrig=pzHeadEl?pzHeadEl.textContent:"";
+var pzIntroOrig=pzIntroEl?pzIntroEl.textContent:"";
+function applyCookieGate(profile){
+  cookieAdmin=!!(profile&&profile.is_admin);
+  cookieCard.hidden=!cookieAdmin;
+  if(pzHeadEl) pzHeadEl.textContent=cookieAdmin?"Drei Spiele, direkt hier spielbar":pzHeadOrig;
+  if(pzIntroEl) pzIntroEl.textContent=cookieAdmin
+    ?"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, Shadow Cookie ist gerade nur für dich als Admin da. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“."
+    :pzIntroOrig;
+  if(cookieAdmin){
+    if(cookiePendingMsg){ setTxt($("cookieMsg"),cookiePendingMsg); cookiePendingMsg=""; }
+    renderCookie();
+    cookieLastTick=Date.now();
+    if(!cookieTimer) cookieTimer=setInterval(cookieTick,100);
+  }else{
+    if(cookieTimer){ clearInterval(cookieTimer); cookieTimer=null; }
+    if(cookieDirty) cookieSave();
+  }
+}
+document.addEventListener("es-auth",function(e){
+  applyCookieGate(e&&e.detail?e.detail.profile:null);
+});
+if(window.ES) applyCookieGate(window.ES.profile);
+
 renderProfileUI();
 prefillJoinForm();
 if(window.ES&&ES.isAccepted&&ES.isAccepted()){
