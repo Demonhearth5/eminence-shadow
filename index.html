@@ -6631,9 +6631,11 @@ function cookieDerivedDirty(){ cookieCpsCache=null; cookiePerClickCache=null; }
    Multiplikatoren: Produktion = Basis × Schub(2) × Powerstunde(2),
    also maximal 4×; Klick = Basis × Combo(1–2) × Schub × Powerstunde. */
 var comboCount=0, comboLastClick=0, comboBarAnim=null, comboMilestoneAnim=null;
+var comboMsgTimer=null, comboMsgText="";
 var boostUntil=0, boostShown=false, boostTimeShown="";
 var orbUntil=0, orbNextAt=0;
 var powerActive=false, powerCheckedOnce=false, powerTextShown="", lastPowerCheck=0;
+var powerMsgText="";
 var berlinFmt=null;
 try{
   berlinFmt=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",
@@ -6660,10 +6662,26 @@ function updateComboDisplay(milestone){
       {duration:320,easing:"ease-out"});
   }
 }
+/* Meilenstein-Meldung nur kurz zeigen: nach 3 Sekunden weg und
+   spätestens beim Verfall der Combo (resetCombo) entfernt, damit
+   Anzeige und aktive Combo immer übereinstimmen. Eine inzwischen
+   ersetzte Meldung (Orb, Skin, …) bleibt unangetastet. */
+function clearComboMsg(){
+  if(comboMsgTimer){ clearTimeout(comboMsgTimer); comboMsgTimer=null; }
+  if(comboMsgText&&CE.msg.textContent===comboMsgText) setTxt(CE.msg,"");
+  comboMsgText="";
+}
+function showComboMsg(text){
+  clearComboMsg();
+  comboMsgText=text;
+  setTxt(CE.msg,text);
+  comboMsgTimer=setTimeout(clearComboMsg,3000);
+}
 function resetCombo(){
   comboCount=0; comboLastClick=0;
   if(comboBarAnim) comboBarAnim.cancel();
   CE.combo.classList.remove("show");
+  clearComboMsg();
 }
 function orbDelay(){ return 90000+Math.random()*150000; }
 function spawnOrb(now){
@@ -6724,8 +6742,14 @@ function checkPowerHours(now){
     CE.power.classList.toggle("active",active);
     CE.stage.classList.toggle("power-active",active);
     scheduleCookieRender(false);
-    if(active&&!first&&cookieAdmin)
-      setTxt(CE.msg,"⚡ Powerstunde! 2× Produktion und 2× Klickwert bis "+(daySec<57600?"16:00":"20:00")+" Uhr.");
+    if(active&&!first&&cookieAdmin){
+      powerMsgText="⚡ Powerstunde! 2× Produktion und 2× Klickwert bis "+(daySec<57600?"16:00":"20:00")+" Uhr.";
+      setTxt(CE.msg,powerMsgText);
+    }else if(!active&&powerMsgText&&CE.msg.textContent===powerMsgText){
+      /* Powerstunde vorbei: alte Start-Meldung nicht stehen lassen. */
+      setTxt(CE.msg,"");
+      powerMsgText="";
+    }
   }
   powerCheckedOnce=true;
 }
@@ -6883,6 +6907,13 @@ function cookieSaveSoon(){
     cookieSaveTimer=null;
     if(cookieDirty) cookieSave();
   },700);
+}
+/* Beim Verstecken/Verlassen der Seite sofort synchron speichern,
+   damit die debounced Speicherung keine jüngsten Klicks verliert
+   (z. B. Neuladen direkt nach dem Klicken, iOS ohne beforeunload).
+   cookieSave schreibt zuerst lokal und meldet dann die Bestenliste. */
+function cookieFlushSave(){
+  if(cookieDirty||cookieSaveTimer) cookieSave();
 }
 /* Bestenliste „Meiste Cookies“: angemeldete, angenommene Mitglieder sehen
    die Clan-Bestenliste, Gäste nur den Hinweis (siehe ES.renderCookieLeaderboard).
@@ -7303,6 +7334,9 @@ $("cookieRebirthYes").addEventListener("click",function(){
 function cookieClickAt(clientX,clientY){
   if(!cookieAdmin) return;
   var clickNow=Date.now();
+  /* Powerstunde vor dem Klickwert frisch prüfen (innen auf 1×/Sek.
+     gedrosselt), damit ein Klick direkt nach 15/19 Uhr schon 2× zählt. */
+  checkPowerHours(clickNow);
   /* Combo: Klick innerhalb von 1,5 s erhöht die Stufe (+1 % bis +100 %). */
   comboCount=(clickNow-comboLastClick<=1500)?comboCount+1:1;
   comboLastClick=clickNow;
@@ -7318,6 +7352,9 @@ function cookieClickAt(clientX,clientY){
   var gain=cookiePerClick()*comboMult()*cookieProdMult();
   addCookies(gain);
   cookieState.totalClicks++;
+  /* Klicks debounced mitspeichern (700 ms nach dem letzten Klick);
+     beim Verlassen/Verstecken speichert cookieFlushSave sofort. */
+  cookieSaveSoon();
   /* Zähler sofort im selben Frame aktualisieren – der Rest der
      Anzeige folgt gebündelt per requestAnimationFrame. */
   setTxt(CE.count,fmtCookies(cookieState.cookies));
@@ -7363,7 +7400,7 @@ function cookieClickAt(clientX,clientY){
   if(milestone){
     ensureAudio();
     tone(880,0.16,"triangle",0.35,1318);
-    setTxt(CE.msg,"Combo ×"+comboCount+"! +"+Math.min(comboCount,100)+" % Klickwert – weiter so, Schattenmonarch!");
+    showComboMsg("Combo ×"+comboCount+"! +"+Math.min(comboCount,100)+" % Klickwert – weiter so, Schattenmonarch!");
   }
   var tc=cookieState.totalClicks;
   scheduleCookieRender(tc===1000||tc===5000||tc===25000||tc===100000);
@@ -7491,7 +7528,9 @@ function cookieTick(){
     if(sr.width>0&&pr.width>0)
       cookieFloat(pr.left-sr.left+pr.width/2,pr.top-sr.top-6,"+"+fmtRate(petRate()*cookieProdMult()*4),false);
   }
-  if(cookieDirty&&!cookieSaveTimer&&now-cookieLastSave>5000) cookieSave();
+  /* Sicherheitsnetz: spätestens alle 5 Sekunden speichern, auch wenn
+     Dauer-Klicken den Debounce-Timer immer wieder zurücksetzt. */
+  if(cookieDirty&&now-cookieLastSave>5000) cookieSave();
 }
 /* Loop nur, wenn das Spiel freigegeben UND im Blick UND der Tab
    sichtbar ist. Beim Pausieren wird gespeichert; beim Zurückkehren
@@ -7575,10 +7614,27 @@ cookieTabBtns.forEach(function(b,i){
 buildCookieSkins();
 buildCookieTitles();
 checkPowerHours(Date.now());
+/* Powerstunden unabhängig vom Spiel-Tick prüfen: Der Tick pausiert,
+   wenn die Spielkarte nicht im Blick ist – Banner, 2×-Werte und
+   Countdown müssen aber auf einer offenen Seite um 15/16/19/20 Uhr
+   von selbst umschalten, ohne Neuladen und ohne Hinschauen. Die
+   Prüfung selbst ist innen auf 1× pro Sekunde gedrosselt. */
+setInterval(function(){ checkPowerHours(Date.now()); },500);
 renderCookie();
 renderCookieLeaderboard();
-window.addEventListener("beforeunload",function(){ if(cookieDirty) cookieSave(); });
-document.addEventListener("visibilitychange",function(){ updateCookieLoop(); });
+window.addEventListener("beforeunload",cookieFlushSave);
+window.addEventListener("pagehide",cookieFlushSave);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    cookieFlushSave();
+  }else{
+    /* Zurück im Tab (Timer waren gedrosselt): Powerstunde sofort
+       neu auswerten statt bis zur nächsten Sekunde zu warten. */
+    lastPowerCheck=0;
+    checkPowerHours(Date.now());
+  }
+  updateCookieLoop();
+});
 window.addEventListener("resize",function(){
   cookieStageRect=null; cookieBtnRect=null;
 },{passive:true});
