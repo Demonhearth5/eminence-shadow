@@ -1399,7 +1399,7 @@ ESFlags.ready = load();
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost für immer. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
@@ -1491,7 +1491,7 @@ ESFlags.ready = load();
         </div>
         <div class="cookie-panel" aria-label="Wiedergeburt">
           <h4>Wiedergeburt</h4>
-          <p>Starte neu und werde stärker: Cookies, Gebäude, Upgrades, Artefakte und dein Haustier werden zurückgesetzt – dafür bekommst du <b>Schattenseelen</b>, die für immer <b>+10&nbsp;% Produktion pro Seele</b> geben. „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten.</p>
+          <p>Starte neu und werde stärker: Cookies, Gebäude, Klick-Upgrades und Spezial-Upgrades werden zurückgesetzt – dafür bekommst du <b>Schattenseelen</b>, die für immer <b>+10&nbsp;% Produktion pro Seele</b> geben. Dein Haustier Nyx (mit Level), deine Schatten-Artefakte, deine Skins, „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten.</p>
           <div class="hud" aria-label="Wiedergeburt-Stand">
             <div class="chip"><span>Schattenseelen</span><b id="rbSouls">0</b></div>
             <div class="chip"><span>Boost für immer</span><b id="rbBoost">+0 %</b></div>
@@ -6433,8 +6433,8 @@ var COOKIE_SPECIAL=[
    icon:'<path d="M4 8l4-4 4 5 4-5 4 4-2.5 11h-11z"/><path d="M4 8h16M12 9v10"/>'}
 ];
 /* Schatten-Artefakte: seltene einmalige Upgrades mit starken Effekten
-   (Produktion, Klicks, Haustier, Offline-Zeit). Wie Spezial-Upgrades
-   werden sie bei einer Wiedergeburt zurückgesetzt. */
+   (Produktion, Klicks, Haustier, Offline-Zeit). Anders als Spezial-Upgrades
+   bleiben sie bei einer Wiedergeburt erhalten und wirken weiter. */
 var COOKIE_ARTIFACTS=[
   {id:"mondhalsband",name:"Mondhalsband für Nyx",desc:"Mondlicht stärkt Nyx’ Krallen",base:250000,petMult:2,effect:"Nyx farmt ×2",
    icon:'<path d="M4 5a9 9 0 0 0 16 0"/><path d="M15.5 19.5A4.5 4.5 0 1 1 10 13a3.6 3.6 0 0 0 5.5 6.5z"/>'},
@@ -6452,8 +6452,8 @@ var COOKIE_ARTIFACTS=[
 /* Cookie-Skins: rein kosmetisch. Freischaltung über Lebenszeit-Klicks
    (totalClicks, bleibt über Wiedergeburten erhalten) und über
    Gebäude-/Haustier-Level. Einmal freigeschaltete Skins bleiben für
-   immer (cookieState.skins), auch wenn eine Wiedergeburt Gebäude und
-   Haustier zurücksetzt. Farben stehen im CSS unter [data-skin="..."]. */
+   immer (cookieState.skins), auch wenn eine Wiedergeburt Gebäude
+   zurücksetzt. Farben stehen im CSS unter [data-skin="..."]. */
 var COOKIE_SKINS=[
   {id:"schatten",name:"Schatten-Cookie",desc:"Der wahre Shadow Cookie: tiefschwarz mit violett-blauem Glow"},
   {id:"violett",name:"Violett-Glasur",desc:"Violette Glasur mit Schatten-Glow",kind:"clicks",need:1000},
@@ -6967,10 +6967,12 @@ $("cookieRebirthBtn").addEventListener("click",function(){
   if(!cookieAdmin) return;
   var gain=rebirthSoulsGain();
   if(gain<=0) return;
-  setTxt($("cookieRebirthConfirmText"),"Wirklich wiedergeboren werden? Deine Cookies, Gebäude, Upgrades, "
-    +"Artefakte und Nyx (Level "+cookieState.petLevel+") starten wieder bei null. Dafür bekommst du "
-    +gain+(gain===1?" Schattenseele":" Schattenseelen")+" – dein Boost steigt für immer auf +"
-    +((cookieState.souls+gain)*10)+" %. „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten. "
+  setTxt($("cookieRebirthConfirmText"),"Wirklich wiedergeboren werden? Zurückgesetzt werden deine Cookies, "
+    +"Gebäude, Klick-Upgrades und Spezial-Upgrades. Erhalten bleiben: "
+    +(cookieState.petLevel>0?"dein Schattenwolf Nyx (Level "+cookieState.petLevel+"), ":"dein Haustier, ")
+    +"deine Schatten-Artefakte, deine Skins, deine Titel („Gesamt gebacken“) und deine Schattenseelen. "
+    +"Dafür bekommst du "+gain+(gain===1?" Schattenseele":" Schattenseelen")
+    +" – dein Boost steigt für immer auf +"+((cookieState.souls+gain)*10)+" %. "
     +"Die nächste Wiedergeburt braucht dann "+fmtCookies(REBIRTH_BASE*Math.pow(4,cookieState.rebirths+1))+" Cookies in einem Lauf.");
   $("cookieRebirthConfirm").hidden=false;
   $("cookieRebirthYes").focus();
@@ -6982,12 +6984,14 @@ $("cookieRebirthYes").addEventListener("click",function(){
   if(gain<=0){ hideRebirthConfirm(); return; }
   cookieState.souls+=gain;
   cookieState.rebirths++;
+  /* Nur der aktuelle Lauf startet neu: Cookies, Gebäude, Klick- und
+     Spezial-Upgrades. Haustier Nyx (mit Level) und Schatten-Artefakte
+     bleiben erhalten und wirken weiter – wie Seelen, Titel-Fortschritt,
+     Skins und Klick-Zähler. */
   cookieState.cookies=0;
   cookieState.items={};
   cookieState.clickUp={};
   cookieState.special={};
-  cookieState.artifacts={};
-  cookieState.petLevel=0;
   cookieState.runEarned=0;
   cookieDirty=true;
   hideRebirthConfirm();
