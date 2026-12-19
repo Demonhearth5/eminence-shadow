@@ -3323,38 +3323,82 @@ function visitLoadPlace(){
     visitPlaceDone = true;
     visitFlush();
   }
-  var controller = null, timer = null;
-  try {
-    if (window.AbortController){
-      controller = new AbortController();
-      timer = setTimeout(function(){ try { controller.abort(); } catch (e) {} }, 3000);
-    }
-  } catch (e) { controller = null; }
-  /* Nur Land + Stadt übernehmen, keine IP speichern. */
-  fetch("https://ipapi.co/json/", {
-    headers: { "Accept": "application/json" },
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    signal: controller ? controller.signal : undefined
-  }).then(function(res){
-    if (!res.ok) throw new Error("place");
-    return res.json();
-  }).then(function(data){
-    if (data && !data.error){
-      visitPlace = {
-        country: data.country_name ? String(data.country_name).slice(0, 80) : null,
-        city: data.city ? String(data.city).slice(0, 80) : null
-      };
-      if (visitPlace.country || visitPlace.city){
-        visitStore("es-visit-place", JSON.stringify(visitPlace));
+  /* Zwei Dienste nacheinander: erst ipwho.is, bei Fehler oder leerem
+     Ergebnis ipapi.co als Fallback. Nur Land + Stadt übernehmen,
+     keine IP speichern. Timeout je Dienst max. 3 s; bleiben beide
+     erfolglos, wird der Eintrag ohne Standort („unbekannt")
+     geschrieben – die Zählung blockiert nie. */
+  var placeServices = [
+    {
+      url: "https://ipwho.is/",
+      pick: function(data){
+        if (!data || data.success === false) return null;
+        return { country: data.country, city: data.city };
+      }
+    },
+    {
+      url: "https://ipapi.co/json/",
+      pick: function(data){
+        if (!data || data.error) return null;
+        return { country: data.country_name, city: data.city };
       }
     }
-  }).catch(function(){}).then(function(){
-    if (timer) clearTimeout(timer);
-    finish();
-  });
-  /* Sicherheitsnetz, falls der Abruf ohne Antwort hängt. */
-  setTimeout(finish, 3500);
+  ];
+  function attemptPlace(index){
+    if (done) return;
+    if (index >= placeServices.length){ finish(); return; }
+    var controller = null;
+    try {
+      if (window.AbortController) controller = new AbortController();
+    } catch (e) { controller = null; }
+    var settled = false;
+    var timer = setTimeout(function(){
+      if (controller){ try { controller.abort(); } catch (e) {} }
+      if (!settled){ settled = true; attemptPlace(index + 1); }
+    }, 3000);
+    var request;
+    try {
+      request = fetch(placeServices[index].url, {
+        headers: { "Accept": "application/json" },
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      attemptPlace(index + 1);
+      return;
+    }
+    request.then(function(res){
+      if (!res.ok) throw new Error("place");
+      return res.json();
+    }).then(function(data){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (done) return;
+      var picked = null;
+      try { picked = placeServices[index].pick(data); } catch (e) {}
+      var country = picked && picked.country ? String(picked.country).trim().slice(0, 80) : null;
+      var city = picked && picked.city ? String(picked.city).trim().slice(0, 80) : null;
+      if (country || city){
+        visitPlace = { country: country || null, city: city || null };
+        visitStore("es-visit-place", JSON.stringify(visitPlace));
+        finish();
+      } else {
+        attemptPlace(index + 1);
+      }
+    }).catch(function(){
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      attemptPlace(index + 1);
+    });
+  }
+  attemptPlace(0);
+  /* Sicherheitsnetz, falls ein Abruf ohne Antwort hängt
+     (zwei Dienste à max. 3 s plus Puffer). */
+  setTimeout(finish, 7000);
 }
 (function scheduleVisitPlace(){
   var started = false;
