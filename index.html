@@ -324,6 +324,60 @@ box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 46px rgba(139,92,246,.65),0 0 96px rgb
 .cookie-msg{color:#bae6fd;font-weight:700;min-height:1.4em;margin:.9rem 0 0}
 @media (max-width:760px){.shop-grid{grid-template-columns:1fr}.cookie-stage{padding:2rem .8rem 2.2rem}}
 @media (prefers-reduced-motion:reduce){.cookie-btn,.shop-item{transition:none}.cookie-btn:active,.shop-item:active:not(:disabled){transform:none}}
+/* Shadow Cookie Erweiterung: Titel, Haustier, Spezial-Upgrades, Wiedergeburt */
+.lb-title{color:#a5f3fc;font-weight:800}
+.cookie-title-banner{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;border:1px solid rgba(103,232,249,.55);border-radius:16px;padding:.8rem 1rem;margin-bottom:.9rem;background:linear-gradient(120deg,rgba(124,58,237,.32),rgba(37,99,235,.2))}
+.cookie-title-banner .ct-label{color:var(--faint);font-size:.82rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:block}
+.cookie-title-banner .ct-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:1.15rem;color:#fff;text-shadow:0 0 18px rgba(56,189,248,.65)}
+.cookie-title-banner .ct-next{flex:1 1 220px;color:var(--muted);font-size:.95rem}
+.cookie-progress{height:10px;border-radius:999px;background:rgba(7,5,16,.75);border:1px solid rgba(167,139,250,.4);overflow:hidden;margin-top:.4rem}
+.cookie-progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 0 14px rgba(56,189,248,.7);transition:width .35s ease}
+.cookie-pet{position:absolute;right:.8rem;bottom:.8rem;z-index:2;width:clamp(96px,24vw,140px);display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transform-origin:bottom right;transition:transform .45s ease}
+.cookie-pet-inner{width:100%}
+.cookie-pet svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 16px rgba(124,58,237,.7))}
+.cookie-pet .pet-eye{fill:#a5f3fc;stroke:none;filter:drop-shadow(0 0 6px #38bdf8)}
+.cookie-pet.unowned{opacity:.4}
+.cookie-pet.unowned svg{filter:grayscale(.75)}
+.cookie-pet.unowned .pet-eye{fill:#64748b;filter:none}
+.cookie-pet-label{display:inline-block;margin-top:.1rem;padding:.12rem .6rem;border-radius:999px;background:rgba(7,5,16,.78);border:1px solid rgba(103,232,249,.55);color:#bae6fd;font-size:.82rem;font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .cookie-pet:not(.unowned) .cookie-pet-inner{animation:petBob 2.6s ease-in-out infinite alternate}
+  @keyframes petBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+  .cookie-pet .pet-tail{transform-box:fill-box;transform-origin:92% 88%}
+  .cookie-pet:not(.unowned) .pet-tail{animation:petWag 1.15s ease-in-out infinite alternate}
+  @keyframes petWag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+}
+.cookie-panel{border:1px solid rgba(167,139,250,.5);border-radius:18px;padding:1.05rem 1.1rem;margin-top:1.2rem;background:linear-gradient(165deg,rgba(139,92,246,.16),rgba(13,10,31,.92))}
+.cookie-panel h4{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .55rem;font-size:1rem;color:#e6e2ff}
+.cookie-panel p{color:var(--muted);margin:.35rem 0}
+.cookie-panel p b{color:#fff}
+.pet-row{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem}
+.pet-info{flex:1 1 240px;min-width:0}
+.pet-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:1.1rem;color:#fff}
+.pet-buy{flex:0 1 auto;min-height:54px}
+.title-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.8rem}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .85rem;border-radius:14px;border:1px solid rgba(167,139,250,.35);background:rgba(7,5,16,.55)}
+.title-row .t-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.95rem;color:#fff}
+.title-row .t-req{display:block;color:var(--faint);font-size:.88rem;margin-top:.1rem}
+.title-row .t-badge{flex:0 0 auto;padding:.14rem .6rem;border-radius:999px;font-size:.8rem;font-weight:800;border:1px solid rgba(167,139,250,.5);color:var(--muted);white-space:nowrap}
+.title-row.unlocked{border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(56,189,248,.28)}
+.title-row.unlocked .t-badge{background:rgba(56,189,248,.18);border-color:rgba(103,232,249,.75);color:#bae6fd}
+.title-row.locked{opacity:.62}
+.shop-item.owned{opacity:.88;border-color:rgba(103,232,249,.75)}
+.shop-item.owned .shop-price{color:#a5f3fc}
+.rb-confirm{border:1px dashed rgba(232,121,249,.65);border-radius:16px;padding:1rem;margin-top:1rem;background:rgba(124,58,237,.14)}
+.rb-confirm[hidden]{display:none}
+.rb-confirm .rb-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
+.rb-actions .btn{flex:1 1 200px;min-height:52px}
+.cookie-rebirth-btn{width:100%;min-height:56px;margin-top:.9rem}
+.cookie-rebirth-btn:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:760px){
+  .title-grid{grid-template-columns:1fr}
+  .cookie-stage{padding-bottom:5.6rem}
+  .cookie-pet{width:90px;right:.45rem;bottom:.5rem}
+  .pet-buy{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.cookie-progress i,.cookie-pet{transition:none}}
 .profile-card{background:linear-gradient(170deg,rgba(35,27,82,.75),rgba(13,10,31,.96));border:1px solid rgba(167,139,250,.45);border-radius:26px;padding:1.6rem;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 36px rgba(124,58,237,.2);margin-bottom:2rem}
 .profile-card h3{font-size:clamp(1.25rem,3.2vw,1.7rem);text-transform:uppercase;margin:0 0 .4rem}
 .profile-status{color:#bae6fd;font-weight:700;font-size:1.08rem}
@@ -1137,12 +1191,23 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du Schattenfinger, Öfen und ganze Armeen, die automatisch für dich backen, plus Klick-Upgrades für mehr Cookies pro Tipp. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, plus Klick-Upgrades und einmalige Spezial-Upgrades. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost für immer. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
           <div class="chip"><span>Pro Klick</span><b id="cookiePerClick">+1</b></div>
           <div class="chip"><span>Gesamt gebacken</span><b id="cookieTotal">0</b></div>
+          <div class="chip"><span>Schattenseelen</span><b id="cookieSouls">0</b></div>
+        </div>
+        <div class="cookie-title-banner" aria-label="Dein aktueller Titel">
+          <div>
+            <span class="ct-label">Dein Titel</span>
+            <span class="ct-name" id="cookieTitleName">Noch kein Titel</span>
+          </div>
+          <div class="ct-next">
+            <span id="cookieTitleNext">Backe deine ersten Cookies für den ersten Titel.</span>
+            <div class="cookie-progress" aria-hidden="true"><i id="cookieTitleBar"></i></div>
+          </div>
         </div>
         <div class="cookie-stage" id="cookieStage">
           <button class="cookie-btn" id="cookieBtn" type="button" aria-label="Schatten-Cookie antippen: +1 Cookie">
@@ -1151,18 +1216,74 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
             <span class="cookie-mouth" aria-hidden="true"></span>
           </button>
           <p class="cookie-hint">Tippen &amp; backen</p>
+          <div class="cookie-pet unowned" id="cookiePetStage" aria-hidden="true">
+            <div class="cookie-pet-inner">
+              <svg viewBox="0 0 124 96" aria-hidden="true" fill="#1d1242" stroke="rgba(167,139,250,.9)" stroke-width="2" stroke-linejoin="round">
+                <path class="pet-tail" d="M32 50 C16 47 8 34 12 20 C20 31 29 36 38 38 C34 42 32 46 32 50 Z"/>
+                <path d="M38 60 h9 v24 a4.5 4.5 0 0 1 -9 0 Z"/>
+                <path d="M52 62 h9 v22 a4.5 4.5 0 0 1 -9 0 Z"/>
+                <path d="M72 62 h9 v22 a4.5 4.5 0 0 1 -9 0 Z"/>
+                <path d="M85 60 h9 v24 a4.5 4.5 0 0 1 -9 0 Z"/>
+                <ellipse cx="60" cy="52" rx="34" ry="20"/>
+                <path d="M84 30 L88 9 L98 25 Z"/>
+                <path d="M96 25 L105 10 L107 29 Z"/>
+                <circle cx="96" cy="38" r="16"/>
+                <path d="M106 31 L123 40 L106 49 C102 44 102 36 106 31 Z"/>
+                <circle cx="119" cy="40" r="2.6" fill="#0d0522" stroke="none"/>
+                <circle class="pet-eye" cx="100" cy="36" r="2.9"/>
+              </svg>
+            </div>
+            <span class="cookie-pet-label" id="cookiePetLabel">Schattenwolf wartet</span>
+          </div>
         </div>
         <p class="cookie-msg" id="cookieMsg" aria-live="polite"></p>
+        <div class="cookie-panel" aria-label="Dein Schatten-Haustier">
+          <h4>Dein Schatten-Haustier</h4>
+          <div class="pet-row">
+            <div class="pet-info">
+              <span class="pet-name" id="cookiePetName">Schattenwolf Nyx</span>
+              <p id="cookiePetInfo">Noch nicht gekauft – Nyx wartet im Schatten auf dich.</p>
+            </div>
+            <button class="btn btn-primary pet-buy" id="cookiePetBtn" type="button">Schattenwolf kaufen</button>
+          </div>
+        </div>
         <h4 class="shop-head">Automatisch backen</h4>
         <div class="shop-grid" id="cookieShopAuto" aria-label="Shop: automatische Cookie-Produktion"></div>
         <h4 class="shop-head">Klick-Upgrades</h4>
         <div class="shop-grid" id="cookieShopClick" aria-label="Shop: Klick-Upgrades"></div>
+        <h4 class="shop-head">Spezial-Upgrades · einmalig</h4>
+        <div class="shop-grid" id="cookieShopSpecial" aria-label="Shop: einmalige Spezial-Upgrades"></div>
+        <div class="cookie-panel" aria-label="Titel und Belohnungen">
+          <h4>Titel &amp; Belohnungen</h4>
+          <p>Meilensteine bei „Gesamt gebacken“ schalten Titel frei – sie bleiben für immer, auch nach einer Wiedergeburt, und stehen in der Bestenliste neben deinem Namen.</p>
+          <div class="title-grid" id="cookieTitleList"></div>
+        </div>
+        <div class="cookie-panel" aria-label="Wiedergeburt">
+          <h4>Wiedergeburt</h4>
+          <p>Starte neu und werde stärker: Cookies, Upgrades, Spezial-Upgrades und dein Haustier werden zurückgesetzt – dafür bekommst du <b>Schattenseelen</b>, die für immer <b>+10&nbsp;% Produktion pro Seele</b> geben. „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten.</p>
+          <div class="hud" aria-label="Wiedergeburt-Stand">
+            <div class="chip"><span>Schattenseelen</span><b id="rbSouls">0</b></div>
+            <div class="chip"><span>Boost für immer</span><b id="rbBoost">+0 %</b></div>
+            <div class="chip"><span>Wiedergeburten</span><b id="rbCount">0</b></div>
+          </div>
+          <p id="rbProgressText">Für die nächste Wiedergeburt brauchst du Cookies in diesem Lauf.</p>
+          <div class="cookie-progress" aria-hidden="true"><i id="rbBar"></i></div>
+          <p id="rbGain"></p>
+          <button class="btn btn-primary cookie-rebirth-btn" id="cookieRebirthBtn" type="button" disabled>Wiedergeburt</button>
+          <div class="rb-confirm" id="cookieRebirthConfirm" hidden>
+            <p id="cookieRebirthConfirmText"></p>
+            <div class="rb-actions">
+              <button class="btn btn-primary" id="cookieRebirthYes" type="button">Ja, wiedergeboren werden</button>
+              <button class="btn btn-ghost" id="cookieRebirthNo" type="button">Abbrechen</button>
+            </div>
+          </div>
+        </div>
         <div class="game-controls">
           <button class="btn btn-ghost" id="cookieResetBtn" type="button">Spielstand zurücksetzen</button>
         </div>
         <div class="leaderboard cookie-leaderboard">
           <h4>Bestenliste · Meiste Cookies</h4>
-          <p class="lb-intro">Wer hat insgesamt am meisten Schatten-Cookies gebacken? Gezählt wird dein Wert „Gesamt gebacken“ – er kann in der Bestenliste nur steigen, nie sinken.</p>
+          <p class="lb-intro">Wer hat insgesamt am meisten Schatten-Cookies gebacken? Gezählt wird dein Wert „Gesamt gebacken“ – er kann in der Bestenliste nur steigen, nie sinken. Dein Titel steht neben deinem Namen.</p>
           <div id="cookieLeaderboardList" aria-live="polite"></div>
         </div>
         <p class="pz-note">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe.</p>
@@ -2077,6 +2198,13 @@ ES.renderCookieLeaderboard = function(list, formatValue){
       var name = document.createElement("span"); name.className = "lb-name";
       name.textContent = r.rank + ". " + r.name + (r.platform ? " (" + r.platform + ")" : "") +
         (r.id === ES.user.id ? " · Du" : "");
+      /* Titel-Belohnung aus „Gesamt gebacken“ neben dem Namen zeigen. */
+      var cookieTitle = ES.cookieTitleFor ? ES.cookieTitleFor(r.top) : "";
+      if (cookieTitle){
+        var titleEl = document.createElement("span"); titleEl.className = "lb-title";
+        titleEl.textContent = " · " + cookieTitle;
+        name.appendChild(titleEl);
+      }
       var scores = document.createElement("span"); scores.className = "lb-scores";
       var main = document.createElement("span");
       var b = document.createElement("b"); b.textContent = fmt(r.top);
@@ -3652,7 +3780,7 @@ function sanitizeBest(b){
   return out;
 }
 function sanitizeCookie(c){
-  function num(v){ v=parseFloat(v); return (isFinite(v)&&v>0)?Math.min(v,1e15):0; }
+  function num(v){ v=parseFloat(v); return (isFinite(v)&&v>0)?Math.min(v,1e18):0; }
   function counts(o){
     var out={};
     if(o&&typeof o==="object") Object.keys(o).slice(0,32).forEach(function(k){
@@ -3662,7 +3790,12 @@ function sanitizeCookie(c){
     return out;
   }
   c=(c&&typeof c==="object")?c:{};
-  return {cookies:num(c.cookies),totalEarned:num(c.totalEarned),totalClicks:Math.floor(num(c.totalClicks)),items:counts(c.items),clickUp:counts(c.clickUp),lastSeen:num(c.lastSeen)};
+  /* Migration: neue Felder (Spezial-Upgrades, Schattenseelen,
+     Wiedergeburten, Haustier-Level, Lauf-Cookies) mit Standardwerten
+     ergänzen, bestehender Spielstand bleibt erhalten. Lauf-Cookies
+     starten beim bisherigen „Gesamt gebacken“, damit alte
+     Fortschritte für die erste Wiedergeburt zählen. */
+  return {cookies:num(c.cookies),totalEarned:num(c.totalEarned),totalClicks:Math.floor(num(c.totalClicks)),items:counts(c.items),clickUp:counts(c.clickUp),special:counts(c.special),souls:Math.floor(num(c.souls)),rebirths:Math.floor(num(c.rebirths)),petLevel:Math.min(50,Math.floor(num(c.petLevel))),runEarned:(c.runEarned==null?num(c.totalEarned):num(c.runEarned)),lastSeen:num(c.lastSeen)};
 }
 function loadProfiles(){
   if(!bestStorageOk) return;
@@ -5636,28 +5769,101 @@ window.__pzUploadLocalScores=function(){
    erst per "es-auth"-Event eingeblendet, wenn ein Profil mit
    is_admin = true angemeldet ist – gleiches Muster wie Musik-Button und
    Clan-Intro. Spielstand hängt am lokalen Playzone-Profil (Gast: eigener
-   Schlüssel auf diesem Gerät), wie die Bestwerte der anderen Spiele. */
+   Schlüssel auf diesem Gerät), wie die Bestwerte der anderen Spiele.
+   Erweiterung: viele Auto-/Klick-Upgrades, einmalige Spezial-Upgrades,
+   Titel-Belohnungen, Wiedergeburten mit Schattenseelen-Boost für immer
+   und ein Schattenwolf-Haustier, das mitfarmt und levelbar ist. */
 var COOKIE_GUEST_KEY="eminence-shadow.playzone.cookie.guest.v1";
 var COOKIE_AUTO=[
   {id:"finger",name:"Schattenfinger",desc:"Tippt von allein auf den Cookie",base:15,rate:0.2,growth:1.15,
    icon:'<path d="M6 3l13 7.5-7 1.8L9.5 19z"/><path d="M17.5 3.5v3M21 7l-2.6 1.5"/>'},
   {id:"ofen",name:"Schattenofen",desc:"Backt im violetten Feuer",base:100,rate:1,growth:1.15,
    icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 20v-4.5a3 3 0 0 1 6 0V20"/><path d="M12 8.5c.9 1.2.9 2.3 0 3.4-.9-1.1-.9-2.2 0-3.4z"/>'},
+  {id:"kessel",name:"Schattenkessel",desc:"Brodelt Cookie-Teig im Mondlicht",base:450,rate:3,growth:1.15,
+   icon:'<path d="M4 10h16l-1.6 9.5H5.6z"/><path d="M3 10h18M8 6.5c0-1.6 1.8-1.6 1.8-3.2M13.5 6.5c0-1.6 1.8-1.6 1.8-3.2"/>'},
   {id:"portal",name:"Schattenportal",desc:"Cookies direkt aus der Schattenwelt",base:1100,rate:8,growth:1.15,
    icon:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'},
+  {id:"mine",name:"Schattenmine",desc:"Schürft Cookie-Erz aus der Tiefe",base:5500,rate:22,growth:1.15,
+   icon:'<path d="M3 20L9.5 7l4 6 2.5-3.5L21 20z"/><circle cx="12" cy="16.5" r="1.4" fill="currentColor"/>'},
   {id:"armee",name:"Schattenarmee",desc:"Deine ganze Armee backt mit",base:12000,rate:47,growth:1.15,
    icon:'<path d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><path d="M12 7.5v8M9.5 10h5"/>'},
+  {id:"drache",name:"Schattendrache",desc:"Speit violettes Feuer in die Öfen",base:65000,rate:130,growth:1.15,
+   icon:'<path d="M12 2.8c2.2 4.2 6.2 5.6 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 8.4 9.8 7 12 2.8z"/><path d="M12 21.2a3.4 3.4 0 0 1-3.4-3.4c0-2.4 2-3.2 3.4-5.4 1.4 2.2 3.4 3 3.4 5.4A3.4 3.4 0 0 1 12 21.2z"/>'},
   {id:"festung",name:"Schattenfestung",desc:"Eine Festung voller Schattenöfen",base:130000,rate:260,growth:1.15,
    icon:'<path d="M4 21V10l3 1.8V7h3.4v3h3.2V7H17v4.8L20 10v11z"/><path d="M10 21v-3.6a2 2 0 0 1 4 0V21"/>'},
+  {id:"reich",name:"Schattenreich",desc:"Ein ganzes Reich backt für dich",base:750000,rate:750,growth:1.15,
+   icon:'<path d="M5.5 21V3.5"/><path d="M5.5 4.5H17l-2.8 3.5L17 11.5H5.5"/><path d="M3 21h9"/>'},
   {id:"monarch",name:"Schattenmonarch",desc:"Der Monarch selbst befiehlt: Backen!",base:1400000,rate:1400,growth:1.15,
-   icon:'<path d="M3.5 17.5L2.6 8l5.2 3.8L12 5l4.2 6.8L21.4 8l-.9 9.5z"/><path d="M4 20.5h16"/>'}
+   icon:'<path d="M3.5 17.5L2.6 8l5.2 3.8L12 5l4.2 6.8L21.4 8l-.9 9.5z"/><path d="M4 20.5h16"/>'},
+  {id:"dimension",name:"Schattendimension",desc:"Cookies aus einer anderen Dimension",base:15000000,rate:8000,growth:1.15,
+   icon:'<circle cx="9" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/><circle cx="12.2" cy="12" r="1.2" fill="currentColor"/>'},
+  {id:"universum",name:"Schattenuniversum",desc:"Milliarden Schattenöfen im All",base:180000000,rate:47000,growth:1.15,
+   icon:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/><circle cx="20.5" cy="6.5" r="1.3" fill="currentColor"/>'},
+  {id:"singularitaet",name:"Schatten-Singularität",desc:"Zieht Cookies aus Raum und Zeit",base:2200000000,rate:260000,growth:1.15,
+   icon:'<circle cx="12" cy="12" r="4.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-14 12 12)"/>'},
+  {id:"ewigekueche",name:"Ewige Schattenküche",desc:"Backt seit Anbeginn der Schattenwelt",base:30000000000,rate:1500000,growth:1.15,
+   icon:'<path d="M7 12c-2.6-3.4-6-1.8-6 .8 0 2.4 3.2 4 6 .8l4-4.6c2.8-3.2 6-1.6 6 .8 0 2.6-3.4 4.2-6 .8z" transform="translate(1.5 3.4)"/>'}
 ];
 var COOKIE_CLICK=[
   {id:"klaue",name:"Schattenklaue",desc:"Schärfere Krallen, mehr Cookies",base:50,add:1,growth:1.55,
    icon:'<path d="M6.5 3c.4 6-.4 12-2.5 18"/><path d="M12.5 3c.3 6 0 12-1 18"/><path d="M18.5 3c.2 6 1 12 2.5 18"/>'},
+  {id:"ring",name:"Monarchenring",desc:"Der Ring verstärkt jeden Tipp",base:400,add:3,growth:1.55,
+   icon:'<circle cx="12" cy="15" r="5.5"/><path d="M9 6.5L12 3l3 3.5L12 10z"/>'},
   {id:"faust",name:"Monarchenfaust",desc:"Ein Schlag wie ein Schattengewitter",base:5000,add:10,growth:1.55,
-   icon:'<path d="M13 2.5L4.5 13.5H10L8.8 21.5 18 10h-5.6z"/>'}
+   icon:'<path d="M13 2.5L4.5 13.5H10L8.8 21.5 18 10h-5.6z"/>'},
+  {id:"hammer",name:"Schattenhammer",desc:"Ein Schlag, ein Cookie-Berg",base:35000,add:35,growth:1.55,
+   icon:'<path d="M13.5 4.5l6 6M11 3l7.5 7.5-3 3L8 6z"/><path d="M9.5 11.5L3 21"/>'},
+  {id:"klinge",name:"Monarchenklinge",desc:"Schneidet Cookies aus der Luft",base:300000,add:150,growth:1.55,
+   icon:'<path d="M5 19L17.5 6.5M17.5 3.5l3 3-8 8-3-3z"/><path d="M4 16l4 4M7.5 13.5l3 3"/>'},
+  {id:"sturm",name:"Schattensturm",desc:"Jeder Tipp ein Wirbelsturm",base:2500000,add:800,growth:1.55,
+   icon:'<path d="M3 8h11a3 3 0 1 0-3-3M2 13h15a3 3 0 1 1-3 3M4 18h8"/>'},
+  {id:"komet",name:"Kometenfaust",desc:"Einschlag aus der Schattenwelt",base:25000000,add:4500,growth:1.55,
+   icon:'<circle cx="15.5" cy="15.5" r="4.5"/><path d="M12 12L3.5 3.5M15 10.5L8 3.5M10.5 15L3.5 8"/>'},
+  {id:"goetterfaust",name:"Götterfaust",desc:"Die Faust des Schattenmonarchen",base:300000000,add:26000,growth:1.55,
+   icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.2 2.2M16.8 16.8L19 19M19 5l-2.2 2.2M7.2 16.8L5 19"/>'}
 ];
+/* Einmalige Spezial-Upgrades: multiplizieren Produktion oder Klicks. */
+var COOKIE_SPECIAL=[
+  {id:"feuer",name:"Violettes Feuer",desc:"Heißere Öfen, schnellere Armee",base:25000,mult:1.25,effect:"+25 % Produktion",
+   icon:'<path d="M12 2.8c2.2 4.2 6.2 5.6 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 8.4 9.8 7 12 2.8z"/>'},
+  {id:"krallen",name:"Doppelte Krallen",desc:"Zwei Krallen, doppelte Beute",base:75000,clickMult:2,effect:"Klicks ×2",
+   icon:'<path d="M5 3c.4 6-.4 12-2.5 18M10.5 3c.3 6 0 12-1 18M16 3c.2 6 1 12 2.5 18M21 4c.2 5 .8 9.5 1.8 14" transform="translate(-1.2 0)"/>'},
+  {id:"segen",name:"Schattensegen",desc:"Die Schattenwelt segnet deine Öfen",base:150000,mult:2,effect:"Produktion ×2",
+   icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'},
+  {id:"mond",name:"Mondschein-Backstube",desc:"Gebacken im Licht des Schattenmonds",base:900000,mult:1.5,effect:"+50 % Produktion",
+   icon:'<path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/>'},
+  {id:"reflexe",name:"Schattenreflexe",desc:"Schneller als dein eigener Schatten",base:5000000,clickMult:2,effect:"Klicks ×2",
+   icon:'<path d="M13 2.5L4.5 13.5H10L8.8 21.5 18 10h-5.6z"/>'},
+  {id:"monarchensegen",name:"Monarchen-Segen",desc:"Der Monarch persönlich segnet dich",base:6000000,mult:2,effect:"Produktion ×2",
+   icon:'<path d="M3.5 17.5L2.6 8l5.2 3.8L12 5l4.2 6.8L21.4 8l-.9 9.5z"/><path d="M4 20.5h16"/>'},
+  {id:"dimensionsofen",name:"Dimensionsofen",desc:"Backt in mehreren Dimensionen zugleich",base:40000000,mult:1.75,effect:"+75 % Produktion",
+   icon:'<circle cx="9" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/>'},
+  {id:"ewigenacht",name:"Ewige Nacht",desc:"Die Nacht endet nie, die Öfen auch nicht",base:250000000,mult:2,effect:"Produktion ×2",
+   icon:'<path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/><circle cx="18" cy="5" r="1.2" fill="currentColor"/>'},
+  {id:"herz",name:"Herz der Schattenwelt",desc:"Das Herz selbst schlägt für deine Armee",base:2000000000,mult:3,effect:"Produktion ×3",
+   icon:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/>'},
+  {id:"kronjuwel",name:"Kronjuwel des Monarchen",desc:"Jeder Tipp ein königlicher Schlag",base:20000000000,clickMult:3,effect:"Klicks ×3",
+   icon:'<path d="M4 8l4-4 4 5 4-5 4 4-2.5 11h-11z"/><path d="M4 8h16M12 9v10"/>'}
+];
+/* Titel-Belohnungen: Meilensteine bei „Gesamt gebacken“ (Lebenszeit,
+   bleiben nach Wiedergeburten erhalten, stehen in der Bestenliste). */
+var COOKIE_TITLES=[
+  {at:50,name:"Schattennovize"},
+  {at:1000,name:"Cookie-Jäger"},
+  {at:10000,name:"Schattenbäcker"},
+  {at:100000,name:"Cookie-Meister"},
+  {at:1000000,name:"Cookie-Lord"},
+  {at:10000000,name:"Schattenfürst der Cookies"},
+  {at:100000000,name:"Cookie-König"},
+  {at:1000000000,name:"Schattenmonarch der Cookies"},
+  {at:10000000000,name:"Ewiger Cookie-Monarch"}
+];
+/* Haustier Schattenwolf Nyx: einmal kaufen, dann leveln. */
+var PET_BASE_PRICE=2500, PET_PRICE_GROWTH=2.6, PET_BASE_RATE=8;
+var PET_STAGES=[[12,"Monarchenwolf"],[8,"Schattenbestie"],[5,"Alpha-Schattenwolf"],[3,"Schattenwolf"],[1,"Schattenwelpe"]];
+/* Wiedergeburt: Anforderung steigt pro Wiedergeburt, Seelen geben
+   für immer +10 % auf die gesamte Produktion (Auto, Haustier, Klick). */
+var REBIRTH_BASE=25000;
 var guestCookie=sanitizeCookie(null);
 if(bestStorageOk){
   try{
@@ -5668,22 +5874,65 @@ if(bestStorageOk){
 var cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
 var cookieAdmin=false, cookieTimer=null, cookieLastTick=0, cookieDirty=false, cookieLastSave=0;
 var cookiePendingMsg="", cookieResetArmed=false, cookieResetTimer=null, cookieLastPop=0;
+var cookieLastPetFloat=0, cookiePetShownLevel=-1;
+function cookieTitleIndex(){
+  var idx=-1;
+  COOKIE_TITLES.forEach(function(t,i){ if(cookieState.totalEarned>=t.at) idx=i; });
+  return idx;
+}
+function cookieTitleFor(total){
+  var name="";
+  COOKIE_TITLES.forEach(function(t){ if(total>=t.at) name=t.name; });
+  return name;
+}
+/* Titel auch in der Bestenliste neben dem Namen (siehe ES-Skript). */
+if(window.ES) ES.cookieTitleFor=cookieTitleFor;
+var cookieLastTitleIdx=cookieTitleIndex();
+function soulMult(){ return 1+cookieState.souls*0.1; }
+function specialMult(){
+  var m=1;
+  COOKIE_SPECIAL.forEach(function(it){ if(it.mult&&(cookieState.special[it.id]||0)>0) m*=it.mult; });
+  return m;
+}
+function clickSpecialMult(){
+  var m=1;
+  COOKIE_SPECIAL.forEach(function(it){ if(it.clickMult&&(cookieState.special[it.id]||0)>0) m*=it.clickMult; });
+  return m;
+}
+function petRateRaw(level){ return level>0?PET_BASE_RATE*Math.pow(2,level-1):0; }
+function petRate(){ return petRateRaw(cookieState.petLevel)*specialMult()*soulMult(); }
+function petPrice(){ return Math.ceil(PET_BASE_PRICE*Math.pow(PET_PRICE_GROWTH,cookieState.petLevel)); }
+function petStageName(level){
+  for(var i=0;i<PET_STAGES.length;i++) if(level>=PET_STAGES[i][0]) return PET_STAGES[i][1];
+  return "Schattenwolf";
+}
 function cookieCps(){
-  var sum=0;
+  var sum=petRateRaw(cookieState.petLevel);
   COOKIE_AUTO.forEach(function(it){ sum+=(cookieState.items[it.id]||0)*it.rate; });
-  return sum;
+  return sum*specialMult()*soulMult();
 }
 function cookiePerClick(){
   var v=1;
   COOKIE_CLICK.forEach(function(it){ v+=(cookieState.clickUp[it.id]||0)*it.add; });
-  return v;
+  return v*clickSpecialMult()*soulMult();
 }
-function cookiePrice(it,owned){ return Math.ceil(it.base*Math.pow(it.growth,owned)); }
+function cookiePrice(it,owned){ return Math.ceil(it.base*Math.pow(it.growth||1,owned)); }
+function rebirthRequirement(){ return REBIRTH_BASE*Math.pow(4,cookieState.rebirths); }
+function rebirthSoulsGain(){
+  if(cookieState.runEarned<rebirthRequirement()) return 0;
+  return Math.max(1,Math.floor(Math.sqrt(cookieState.runEarned/REBIRTH_BASE)));
+}
+function addCookies(gain){
+  cookieState.cookies+=gain;
+  cookieState.totalEarned+=gain;
+  cookieState.runEarned+=gain;
+  cookieDirty=true;
+}
 function fmtCookies(n){
   n=Math.floor(n);
   if(n<1000) return String(n);
   if(n<1000000) return n.toLocaleString("de-DE");
-  var units=[[1e12,"Bio."],[1e9,"Mrd."],[1e6,"Mio."]];
+  var units=[[1e18,"Tri."],[1e15,"Brd."],[1e12,"Bio."],[1e9,"Mrd."],[1e6,"Mio."]];
   for(var i=0;i<units.length;i++){
     if(n>=units[i][0]){
       var v=(n/units[i][0]).toFixed(2).replace(".",",").replace(/,?0+$/,"");
@@ -5693,7 +5942,7 @@ function fmtCookies(n){
   return String(n);
 }
 function fmtRate(n){
-  if(n>0&&n<10&&n%1!==0) return n.toFixed(1).replace(".",",");
+  if(n>0&&n<100&&n%1!==0) return (Math.round(n*10)/10).toFixed(1).replace(".",",");
   return fmtCookies(n);
 }
 function cookieSave(){
@@ -5713,7 +5962,7 @@ function cookieSave(){
    die Clan-Bestenliste, Gäste nur den Hinweis (siehe ES.renderCookieLeaderboard).
    Gespeichert wird nur, wenn „Gesamt gebacken“ über dem zuletzt gemeldeten
    Wert liegt – der Bestwert in scores steigt dadurch nur, nie sinkt er
-   (auch nicht beim Zurücksetzen des lokalen Spielstands). */
+   (auch nicht beim Zurücksetzen oder bei einer Wiedergeburt). */
 var cookieLbSynced=-1, cookieLbSaving=false, cookieLbPending=false;
 function renderCookieLeaderboard(){
   var list=$("cookieLeaderboardList");
@@ -5760,7 +6009,9 @@ function buildCookieShop(container,items,kind){
     btn.type="button"; btn.className="shop-item";
     var effect=kind==="auto"
       ? "+"+fmtRate(it.rate)+" Cookies/Sek. · "+it.desc
-      : "+"+it.add+(it.add===1?" Cookie":" Cookies")+" pro Klick · "+it.desc;
+      : kind==="special"
+        ? it.effect+" · "+it.desc
+        : "+"+fmtCookies(it.add)+(it.add===1?" Cookie":" Cookies")+" pro Klick · "+it.desc;
     btn.innerHTML='<span class="shop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">'+it.icon+"</svg></span>"
       +'<span class="shop-main"><span class="shop-name">'+it.name+' <span class="shop-owned" hidden></span></span>'
       +'<span class="shop-desc">'+effect+"</span></span>"
@@ -5772,29 +6023,119 @@ function buildCookieShop(container,items,kind){
       priceEl:btn.querySelector(".shop-price-num")});
   });
 }
+var cookieTitleRows=[];
+function buildCookieTitles(){
+  var list=$("cookieTitleList");
+  COOKIE_TITLES.forEach(function(t){
+    var row=document.createElement("div");
+    row.className="title-row locked";
+    row.innerHTML='<span><span class="t-name">'+t.name+'</span>'
+      +'<span class="t-req">ab '+fmtCookies(t.at)+' Cookies gesamt gebacken</span></span>'
+      +'<span class="t-badge">Offen</span>';
+    list.appendChild(row);
+    cookieTitleRows.push({title:t,row:row,badge:row.querySelector(".t-badge")});
+  });
+}
 function renderCookie(){
   setTxt($("cookieCount"),fmtCookies(cookieState.cookies));
   setTxt($("cookieCps"),fmtRate(cookieCps()));
-  setTxt($("cookiePerClick"),"+"+fmtCookies(cookiePerClick()));
+  setTxt($("cookiePerClick"),"+"+fmtRate(cookiePerClick()));
   setTxt($("cookieTotal"),fmtCookies(cookieState.totalEarned));
-  var label="Schatten-Cookie antippen: +"+fmtCookies(cookiePerClick())+(cookiePerClick()===1?" Cookie":" Cookies");
+  setTxt($("cookieSouls"),fmtCookies(cookieState.souls)+(cookieState.souls>0?" · +"+(cookieState.souls*10)+" %":""));
+  var label="Schatten-Cookie antippen: +"+fmtRate(cookiePerClick())+(cookiePerClick()===1?" Cookie":" Cookies");
   var btn=$("cookieBtn");
   if(btn.getAttribute("aria-label")!==label) btn.setAttribute("aria-label",label);
+  /* Titel-Banner + Liste + Freischalt-Meldung */
+  var idx=cookieTitleIndex();
+  setTxt($("cookieTitleName"),idx>=0?COOKIE_TITLES[idx].name:"Noch kein Titel");
+  var next=COOKIE_TITLES[idx+1];
+  if(next){
+    var prevAt=idx>=0?COOKIE_TITLES[idx].at:0;
+    var pct=Math.min(100,Math.max(0,(cookieState.totalEarned-prevAt)/(next.at-prevAt)*100));
+    setTxt($("cookieTitleNext"),"Nächster Titel: "+next.name+" – noch "
+      +fmtCookies(Math.max(0,next.at-cookieState.totalEarned))+" Cookies (gesamt gebacken).");
+    $("cookieTitleBar").style.width=pct.toFixed(1)+"%";
+  }else{
+    setTxt($("cookieTitleNext"),"Alle Titel freigeschaltet – du bist der Ewige Cookie-Monarch.");
+    $("cookieTitleBar").style.width="100%";
+  }
+  cookieTitleRows.forEach(function(r){
+    var unlocked=cookieState.totalEarned>=r.title.at;
+    var cls="title-row "+(unlocked?"unlocked":"locked");
+    if(r.row.className!==cls) r.row.className=cls;
+    setTxt(r.badge,unlocked?"✓ Freigeschaltet":"Offen");
+  });
+  if(idx>cookieLastTitleIdx){
+    cookieLastTitleIdx=idx;
+    setTxt($("cookieMsg"),"Neuer Titel freigeschaltet: "+COOKIE_TITLES[idx].name+"! Arise, "+COOKIE_TITLES[idx].name+".");
+    if(cookieAdmin){ ensureAudio(); tone(784,0.18,"triangle",0.4,1175); tone(1175,0.22,"sine",0.3,1568,0.09); }
+  }
+  /* Haustier: Figur in der Bühne + Panel */
+  var lvl=cookieState.petLevel;
+  if(lvl!==cookiePetShownLevel){
+    cookiePetShownLevel=lvl;
+    var stagePet=$("cookiePetStage");
+    stagePet.classList.toggle("unowned",lvl===0);
+    stagePet.style.transform="scale("+Math.min(1+lvl*0.035,1.45).toFixed(3)+")";
+    setTxt($("cookiePetLabel"),lvl>0?"Nyx · Level "+lvl:"Schattenwolf wartet");
+  }
+  var price=petPrice();
+  setTxt($("cookiePetName"),lvl>0?"Nyx · "+petStageName(lvl):"Schattenwolf Nyx");
+  setTxt($("cookiePetInfo"),lvl>0
+    ? "Level "+lvl+" – Nyx farmt "+fmtRate(petRate())+" Cookies/Sek. für dich. Nächstes Level: "
+      +fmtRate(petRateRaw(lvl+1)*specialMult()*soulMult())+" Cookies/Sek."
+    : "Noch nicht gekauft – Nyx wartet im Schatten auf dich und farmt dann "
+      +fmtRate(petRateRaw(1)*specialMult()*soulMult())+" Cookies/Sek. Jedes Level verdoppelt ihre Produktion.");
+  var petBtn=$("cookiePetBtn");
+  setTxt(petBtn,(lvl>0?"Auf Level "+(lvl+1)+" upgraden":"Schattenwolf kaufen")+" · "+fmtCookies(price)+" Cookies");
+  petBtn.disabled=cookieState.cookies<price;
+  petBtn.setAttribute("aria-label",(lvl>0?"Schattenwolf Nyx auf Level "+(lvl+1)+" upgraden":"Schattenwolf Nyx kaufen")
+    +" für "+fmtCookies(price)+" Schatten-Cookies");
+  /* Wiedergeburt-Panel */
+  setTxt($("rbSouls"),fmtCookies(cookieState.souls));
+  setTxt($("rbBoost"),"+"+(cookieState.souls*10)+" %");
+  setTxt($("rbCount"),fmtCookies(cookieState.rebirths));
+  var req=rebirthRequirement(), gain=rebirthSoulsGain();
+  setTxt($("rbProgressText"),"Benötigt für die nächste Wiedergeburt: "+fmtCookies(req)
+    +" Cookies in diesem Lauf – du hast "+fmtCookies(cookieState.runEarned)+" von "+fmtCookies(req)+".");
+  $("rbBar").style.width=Math.min(100,cookieState.runEarned/req*100).toFixed(1)+"%";
+  setTxt($("rbGain"),gain>0
+    ? "Bereit! Diese Wiedergeburt gibt dir "+gain+(gain===1?" Schattenseele":" Schattenseelen")
+      +" (Boost danach: +"+((cookieState.souls+gain)*10)+" % für immer). Wartest du länger, gibt es mehr Seelen."
+    : "Noch "+fmtCookies(Math.max(0,req-cookieState.runEarned))+" Cookies in diesem Lauf, dann kannst du wiedergeboren werden.");
+  var rbBtn=$("cookieRebirthBtn");
+  rbBtn.disabled=gain<=0;
+  setTxt(rbBtn,gain>0
+    ? "Wiedergeburt · +"+gain+(gain===1?" Schattenseele":" Schattenseelen")
+    : "Wiedergeburt ab "+fmtCookies(req)+" Cookies in diesem Lauf");
+  /* Shop-Zeilen */
   cookieRows.forEach(function(row){
-    var owned=(row.kind==="auto"?cookieState.items:cookieState.clickUp)[row.item.id]||0;
-    var price=cookiePrice(row.item,owned);
-    setTxt(row.priceEl,fmtCookies(price));
+    var bag=row.kind==="auto"?cookieState.items:row.kind==="special"?cookieState.special:cookieState.clickUp;
+    var owned=bag[row.item.id]||0;
+    if(row.kind==="special"&&owned>0){
+      setTxt(row.priceEl,"Aktiv ✓");
+      row.ownedEl.hidden=false;
+      setTxt(row.ownedEl,"Einmalig");
+      row.btn.disabled=true;
+      row.btn.classList.add("owned");
+      row.btn.setAttribute("aria-label",row.item.name+" ist bereits aktiv");
+      return;
+    }
+    row.btn.classList.remove("owned");
+    var p=cookiePrice(row.item,owned);
+    setTxt(row.priceEl,fmtCookies(p));
     row.ownedEl.hidden=owned===0;
     if(owned>0) setTxt(row.ownedEl,"×"+owned);
-    row.btn.disabled=cookieState.cookies<price;
-    row.btn.setAttribute("aria-label",row.item.name+" kaufen für "+fmtCookies(price)+" Schatten-Cookies"
+    row.btn.disabled=cookieState.cookies<p;
+    row.btn.setAttribute("aria-label",row.item.name+" kaufen für "+fmtCookies(p)+" Schatten-Cookies"
       +(owned>0?", bereits "+owned+" vorhanden":""));
   });
 }
 function buyCookieItem(it,kind){
   if(!cookieAdmin) return;
-  var bag=kind==="auto"?cookieState.items:cookieState.clickUp;
+  var bag=kind==="auto"?cookieState.items:kind==="special"?cookieState.special:cookieState.clickUp;
   var owned=bag[it.id]||0;
+  if(kind==="special"&&owned>0) return;
   var price=cookiePrice(it,owned);
   if(cookieState.cookies<price) return;
   cookieState.cookies-=price;
@@ -5803,21 +6144,74 @@ function buyCookieItem(it,kind){
   ensureAudio();
   tone(660,0.14,"triangle",0.4,990);
   tone(990,0.16,"sine",0.26,1320,0.06);
-  setTxt($("cookieMsg"),it.name+" gekauft – deine Armee backt jetzt noch schneller, Schattenmonarch.");
+  setTxt($("cookieMsg"),kind==="special"
+    ? it.name+" aktiv – "+it.effect+" für deine Schattenarmee, Schattenmonarch."
+    : it.name+" gekauft – deine Armee backt jetzt noch schneller, Schattenmonarch.");
   renderCookie();
   cookieSave();
 }
+$("cookiePetBtn").addEventListener("click",function(){
+  if(!cookieAdmin) return;
+  var price=petPrice();
+  if(cookieState.cookies<price) return;
+  cookieState.cookies-=price;
+  cookieState.petLevel++;
+  cookieDirty=true;
+  ensureAudio();
+  tone(392,0.16,"triangle",0.42,587);
+  tone(587,0.2,"sine",0.3,880,0.08);
+  setTxt($("cookieMsg"),cookieState.petLevel===1
+    ? "Nyx ist jetzt dein Schattenwolf – sie farmt ab sofort Cookies für dich."
+    : "Nyx ist jetzt Level "+cookieState.petLevel+" ("+petStageName(cookieState.petLevel)+") und farmt "+fmtRate(petRate())+" Cookies/Sek.");
+  renderCookie();
+  cookieSave();
+});
+function hideRebirthConfirm(){ $("cookieRebirthConfirm").hidden=true; }
+$("cookieRebirthBtn").addEventListener("click",function(){
+  if(!cookieAdmin) return;
+  var gain=rebirthSoulsGain();
+  if(gain<=0) return;
+  setTxt($("cookieRebirthConfirmText"),"Wirklich wiedergeboren werden? Deine Cookies, alle Upgrades, "
+    +"Spezial-Upgrades und Nyx (Level "+cookieState.petLevel+") starten wieder bei null. Dafür bekommst du "
+    +gain+(gain===1?" Schattenseele":" Schattenseelen")+" – dein Boost steigt für immer auf +"
+    +((cookieState.souls+gain)*10)+" %. „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten. "
+    +"Die nächste Wiedergeburt braucht dann "+fmtCookies(REBIRTH_BASE*Math.pow(4,cookieState.rebirths+1))+" Cookies in einem Lauf.");
+  $("cookieRebirthConfirm").hidden=false;
+  $("cookieRebirthYes").focus();
+});
+$("cookieRebirthNo").addEventListener("click",hideRebirthConfirm);
+$("cookieRebirthYes").addEventListener("click",function(){
+  if(!cookieAdmin) return;
+  var gain=rebirthSoulsGain();
+  if(gain<=0){ hideRebirthConfirm(); return; }
+  cookieState.souls+=gain;
+  cookieState.rebirths++;
+  cookieState.cookies=0;
+  cookieState.items={};
+  cookieState.clickUp={};
+  cookieState.special={};
+  cookieState.petLevel=0;
+  cookieState.runEarned=0;
+  cookieDirty=true;
+  hideRebirthConfirm();
+  ensureAudio();
+  tone(523,0.2,"triangle",0.42,784);
+  tone(784,0.24,"sine",0.32,1047,0.1);
+  tone(1047,0.3,"sine",0.28,1568,0.2);
+  setTxt($("cookieMsg"),"Wiedergeburt! +"+gain+(gain===1?" Schattenseele":" Schattenseelen")
+    +" – dein Boost ist jetzt +"+(cookieState.souls*10)+" % für immer. Arise, Schattenmonarch!");
+  renderCookie();
+  cookieSave();
+});
 function cookieClickAt(clientX,clientY){
   if(!cookieAdmin) return;
   var gain=cookiePerClick();
-  cookieState.cookies+=gain;
-  cookieState.totalEarned+=gain;
+  addCookies(gain);
   cookieState.totalClicks++;
-  cookieDirty=true;
   var stage=$("cookieStage"), rect=stage.getBoundingClientRect();
   var x=(clientX?clientX-rect.left:rect.width/2)+(Math.random()*36-18);
   var y=(clientY?clientY-rect.top:rect.height/2-40);
-  floatScore(stage,x,y,"+"+fmtCookies(gain),gain>=10);
+  floatScore(stage,x,y,"+"+fmtRate(gain),gain>=10);
   var btn=$("cookieBtn");
   if(!PZ.reduced&&btn.animate){
     btn.animate(
@@ -5849,7 +6243,7 @@ $("cookieResetBtn").addEventListener("click",function(){
   if(!cookieResetArmed){
     cookieResetArmed=true;
     btn.textContent="Wirklich alles zurücksetzen?";
-    setTxt($("cookieMsg"),"Nochmal tippen, dann fängt Shadow Cookie wieder bei 0 an.");
+    setTxt($("cookieMsg"),"Nochmal tippen, dann fängt Shadow Cookie komplett bei 0 an – auch Seelen, Titel-Fortschritt und Nyx.");
     clearTimeout(cookieResetTimer);
     cookieResetTimer=setTimeout(function(){
       cookieResetArmed=false;
@@ -5866,6 +6260,13 @@ $("cookieResetBtn").addEventListener("click",function(){
   cookieState.totalClicks=fresh.totalClicks;
   cookieState.items=fresh.items;
   cookieState.clickUp=fresh.clickUp;
+  cookieState.special=fresh.special;
+  cookieState.souls=fresh.souls;
+  cookieState.rebirths=fresh.rebirths;
+  cookieState.petLevel=fresh.petLevel;
+  cookieState.runEarned=fresh.runEarned;
+  cookieLastTitleIdx=-1;
+  hideRebirthConfirm();
   cookieDirty=true;
   setTxt($("cookieMsg"),"Spielstand zurückgesetzt – die Schatten fangen von vorn an zu backen.");
   renderCookie();
@@ -5874,6 +6275,8 @@ $("cookieResetBtn").addEventListener("click",function(){
 function cookieProfileChanged(){
   cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
   cookieResetArmed=false;
+  cookieLastTitleIdx=cookieTitleIndex();
+  hideRebirthConfirm();
   $("cookieResetBtn").textContent="Spielstand zurücksetzen";
   setTxt($("cookieMsg"),"");
   renderCookie();
@@ -5885,10 +6288,16 @@ function cookieTick(){
   cookieLastTick=now;
   var gain=cookieCps()*dt;
   if(gain>0){
-    cookieState.cookies+=gain;
-    cookieState.totalEarned+=gain;
-    cookieDirty=true;
+    addCookies(gain);
     renderCookie();
+  }
+  /* Nyx zeigt ab und zu, was sie gefarmt hat. */
+  if(cookieState.petLevel>0&&now-cookieLastPetFloat>4000){
+    cookieLastPetFloat=now;
+    var stage=$("cookieStage"), pet=$("cookiePetStage");
+    var sr=stage.getBoundingClientRect(), pr=pet.getBoundingClientRect();
+    if(sr.width>0&&pr.width>0)
+      floatScore(stage,pr.left-sr.left+pr.width/2,pr.top-sr.top-6,"+"+fmtRate(petRate()*4),false);
   }
   if(cookieDirty&&now-cookieLastSave>5000) cookieSave();
 }
@@ -5900,15 +6309,15 @@ function cookieTick(){
     var elapsed=(Date.now()-cookieState.lastSeen)/1000;
     if(elapsed>120){
       var gain=cps*Math.min(elapsed,7200);
-      cookieState.cookies+=gain;
-      cookieState.totalEarned+=gain;
-      cookieDirty=true;
+      addCookies(gain);
       cookiePendingMsg="Während du weg warst, hat deine Schattenarmee +"+fmtCookies(gain)+" Cookies gebacken.";
     }
   }
 })();
 buildCookieShop($("cookieShopAuto"),COOKIE_AUTO,"auto");
 buildCookieShop($("cookieShopClick"),COOKIE_CLICK,"click");
+buildCookieShop($("cookieShopSpecial"),COOKIE_SPECIAL,"special");
+buildCookieTitles();
 renderCookie();
 renderCookieLeaderboard();
 window.addEventListener("beforeunload",function(){ if(cookieDirty) cookieSave(); });
@@ -5935,11 +6344,13 @@ function applyCookieGate(profile){
     if(cookiePendingMsg){ setTxt($("cookieMsg"),cookiePendingMsg); cookiePendingMsg=""; }
     renderCookie();
     cookieLastTick=Date.now();
+    cookieLastPetFloat=Date.now();
     if(!cookieTimer) cookieTimer=setInterval(cookieTick,100);
     /* Beim Öffnen des Spiels: eigenen Wert melden + Bestenliste frisch laden. */
     syncCookieScore();
   }else{
     if(cookieTimer){ clearInterval(cookieTimer); cookieTimer=null; }
+    hideRebirthConfirm();
     if(cookieDirty) cookieSave();
     else syncCookieScore();
   }
