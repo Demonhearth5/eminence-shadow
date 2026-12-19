@@ -1137,7 +1137,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du Schattenfinger, Öfen und ganze Armeen, die automatisch für dich backen, plus Klick-Upgrades für mehr Cookies pro Tipp. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du Schattenfinger, Öfen und ganze Armeen, die automatisch für dich backen, plus Klick-Upgrades für mehr Cookies pro Tipp. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
@@ -1159,6 +1159,11 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
         <div class="shop-grid" id="cookieShopClick" aria-label="Shop: Klick-Upgrades"></div>
         <div class="game-controls">
           <button class="btn btn-ghost" id="cookieResetBtn" type="button">Spielstand zurücksetzen</button>
+        </div>
+        <div class="leaderboard cookie-leaderboard">
+          <h4>Bestenliste · Meiste Cookies</h4>
+          <p class="lb-intro">Wer hat insgesamt am meisten Schatten-Cookies gebacken? Gezählt wird dein Wert „Gesamt gebacken“ – er kann in der Bestenliste nur steigen, nie sinken.</p>
+          <div id="cookieLeaderboardList" aria-live="polite"></div>
         </div>
         <p class="pz-note">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe.</p>
       </article>
@@ -1883,7 +1888,7 @@ ES.submitCardChange = function(data, attachment){
 };
 
 /* ---------- Highscores am Account ---------- */
-var SCORE_GAME = { ziel: "shadow-shooter", lauf: "shadow-runner" };
+var SCORE_GAME = { ziel: "shadow-shooter", lauf: "shadow-runner", cookie: "shadow-cookie" };
 ES.saveScore = function(game, difficulty, score){
   if (!sb || !ES.isAccepted() || !SCORE_GAME[game] || !(score > 0)) return Promise.resolve(false);
   return sb.from("scores").select("best_score")
@@ -1902,6 +1907,12 @@ ES.saveScore = function(game, difficulty, score){
         return true;
       });
     }).catch(function(){ return false; });
+};
+/* Shadow Cookie: „Gesamt gebacken“ als Bestwert in scores
+   (game = 'shadow-cookie', difficulty = 'mittel'). Gleicher Upsert wie bei
+   den anderen Spielen: nur erhöhen, nie senken, return=minimal. */
+ES.saveCookieScore = function(totalEarned){
+  return ES.saveScore("cookie", "mittel", Math.floor(totalEarned));
 };
 ES.loadOwnScores = function(){
   if (!sb || !ES.isAccepted()) return Promise.resolve(null);
@@ -1990,6 +2001,111 @@ ES.renderLeaderboard = function(list, game, label){
           }).filter(function(r){ return r.top > 0; })
             .sort(function(a, b){ return b.top - a.top || a.name.localeCompare(b.name, "de"); });
           draw(rows, "Punkte");
+        });
+    }).catch(fail);
+  return true;
+};
+
+/* ---------- Bestenliste „Meiste Cookies“ (Shadow Cookie, nur accepted) ----------
+   Top-Mitglieder nach „Gesamt gebacken“ (scores, game = 'shadow-cookie',
+   difficulty = 'mittel'), Gamer-Name aus profiles, eigene Zeile markiert.
+   Gäste ohne angenommenes Konto sehen nur den Hinweis, keine Daten. */
+var cookieLbToken = 0;
+ES.renderCookieLeaderboard = function(list, formatValue){
+  if (!list) return false;
+  var token = ++cookieLbToken;
+  var fmt = typeof formatValue === "function" ? formatValue : function(n){ return String(Math.floor(n)); };
+  if (!ES.isAccepted()){
+    list.innerHTML = "";
+    var locked = document.createElement("div"); locked.className = "lb-locked";
+    var text = document.createElement("p");
+    text.textContent = "🔒 Die Bestenliste „Meiste Cookies“ sehen nur angemeldete, angenommene Mitglieder. Erst bewerben, dann registrieren und anmelden.";
+    var actions = document.createElement("div"); actions.className = "lb-actions";
+    var applyBtn = document.createElement("a");
+    applyBtn.className = "btn btn-primary btn-small"; applyBtn.href = "#beitreten";
+    applyBtn.textContent = "Erst bewerben";
+    actions.appendChild(applyBtn);
+    locked.appendChild(text); locked.appendChild(actions);
+    list.appendChild(locked);
+    return true;
+  }
+  if (!sb){
+    list.innerHTML = "";
+    var noDb = document.createElement("p"); noDb.className = "lb-empty";
+    noDb.textContent = "Die Bestenliste konnte gerade nicht geladen werden – versuch es gleich noch einmal.";
+    list.appendChild(noDb);
+    return true;
+  }
+  /* Beim Aktualisieren die alten Zeilen stehen lassen (kein Flackern),
+     Lade-Hinweis nur beim ersten Laden. */
+  var hasRows = !!list.querySelector(".lb-row");
+  if (!hasRows){
+    list.innerHTML = "";
+    var loading = document.createElement("p"); loading.className = "lb-empty";
+    loading.textContent = "Bestenliste wird geladen …";
+    list.appendChild(loading);
+  }
+  function fail(){
+    if (token !== cookieLbToken || hasRows) return;
+    list.innerHTML = "";
+    var err = document.createElement("p"); err.className = "lb-empty";
+    err.textContent = "Die Bestenliste konnte gerade nicht geladen werden – versuch es gleich noch einmal.";
+    list.appendChild(err);
+  }
+  function draw(rows){
+    if (token !== cookieLbToken) return;
+    list.innerHTML = "";
+    if (!rows.length){
+      var empty = document.createElement("p"); empty.className = "lb-empty";
+      empty.textContent = "Noch keine Cookies gebacken – back den ersten Schatten-Cookie und hol dir Platz 1.";
+      list.appendChild(empty);
+      return;
+    }
+    var rank = 0, prev = null;
+    rows.forEach(function(r, i){
+      if (r.top !== prev){ rank = i + 1; prev = r.top; }
+      r.rank = rank;
+    });
+    /* Top 10 anzeigen; die eigene Zeile kommt immer dazu, auch dahinter. */
+    var shown = rows.slice(0, 10);
+    var own = null;
+    rows.forEach(function(r){ if (r.id === ES.user.id) own = r; });
+    if (own && shown.indexOf(own) === -1) shown.push(own);
+    shown.forEach(function(r){
+      var row = document.createElement("div");
+      row.className = "lb-row" + (r.id === ES.user.id ? " own" : "");
+      var name = document.createElement("span"); name.className = "lb-name";
+      name.textContent = r.rank + ". " + r.name + (r.platform ? " (" + r.platform + ")" : "") +
+        (r.id === ES.user.id ? " · Du" : "");
+      var scores = document.createElement("span"); scores.className = "lb-scores";
+      var main = document.createElement("span");
+      var b = document.createElement("b"); b.textContent = fmt(r.top);
+      main.appendChild(b);
+      main.appendChild(document.createTextNode(" Cookies"));
+      var detail = document.createElement("span"); detail.className = "lb-detail";
+      detail.textContent = "gesamt gebacken";
+      scores.appendChild(main); scores.appendChild(detail);
+      row.appendChild(name); row.appendChild(scores);
+      list.appendChild(row);
+    });
+  }
+  sb.from("profiles").select("id,gamer_name,platform").eq("status", "accepted")
+    .then(function(profRes){
+      if (profRes.error) throw profRes.error;
+      var people = {};
+      (profRes.data || []).forEach(function(p){ people[p.id] = p; });
+      return sb.from("scores").select("user_id,best_score")
+        .eq("game", SCORE_GAME.cookie).eq("difficulty", "mittel")
+        .then(function(res){
+          if (res.error) throw res.error;
+          var rows = (res.data || []).filter(function(row){
+            return people[row.user_id] && (row.best_score || 0) > 0;
+          }).map(function(row){
+            var p = people[row.user_id];
+            return { id: row.user_id, name: p.gamer_name || "Schatten",
+              platform: p.platform || "", top: row.best_score || 0 };
+          }).sort(function(a, b){ return b.top - a.top || a.name.localeCompare(b.name, "de"); });
+          draw(rows);
         });
     }).catch(fail);
   return true;
@@ -5584,10 +5700,58 @@ function cookieSave(){
   cookieState.lastSeen=Date.now();
   cookieDirty=false;
   cookieLastSave=Date.now();
-  if(PZ.profile){ saveProfiles(); return; }
-  if(!bestStorageOk) return;
-  try{ window.localStorage.setItem(COOKIE_GUEST_KEY,JSON.stringify(cookieState)); }
-  catch(e){ bestStorageOk=false; updateBestNote(); }
+  if(PZ.profile){ saveProfiles(); }
+  else if(bestStorageOk){
+    try{ window.localStorage.setItem(COOKIE_GUEST_KEY,JSON.stringify(cookieState)); }
+    catch(e){ bestStorageOk=false; updateBestNote(); }
+  }
+  /* Nach jedem Speichern: „Gesamt gebacken“ ans Account-Bestenliste
+     melden (nur angemeldete, angenommene Mitglieder) und Liste frisch laden. */
+  syncCookieScore();
+}
+/* Bestenliste „Meiste Cookies“: angemeldete, angenommene Mitglieder sehen
+   die Clan-Bestenliste, Gäste nur den Hinweis (siehe ES.renderCookieLeaderboard).
+   Gespeichert wird nur, wenn „Gesamt gebacken“ über dem zuletzt gemeldeten
+   Wert liegt – der Bestwert in scores steigt dadurch nur, nie sinkt er
+   (auch nicht beim Zurücksetzen des lokalen Spielstands). */
+var cookieLbSynced=-1, cookieLbSaving=false, cookieLbPending=false;
+function renderCookieLeaderboard(){
+  var list=$("cookieLeaderboardList");
+  if(!list) return;
+  if(window.ES&&ES.renderCookieLeaderboard&&ES.renderCookieLeaderboard(list,fmtCookies)) return;
+  list.innerHTML="";
+  var locked=document.createElement("div"); locked.className="lb-locked";
+  var text=document.createElement("p");
+  text.textContent="🔒 Die Bestenliste „Meiste Cookies“ sehen nur angemeldete, angenommene Mitglieder. Erst bewerben, dann registrieren und anmelden.";
+  var actions=document.createElement("div"); actions.className="lb-actions";
+  var applyBtn=document.createElement("a");
+  applyBtn.className="btn btn-primary btn-small"; applyBtn.href="#beitreten";
+  applyBtn.textContent="Erst bewerben";
+  actions.appendChild(applyBtn);
+  locked.appendChild(text); locked.appendChild(actions);
+  list.appendChild(locked);
+}
+function syncCookieScore(){
+  if(!(window.ES&&ES.isAccepted&&ES.isAccepted()&&ES.saveCookieScore)){
+    renderCookieLeaderboard();
+    return;
+  }
+  var value=Math.floor(cookieState.totalEarned);
+  if(!(value>0)||value<=cookieLbSynced){
+    renderCookieLeaderboard();
+    return;
+  }
+  if(cookieLbSaving){ cookieLbPending=true; return; }
+  cookieLbSaving=true;
+  ES.saveCookieScore(value).then(function(){
+    cookieLbSaving=false;
+    if(value>cookieLbSynced) cookieLbSynced=value;
+    renderCookieLeaderboard();
+    if(cookieLbPending){ cookieLbPending=false; syncCookieScore(); }
+  }).catch(function(){
+    cookieLbSaving=false;
+    renderCookieLeaderboard();
+  });
 }
 var cookieRows=[];
 function buildCookieShop(container,items,kind){
@@ -5713,6 +5877,7 @@ function cookieProfileChanged(){
   $("cookieResetBtn").textContent="Spielstand zurücksetzen";
   setTxt($("cookieMsg"),"");
   renderCookie();
+  syncCookieScore();
 }
 function cookieTick(){
   var now=Date.now();
@@ -5745,6 +5910,7 @@ function cookieTick(){
 buildCookieShop($("cookieShopAuto"),COOKIE_AUTO,"auto");
 buildCookieShop($("cookieShopClick"),COOKIE_CLICK,"click");
 renderCookie();
+renderCookieLeaderboard();
 window.addEventListener("beforeunload",function(){ if(cookieDirty) cookieSave(); });
 document.addEventListener("visibilitychange",function(){
   if(document.hidden&&cookieDirty) cookieSave();
@@ -5770,9 +5936,12 @@ function applyCookieGate(profile){
     renderCookie();
     cookieLastTick=Date.now();
     if(!cookieTimer) cookieTimer=setInterval(cookieTick,100);
+    /* Beim Öffnen des Spiels: eigenen Wert melden + Bestenliste frisch laden. */
+    syncCookieScore();
   }else{
     if(cookieTimer){ clearInterval(cookieTimer); cookieTimer=null; }
     if(cookieDirty) cookieSave();
+    else syncCookieScore();
   }
 }
 document.addEventListener("es-auth",function(e){
