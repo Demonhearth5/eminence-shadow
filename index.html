@@ -555,6 +555,14 @@ input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
 .music-btn.is-playing .note{background:linear-gradient(140deg,#0891b2,var(--violet));box-shadow:0 0 20px rgba(56,189,248,.8)}
 .music-btn.is-playing .note .icon-play{display:none}
 .music-btn.is-playing .note .song-eq{display:inline-flex}
+/* Shadow-Cookie-Song: kleinerer Musik-Button oben im Spielbereich,
+   gleiche Optik wie der Clan-Night-Button unten rechts. */
+.cookie-music-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin-bottom:.8rem}
+.cookie-music-btn{min-height:46px;padding:.35rem .95rem .35rem .4rem;box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 20px rgba(124,58,237,.35)}
+.cookie-music-btn .note{flex-basis:32px;width:32px;height:32px}
+.cookie-music-btn .note svg{width:17px;height:17px}
+.cookie-music-hint{color:var(--faint);font-size:.9rem;font-weight:700}
+.cookie-music-frame{right:6px}
 @media (prefers-reduced-motion:reduce){.music-btn{transition:none}}
 .rules{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
 .rules li{display:flex;gap:.9rem;align-items:flex-start;background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.25rem}
@@ -1272,6 +1280,16 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
             <div class="cookie-progress" aria-hidden="true"><i id="cookieTitleBar"></i></div>
           </div>
         </div>
+        <div class="cookie-music-row">
+          <button class="music-btn cookie-music-btn" id="cookieMusicBtn" type="button" aria-pressed="false" aria-label="Legends Never Die von League of Legends abspielen">
+            <span class="note" aria-hidden="true">
+              <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span class="song-eq"><i></i><i></i><i></i><i></i></span>
+            </span>
+            <span class="music-label"><b>Legends Never Die</b><small id="cookieMusicState">League of Legends</small></span>
+          </button>
+          <span class="cookie-music-hint">Ein Tipp startet den Song in Dauerschleife, nochmal tippen stoppt ihn.</span>
+        </div>
         <div class="cookie-stage" id="cookieStage">
           <button class="cookie-btn" id="cookieBtn" type="button" data-skin="schatten" aria-label="Schatten-Cookie antippen: +1 Cookie">
             <span class="cookie-crown" aria-hidden="true"></span>
@@ -1644,16 +1662,20 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
   </div>
 </footer>
 
-<!-- Musik-Button: Clan-Night-Song unten rechts. EIN Antippen startet den
-     Song sofort, nochmal antippen stoppt ihn. Kein Player-Panel. Der
-     2×2-px-Player-Frame steht bewusst außerhalb des Docks, damit das
-     Ausblenden des Buttons den Player nie versteckt oder entfernt
-     (iOS pausiert unsichtbare Videos).
+<!-- Musik-Buttons: Clan-Night-Song unten rechts und „Legends Never Die“
+     im Shadow-Cookie-Spiel. EIN Antippen startet den Song sofort,
+     nochmal antippen stoppt ihn. Kein Player-Panel. Die 2×2-px-Player-
+     Frames stehen bewusst außerhalb von Dock und Spielkarte, damit das
+     Ausblenden der Buttons die Player nie versteckt oder entfernt
+     (iOS pausiert unsichtbare Videos). Beide Songs spielen nie
+     gleichzeitig: Startet einer, stoppt der andere.
      Vorerst nur für den Admin (Eminence) sichtbar: Das Dock startet
      versteckt und wird erst eingeblendet, wenn ein Admin-Profil
-     (is_admin = true) angemeldet ist. Für alle anderen Besucher und
-     Mitglieder bleibt der Button unsichtbar. -->
+     (is_admin = true) angemeldet ist; der Cookie-Button steht in der
+     Admin-Spielkarte. Für alle anderen Besucher und Mitglieder bleiben
+     beide Buttons unsichtbar. -->
 <div class="music-frame" id="musicFrame" aria-hidden="true"></div>
+<div class="music-frame cookie-music-frame" id="cookieMusicFrame" aria-hidden="true"></div>
 <div class="music-dock" id="musicDock" hidden>
   <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Bye Bye Bye von *NSYNC abspielen">
     <span class="note" aria-hidden="true">
@@ -1666,188 +1688,31 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
 <script>
 (function(){
 "use strict";
-var btn = document.getElementById("musicBtn");
-var frame = document.getElementById("musicFrame");
-var stateLabel = document.getElementById("musicState");
-var dock = document.getElementById("musicDock");
-if (!btn || !frame) return;
-/* Admin-Gate: Button nur für Eminence (Profil is_admin = true). Startet
-   versteckt; das Supabase-Skript meldet jeden Login-Status per
-   "es-auth"-Event mit dem Profil. Ohne Admin-Profil bleibt der Button
-   unsichtbar und unbenutzbar. */
+/* Zwei Songs, eine Technik: Clan-Night-Song „Bye Bye Bye“ unten rechts
+   und „Legends Never Die“ (League of Legends) im Shadow-Cookie-Spiel.
+   Admin-Gate: Beide Buttons nur für Eminence (Profil is_admin = true).
+   Das Dock startet versteckt, der Cookie-Button steht in der
+   Admin-Spielkarte; das Supabase-Skript meldet jeden Login-Status per
+   "es-auth"-Event mit dem Profil. Ohne Admin-Profil bleiben beide
+   Buttons unsichtbar und unbenutzbar. */
 var adminAllowed = false;
+var dock = document.getElementById("musicDock");
+var cookieCard = document.getElementById("gameCookieCard");
 
-/* Offizielles YouTube-Musikvideo über die IFrame-API, playsinline=1.
+/* Offizielle YouTube-Musikvideos über die IFrame-API, playsinline=1.
    iOS/Safari pausiert Videos, die komplett versteckt sind (display:none,
    opacity:0, außerhalb des sichtbaren Bereichs) oder aus dem DOM entfernt
-   werden. Darum bleibt der Player dauerhaft im DOM: 2×2 px, fast
+   werden. Darum bleibt jeder Player dauerhaft im DOM: 2×2 px, fast
    transparent, fest im sichtbaren Bereich fixiert (siehe .music-frame).
-   Gestoppt wird nur per pauseVideo – der Frame wird nie entfernt.
-   Erzeugt wird er pausiert, sobald der Admin angemeldet ist, damit ein
-   Tipp direkt im Klick-Handler playVideo() mit Ton starten kann. */
-var VIDEO_ID = "Eo-KmOd3i7s";
-var player = null;       /* YT.Player, sobald die API den Frame steuert */
-var iframeEl = null;     /* der 2×2-px-Video-Frame, bleibt immer im DOM */
-var iframeLoaded = false;
-var playerReady = false;
+   Gestoppt wird nur per pauseVideo – die Frames werden nie entfernt.
+   Erzeugt werden sie pausiert, sobald der Admin angemeldet ist, damit ein
+   Tipp direkt im Klick-Handler playVideo() mit Ton starten kann.
+   Beide Songs spielen nie gleichzeitig: Startet einer, stoppt der andere
+   (Event "es-song-start"). */
 var apiLoading = false;
-var wantPlay = false;    /* Besucher-Wunsch: an oder aus */
-var ended = false;
-var hasPlayed = false;   /* Song lief in dieser Sitzung schon einmal */
-var needsReload = false; /* Fehler/Lade-Timeout: nächster Tipp lädt frisch */
-var watchdog = null;
-var resumeTimer = null;
-var resumeAttempts = 0;
-var supervisor = null;
-var bufferingTicks = 0;
-
-function setUi(playing, label){
-  btn.classList.toggle("is-playing", !!playing);
-  btn.setAttribute("aria-pressed", playing ? "true" : "false");
-  btn.setAttribute("aria-label", playing
-    ? "Musik stoppen: Bye Bye Bye von *NSYNC"
-    : "Bye Bye Bye von *NSYNC abspielen");
-  if (stateLabel) stateLabel.textContent = label;
-}
-function clearWatchdog(){
-  if (watchdog) { clearTimeout(watchdog); watchdog = null; }
-}
-function clearResume(){
-  if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
-}
-function stopSupervisor(){
-  if (supervisor) { clearInterval(supervisor); supervisor = null; }
-  bufferingTicks = 0;
-}
-function embedSrc(autoplay){
-  return "https://www.youtube.com/embed/" + VIDEO_ID +
-    "?autoplay=" + (autoplay ? 1 : 0) +
-    "&enablejsapi=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1";
-}
-function failAndReset(){
-  /* Player bleibt im DOM (iOS); nur Wunsch und UI zurücksetzen, damit der
-     nächste Tipp frisch im Klick-Handler startet. */
-  wantPlay = false;
-  clearWatchdog();
-  clearResume();
-  stopSupervisor();
-  setUi(false, "Nochmal antippen");
-}
-function command(func){
-  /* Steuerung direkt per postMessage, falls die IFrame-API (noch) nicht
-     bereit ist. Der Frame selbst bleibt dabei immer im DOM. */
-  if (!iframeEl || !iframeEl.contentWindow) return;
-  try {
-    iframeEl.contentWindow.postMessage(
-      JSON.stringify({ event: "command", func: func, args: [] }),
-      "https://www.youtube.com");
-  } catch (e) {}
-}
-function playNow(){
-  if (player && playerReady && player.playVideo) {
-    try {
-      player.unMute();
-      player.setVolume(100);
-      if (ended) { player.seekTo(0, true); ended = false; }
-      player.playVideo();
-      return;
-    } catch (e) {}
-  }
-  command("playVideo");
-}
-function pauseNow(){
-  if (player && playerReady && player.pauseVideo) {
-    try { player.pauseVideo(); return; } catch (e) {}
-  }
-  command("pauseVideo");
-}
-function playerState(){
-  if (player && playerReady && player.getPlayerState) {
-    try { return player.getPlayerState(); } catch (e) {}
-  }
-  return null;
-}
-
-/* Wiederaufnahme: Pausiert der Player unerwartet, obwohl der Nutzer Musik
-   an haben will und die Seite sichtbar ist, automatisch weiter abspielen.
-   Die Versuche kommen mit wachsendem Abstand und sind begrenzt, damit es
-   nicht endlos gegen eine echte Blockade (z. B. Autoplay-Verbot) anrennt;
-   danach zeigt der Button ehrlich „Nochmal antippen“. */
-function scheduleResume(delay){
-  if (resumeTimer || !wantPlay || document.hidden) return;
-  resumeTimer = setTimeout(tryResume, delay || 600);
-}
-function tryResume(){
-  resumeTimer = null;
-  if (!wantPlay || document.hidden) return;
-  var S = window.YT && window.YT.PlayerState;
-  var st = playerState();
-  if (S && (st === S.PLAYING || st === S.BUFFERING)) {
-    resumeAttempts = 0;
-    return;
-  }
-  resumeAttempts++;
-  playNow();
-  if (resumeAttempts >= 20) {
-    needsReload = !hasPlayed;
-    failAndReset();
-    return;
-  }
-  scheduleResume(Math.min(600 + resumeAttempts * 400, 5000));
-}
-/* Sicherheitsnetz, falls ein Pause-Ereignis ausbleibt: Solange Musik an
-   sein soll und die Seite sichtbar ist, regelmäßig den Zustand prüfen. */
-function startSupervisor(){
-  stopSupervisor();
-  supervisor = setInterval(function(){
-    if (!wantPlay || document.hidden) return;
-    var S = window.YT && window.YT.PlayerState;
-    var st = playerState();
-    if (!S || st === null || st === S.PLAYING || st === S.ENDED) {
-      bufferingTicks = 0;
-      return;
-    }
-    if (st === S.BUFFERING) {
-      bufferingTicks++;
-      if (bufferingTicks >= 7) { /* ~21 s hängt das Puffern: anstoßen */
-        bufferingTicks = 0;
-        playNow();
-      }
-      return;
-    }
-    bufferingTicks = 0;
-    scheduleResume(300);
-  }, 3000);
-}
-/* iOS pausiert beim App-/Tab-Wechsel: beim Zurückkommen wieder aufnehmen,
-   solange der Nutzer Musik an haben will. Im Hintergrund nicht dagegen
-   ankämpfen. */
-document.addEventListener("visibilitychange", function(){
-  if (document.hidden) { clearResume(); return; }
-  if (wantPlay) { resumeAttempts = 0; scheduleResume(300); }
-});
-window.addEventListener("pageshow", function(){
-  if (wantPlay && !document.hidden) {
-    resumeAttempts = 0;
-    scheduleResume(300);
-  }
-});
-
-function ensureFrame(autoplay){
-  if (iframeEl) { loadApi(); return; }
-  var f = document.createElement("iframe");
-  f.title = "YouTube-Musikvideo: Bye Bye Bye von *NSYNC";
-  f.src = embedSrc(autoplay);
-  f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-  f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-  f.setAttribute("tabindex", "-1");
-  f.onload = function(){ iframeLoaded = true; };
-  iframeEl = f;
-  frame.appendChild(f); /* bleibt ab jetzt dauerhaft im DOM */
-  loadApi();
-}
+var songPlayers = [];
 function loadApi(){
-  if (apiLoading || (window.YT && window.YT.Player)) { wrapPlayer(); return; }
+  if (apiLoading || (window.YT && window.YT.Player)) { wrapAllPlayers(); return; }
   apiLoading = true;
   var tag = document.createElement("script");
   tag.src = "https://www.youtube.com/iframe_api";
@@ -1856,119 +1721,366 @@ function loadApi(){
 }
 window.onYouTubeIframeAPIReady = function(){
   apiLoading = false;
-  wrapPlayer();
+  wrapAllPlayers();
 };
-function wrapPlayer(){
-  if (player || !iframeEl || !(window.YT && window.YT.Player)) return;
-  player = new window.YT.Player(iframeEl, {
-    events: {
-      onReady: function(e){
-        playerReady = true;
-        try { e.target.unMute(); e.target.setVolume(100); } catch (err) {}
-        if (wantPlay) { try { e.target.playVideo(); } catch (err) {} }
-        else { try { e.target.pauseVideo(); } catch (err) {} }
-      },
-      onStateChange: function(e){
-        var S = window.YT.PlayerState;
-        if (e.data === S.PLAYING) {
-          ended = false;
-          hasPlayed = true;
-          resumeAttempts = 0;
-          clearWatchdog();
-          clearResume();
-          if (wantPlay) setUi(true, "Läuft · *NSYNC");
-        } else if (e.data === S.ENDED) {
-          ended = true;
-          wantPlay = false;
-          clearWatchdog();
-          clearResume();
-          stopSupervisor();
-          setUi(false, "*NSYNC");
-        } else if (e.data === S.PAUSED && wantPlay) {
-          /* Unerwartet pausiert (z. B. iOS): nicht aufgeben und nichts
-             entfernen, sondern automatisch wieder aufnehmen. */
-          scheduleResume(500);
-        }
-      },
-      onError: function(){
-        if (wantPlay) { needsReload = true; failAndReset(); }
-      }
-    }
-  });
+function wrapAllPlayers(){
+  songPlayers.forEach(function(p){ p.wrap(); });
 }
 
-function startMusic(){
-  wantPlay = true;
-  resumeAttempts = 0;
-  setUi(true, "Läuft · *NSYNC");
-  startSupervisor();
-  if (player && playerReady) {
-    /* Direkt im Klick-Handler: startet mit Ton, auch auf iOS. */
-    if (needsReload && player.loadVideoById) {
+function createSongPlayer(cfg){
+  var btn = document.getElementById(cfg.btnId);
+  var frame = document.getElementById(cfg.frameId);
+  var stateLabel = document.getElementById(cfg.stateId);
+  if (!btn || !frame) return null;
+  var player = null;       /* YT.Player, sobald die API den Frame steuert */
+  var iframeEl = null;     /* der 2×2-px-Video-Frame, bleibt immer im DOM */
+  var iframeLoaded = false;
+  var playerReady = false;
+  var wantPlay = false;    /* Besucher-Wunsch: an oder aus */
+  var ended = false;
+  var hasPlayed = false;   /* Song lief in dieser Sitzung schon einmal */
+  var needsReload = false; /* Fehler/Lade-Timeout: nächster Tipp lädt frisch */
+  var watchdog = null;
+  var resumeTimer = null;
+  var resumeAttempts = 0;
+  var supervisor = null;
+  var bufferingTicks = 0;
+
+  function setUi(playing, label){
+    btn.classList.toggle("is-playing", !!playing);
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+    btn.setAttribute("aria-label", playing ? cfg.ariaStop : cfg.ariaPlay);
+    if (stateLabel) stateLabel.textContent = label;
+  }
+  function clearWatchdog(){
+    if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+  }
+  function clearResume(){
+    if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+  }
+  function stopSupervisor(){
+    if (supervisor) { clearInterval(supervisor); supervisor = null; }
+    bufferingTicks = 0;
+  }
+  function embedSrc(autoplay){
+    return "https://www.youtube.com/embed/" + cfg.videoId +
+      "?autoplay=" + (autoplay ? 1 : 0) +
+      "&enablejsapi=1&playsinline=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1" +
+      /* Dauerschleife (Cookie-Song): loop braucht playlist mit derselben ID. */
+      (cfg.loop ? "&loop=1&playlist=" + cfg.videoId : "");
+  }
+  function failAndReset(){
+    /* Player bleibt im DOM (iOS); nur Wunsch und UI zurücksetzen, damit der
+       nächste Tipp frisch im Klick-Handler startet. */
+    wantPlay = false;
+    clearWatchdog();
+    clearResume();
+    stopSupervisor();
+    setUi(false, "Nochmal antippen");
+  }
+  function command(func){
+    /* Steuerung direkt per postMessage, falls die IFrame-API (noch) nicht
+       bereit ist. Der Frame selbst bleibt dabei immer im DOM. */
+    if (!iframeEl || !iframeEl.contentWindow) return;
+    try {
+      iframeEl.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: func, args: [] }),
+        "https://www.youtube.com");
+    } catch (e) {}
+  }
+  function playNow(){
+    if (player && playerReady && player.playVideo) {
       try {
         player.unMute();
         player.setVolume(100);
-        player.loadVideoById(VIDEO_ID);
-        needsReload = false;
-        ended = false;
+        if (ended) { player.seekTo(0, true); ended = false; }
+        player.playVideo();
         return;
       } catch (e) {}
     }
+    command("playVideo");
+  }
+  function pauseNow(){
+    if (player && playerReady && player.pauseVideo) {
+      try { player.pauseVideo(); return; } catch (e) {}
+    }
+    command("pauseVideo");
+  }
+  function playerState(){
+    if (player && playerReady && player.getPlayerState) {
+      try { return player.getPlayerState(); } catch (e) {}
+    }
+    return null;
+  }
+
+  /* Wiederaufnahme: Pausiert der Player unerwartet, obwohl der Nutzer Musik
+     an haben will und die Seite sichtbar ist, automatisch weiter abspielen.
+     Die Versuche kommen mit wachsendem Abstand und sind begrenzt, damit es
+     nicht endlos gegen eine echte Blockade (z. B. Autoplay-Verbot) anrennt;
+     danach zeigt der Button ehrlich „Nochmal antippen“. */
+  function scheduleResume(delay){
+    if (resumeTimer || !wantPlay || document.hidden) return;
+    resumeTimer = setTimeout(tryResume, delay || 600);
+  }
+  function tryResume(){
+    resumeTimer = null;
+    if (!wantPlay || document.hidden) return;
+    var S = window.YT && window.YT.PlayerState;
+    var st = playerState();
+    if (S && (st === S.PLAYING || st === S.BUFFERING)) {
+      resumeAttempts = 0;
+      return;
+    }
+    resumeAttempts++;
     playNow();
-    return;
-  }
-  if (iframeEl) {
-    if (needsReload && !player) {
-      /* Frame lädt frisch mit autoplay=1 direkt im Klick = Ton erlaubt.
-         Nur das src wechselt, das Element bleibt im DOM. */
-      needsReload = false;
-      iframeLoaded = false;
-      iframeEl.src = embedSrc(true);
-      loadApi();
-    } else {
-      playNow(); /* per postMessage, falls die API noch nicht bereit ist */
-      loadApi(); /* onReady startet dann ebenfalls, falls noch nötig */
-    }
-  } else {
-    ensureFrame(true); /* Erzeugen im Klick = Autoplay mit Ton erlaubt */
-  }
-  /* Falls der Frame gar nicht lädt, nicht ewig „Läuft“ zeigen. Lädt er,
-     spielt der Song auch dann weiter, wenn nur die Steuer-API blockiert ist. */
-  clearWatchdog();
-  watchdog = setTimeout(function(){
-    if (wantPlay && !player && !iframeLoaded) {
-      needsReload = true;
+    if (resumeAttempts >= 20) {
+      needsReload = !hasPlayed;
       failAndReset();
+      return;
     }
-  }, 12000);
-}
-function stopMusic(){
-  wantPlay = false;
-  clearWatchdog();
-  clearResume();
-  stopSupervisor();
-  setUi(false, "*NSYNC");
-  pauseNow(); /* nur pausieren – der Frame bleibt dauerhaft im DOM */
+    scheduleResume(Math.min(600 + resumeAttempts * 400, 5000));
+  }
+  /* Sicherheitsnetz, falls ein Pause-Ereignis ausbleibt: Solange Musik an
+     sein soll und die Seite sichtbar ist, regelmäßig den Zustand prüfen. */
+  function startSupervisor(){
+    stopSupervisor();
+    supervisor = setInterval(function(){
+      if (!wantPlay || document.hidden) return;
+      var S = window.YT && window.YT.PlayerState;
+      var st = playerState();
+      if (!S || st === null || st === S.PLAYING) {
+        bufferingTicks = 0;
+        return;
+      }
+      if (st === S.ENDED) {
+        bufferingTicks = 0;
+        /* Dauerschleife: am Ende von vorn, solange der Song an sein soll. */
+        if (cfg.loop) { ended = true; scheduleResume(300); }
+        return;
+      }
+      if (st === S.BUFFERING) {
+        bufferingTicks++;
+        if (bufferingTicks >= 7) { /* ~21 s hängt das Puffern: anstoßen */
+          bufferingTicks = 0;
+          playNow();
+        }
+        return;
+      }
+      bufferingTicks = 0;
+      scheduleResume(300);
+    }, 3000);
+  }
+  /* iOS pausiert beim App-/Tab-Wechsel: beim Zurückkommen wieder aufnehmen,
+     solange der Nutzer Musik an haben will. Im Hintergrund nicht dagegen
+     ankämpfen. */
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) { clearResume(); return; }
+    if (wantPlay) { resumeAttempts = 0; scheduleResume(300); }
+  });
+  window.addEventListener("pageshow", function(){
+    if (wantPlay && !document.hidden) {
+      resumeAttempts = 0;
+      scheduleResume(300);
+    }
+  });
+
+  function ensureFrame(autoplay){
+    if (iframeEl) { loadApi(); return; }
+    var f = document.createElement("iframe");
+    f.title = cfg.frameTitle;
+    f.src = embedSrc(autoplay);
+    f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+    f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    f.setAttribute("tabindex", "-1");
+    f.onload = function(){ iframeLoaded = true; };
+    iframeEl = f;
+    frame.appendChild(f); /* bleibt ab jetzt dauerhaft im DOM */
+    loadApi();
+  }
+  function wrapPlayer(){
+    if (player || !iframeEl || !(window.YT && window.YT.Player)) return;
+    player = new window.YT.Player(iframeEl, {
+      events: {
+        onReady: function(e){
+          playerReady = true;
+          try { e.target.unMute(); e.target.setVolume(100); } catch (err) {}
+          if (wantPlay) { try { e.target.playVideo(); } catch (err) {} }
+          else { try { e.target.pauseVideo(); } catch (err) {} }
+        },
+        onStateChange: function(e){
+          var S = window.YT.PlayerState;
+          if (e.data === S.PLAYING) {
+            ended = false;
+            hasPlayed = true;
+            resumeAttempts = 0;
+            clearWatchdog();
+            clearResume();
+            if (wantPlay) setUi(true, cfg.playingLabel);
+          } else if (e.data === S.ENDED && cfg.loop && wantPlay) {
+            /* Dauerschleife: sofort von vorn (seekTo(0) + playVideo),
+               zusätzlich zur loop/playlist-Einbettung oben. */
+            ended = true;
+            resumeAttempts = 0;
+            playNow();
+            scheduleResume(800);
+            setUi(true, cfg.playingLabel);
+          } else if (e.data === S.ENDED) {
+            ended = true;
+            wantPlay = false;
+            clearWatchdog();
+            clearResume();
+            stopSupervisor();
+            setUi(false, cfg.idleLabel);
+          } else if (e.data === S.PAUSED && wantPlay) {
+            /* Unerwartet pausiert (z. B. iOS): nicht aufgeben und nichts
+               entfernen, sondern automatisch wieder aufnehmen. */
+            scheduleResume(500);
+          }
+        },
+        onError: function(){
+          if (wantPlay) { needsReload = true; failAndReset(); }
+        }
+      }
+    });
+  }
+
+  function startMusic(){
+    /* Nie beide Songs gleichzeitig: Der andere Player stoppt. */
+    try {
+      document.dispatchEvent(new CustomEvent("es-song-start", { detail: { id: cfg.id } }));
+    } catch (e) {}
+    wantPlay = true;
+    resumeAttempts = 0;
+    setUi(true, cfg.playingLabel);
+    startSupervisor();
+    if (player && playerReady) {
+      /* Direkt im Klick-Handler: startet mit Ton, auch auf iOS. */
+      if (needsReload && player.loadVideoById) {
+        try {
+          player.unMute();
+          player.setVolume(100);
+          if (cfg.loop && player.setLoop) { try { player.setLoop(true); } catch (e2) {} }
+          player.loadVideoById(cfg.videoId);
+          needsReload = false;
+          ended = false;
+          return;
+        } catch (e) {}
+      }
+      playNow();
+      return;
+    }
+    if (iframeEl) {
+      if (needsReload && !player) {
+        /* Frame lädt frisch mit autoplay=1 direkt im Klick = Ton erlaubt.
+           Nur das src wechselt, das Element bleibt im DOM. */
+        needsReload = false;
+        iframeLoaded = false;
+        iframeEl.src = embedSrc(true);
+        loadApi();
+      } else {
+        playNow(); /* per postMessage, falls die API noch nicht bereit ist */
+        loadApi(); /* onReady startet dann ebenfalls, falls noch nötig */
+      }
+    } else {
+      ensureFrame(true); /* Erzeugen im Klick = Autoplay mit Ton erlaubt */
+    }
+    /* Falls der Frame gar nicht lädt, nicht ewig „Läuft“ zeigen. Lädt er,
+       spielt der Song auch dann weiter, wenn nur die Steuer-API blockiert ist. */
+    clearWatchdog();
+    watchdog = setTimeout(function(){
+      if (wantPlay && !player && !iframeLoaded) {
+        needsReload = true;
+        failAndReset();
+      }
+    }, 12000);
+  }
+  function stopMusic(){
+    wantPlay = false;
+    clearWatchdog();
+    clearResume();
+    stopSupervisor();
+    setUi(false, cfg.idleLabel);
+    pauseNow(); /* nur pausieren – der Frame bleibt dauerhaft im DOM */
+  }
+
+  btn.addEventListener("click", function(){
+    if (cfg.canPlay && !cfg.canPlay()) return; /* nur Admin darf starten */
+    if (wantPlay) stopMusic(); else startMusic();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && wantPlay) stopMusic();
+  });
+  /* Startet der andere Song, stoppt dieser. */
+  document.addEventListener("es-song-start", function(e){
+    if (e && e.detail && e.detail.id !== cfg.id && wantPlay) stopMusic();
+  });
+
+  var api = {
+    wrap: wrapPlayer,
+    ensureFrame: ensureFrame,
+    stop: stopMusic,
+    isPlaying: function(){ return wantPlay; }
+  };
+  songPlayers.push(api);
+  return api;
 }
 
-btn.addEventListener("click", function(){
-  if (!adminAllowed) return; /* nur Admin darf den Song starten */
-  if (wantPlay) stopMusic(); else startMusic();
+var byeSong = createSongPlayer({
+  id: "bye-bye-bye",
+  btnId: "musicBtn",
+  frameId: "musicFrame",
+  stateId: "musicState",
+  videoId: "Eo-KmOd3i7s",
+  loop: false,
+  frameTitle: "YouTube-Musikvideo: Bye Bye Bye von *NSYNC",
+  idleLabel: "*NSYNC",
+  playingLabel: "Läuft · *NSYNC",
+  ariaPlay: "Bye Bye Bye von *NSYNC abspielen",
+  ariaStop: "Musik stoppen: Bye Bye Bye von *NSYNC",
+  canPlay: function(){ return adminAllowed; }
 });
-document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && wantPlay) stopMusic();
+var cookieSong = createSongPlayer({
+  id: "legends-never-die",
+  btnId: "cookieMusicBtn",
+  frameId: "cookieMusicFrame",
+  stateId: "cookieMusicState",
+  videoId: "r6zIGXun57U",
+  loop: true,
+  frameTitle: "YouTube-Musikvideo: Legends Never Die von League of Legends",
+  idleLabel: "League of Legends",
+  playingLabel: "Läuft · League of Legends",
+  ariaPlay: "Legends Never Die von League of Legends abspielen",
+  ariaStop: "Musik stoppen: Legends Never Die von League of Legends",
+  canPlay: function(){ return adminAllowed && !!cookieCard && !cookieCard.hidden; }
 });
 
-/* Sichtbarkeit an den Login-Status koppeln: Admin angemeldet = Button da,
+/* Cookie-Song nur, solange das Spiel offen ist: Scrollt die Spielkarte
+   komplett aus dem Sichtfeld (Spiel verlassen) oder wird sie versteckt
+   (Abmelden), stoppt die Musik. Innerhalb der Karte – Shop, Skins usw. –
+   läuft sie in Dauerschleife weiter. */
+if (cookieSong && cookieCard && "IntersectionObserver" in window) {
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (!entry.isIntersecting && cookieSong.isPlaying()) cookieSong.stop();
+    });
+  }).observe(cookieCard);
+}
+
+/* Sichtbarkeit an den Login-Status koppeln: Admin angemeldet = Buttons da,
    sonst weg (und laufende Musik stoppt, z. B. beim Abmelden). */
 function applyAdminGate(profile){
   adminAllowed = !!(profile && profile.is_admin);
   if (dock) dock.hidden = !adminAllowed;
-  /* Player pausiert vorladen, sobald der Admin da ist: Er bleibt danach
+  /* Player pausiert vorladen, sobald der Admin da ist: Sie bleiben danach
      dauerhaft im DOM, und ein Tipp startet sofort mit Ton. Beim Abmelden
-     stoppt nur die Musik (pauseVideo), der Frame bleibt bestehen. */
-  if (adminAllowed) ensureFrame(false);
-  if (!adminAllowed && wantPlay) stopMusic();
+     stoppt nur die Musik (pauseVideo), die Frames bleiben bestehen. */
+  if (adminAllowed) {
+    if (byeSong) byeSong.ensureFrame(false);
+    if (cookieSong) cookieSong.ensureFrame(false);
+  } else {
+    if (byeSong && byeSong.isPlaying()) byeSong.stop();
+    if (cookieSong && cookieSong.isPlaying()) cookieSong.stop();
+  }
 }
 document.addEventListener("es-auth", function(e){
   applyAdminGate(e && e.detail ? e.detail.profile : null);
