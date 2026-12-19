@@ -1440,7 +1440,7 @@ ESFlags.ready = load();
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Schnelles Klicken baut eine Combo-Streak auf: Alle 20 Klicks ohne Pause über 2 Sekunden steigt die Combo-Stufe bis ×10 Klickwert (Stufe 10 ab 180 Streak-Klicks) – wer länger pausiert, verliert die Streak. Ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, deine eigenen Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Schnelles Klicken baut eine Combo-Streak auf: Alle 20 Klicks ohne Pause über 2 Sekunden steigt die Combo-Stufe bis ×10 Klickwert (Stufe 10 ab 180 Streak-Klicks) – wer länger pausiert, verliert die Streak. Ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
@@ -6520,7 +6520,8 @@ var COOKIE_ARTIFACTS=[
    icon:'<path d="M12 2.8c2.2 4.2 6.2 5.6 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 8.4 9.8 7 12 2.8z"/><path d="M12 21.2a3.4 3.4 0 0 1-3.4-3.4c0-2.4 2-3.2 3.4-5.4 1.4 2.2 3.4 3 3.4 5.4A3.4 3.4 0 0 1 12 21.2z"/>'}
 ];
 /* Cookie-Skins: rein kosmetisch. Freischaltung über Lebenszeit-Klicks
-   (totalClicks, bleibt über Wiedergeburten erhalten) und über
+   (totalClicks = nur manuelle Klicks des Spielers, Auto-Produktion
+   zählt nicht mit; bleibt über Wiedergeburten erhalten) und über
    Gebäude-/Haustier-Level. Einmal freigeschaltete Skins bleiben für
    immer (cookieState.skins), auch wenn eine Wiedergeburt Gebäude
    zurücksetzt. Farben stehen im CSS unter [data-skin="..."]. */
@@ -6909,6 +6910,15 @@ function addCookies(gain){
   cookieState.totalEarned+=gain;
   cookieState.runEarned+=gain;
   cookieDirty=true;
+}
+/* Auto-Produktion (Schattenfinger und alle anderen Produzenten, Nyx,
+   Pausen-/Offline-Nachholung): backt Cookies wie bisher, erhöht aber
+   den Lebenszeit-Klickzähler „Klicks gesamt“ (totalClicks) bewusst
+   NICHT. Der zählt nur echte manuelle Cookie-Klicks des Spielers
+   (einzige Erhöhungsstelle in cookieClickAt) – so belohnen die
+   Klick-Skin-Freischaltungen echtes Tippen statt Leerlauf. */
+function addProductionCookies(gain){
+  addCookies(gain);
 }
 function fmtCookies(n){
   n=Math.floor(n);
@@ -7433,7 +7443,11 @@ $("cookieRebirthYes").addEventListener("click",function(){
   scheduleCookieRender(true);
   cookieSaveSoon();
 });
-function cookieClickAt(clientX,clientY){
+/* manual=true nur aus den echten Eingabe-Handlern unten (pointerdown
+   bzw. Enter/Leertaste auf dem Cookie-Button). Nur dann steigt
+   „Klicks gesamt“; jeder andere Aufruf dieses Pfads und die gesamte
+   Auto-Produktion (addProductionCookies) lassen den Zähler in Ruhe. */
+function cookieClickAt(clientX,clientY,manual){
   if(!cookieAdmin) return;
   var clickNow=Date.now();
   /* Powerstunde vor dem Klickwert frisch prüfen (innen auf 1×/Sek.
@@ -7457,7 +7471,13 @@ function cookieClickAt(clientX,clientY){
   }
   var gain=cookiePerClick()*comboMult()*cookieProdMult();
   addCookies(gain);
-  cookieState.totalClicks++;
+  /* Einzige Stelle, die „Klicks gesamt“ erhöht – und nur bei echter
+     manueller Eingabe (manual=true aus den Handlern unten). Die
+     Auto-Produktion der Schattenfinger und aller anderen Produzenten
+     läuft über addProductionCookies, ruft diesen Pfad nie auf und
+     zählt hier nie mit. Bestehende Zählerstände bleiben erhalten
+     und wachsen ab jetzt nur noch durch manuelle Klicks. */
+  if(manual) cookieState.totalClicks++;
   /* Jeden Klick sofort synchron persistieren: Der Spielstand ist
      klein, das Schreiben kostet praktisch nichts – dafür überlebt
      jeder einzelne Klick ein sofortiges Neuladen, auch ohne
@@ -7518,7 +7538,7 @@ function cookieClickAt(clientX,clientY){
 }
 $("cookieBtn").addEventListener("pointerdown",function(e){
   e.preventDefault();
-  cookieClickAt(e.clientX,e.clientY);
+  cookieClickAt(e.clientX,e.clientY,true);
 });
 CE.orb.addEventListener("pointerdown",function(e){
   e.preventDefault();
@@ -7540,7 +7560,7 @@ CE.orb.addEventListener("pointerdown",function(e){
 $("cookieBtn").addEventListener("keydown",function(e){
   if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){
     e.preventDefault();
-    if(!e.repeat) cookieClickAt(0,0);
+    if(!e.repeat) cookieClickAt(0,0,true);
   }
 });
 $("cookieResetBtn").addEventListener("click",function(){
@@ -7633,7 +7653,8 @@ function cookieTick(){
   if(!orbUntil&&orbNextAt&&now>=orbNextAt&&now>=boostUntil) spawnOrb(now);
   var gain=cookieCps()*cookieProdMult()*dt;
   if(gain>0){
-    addCookies(gain);
+    /* Nur Cookies backen – „Klicks gesamt“ steigt hier nicht. */
+    addProductionCookies(gain);
     scheduleCookieRender(false);
   }
   /* Skin-Fortschritt („du hast X Klicks“) höchstens 1×/Sek. frisch. */
@@ -7670,7 +7691,7 @@ function updateCookieLoop(){
       cookiePausedAt=0;
       var gain=cookieCps()*Math.min(elapsed,offlineCapSeconds());
       if(gain>0){
-        addCookies(gain);
+        addProductionCookies(gain);
         scheduleCookieRender(false);
       }
     }
@@ -7695,7 +7716,7 @@ function updateCookieLoop(){
     var elapsed=(Date.now()-cookieState.lastSeen)/1000;
     if(elapsed>120){
       var gain=cps*Math.min(elapsed,offlineCapSeconds());
-      addCookies(gain);
+      addProductionCookies(gain);
       cookiePendingMsg="Während du weg warst, hat deine Schattenarmee +"+fmtCookies(gain)+" Cookies gebacken.";
     }
   }
