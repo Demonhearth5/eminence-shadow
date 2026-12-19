@@ -288,14 +288,18 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .cookie-stage{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(167,139,250,.5);background:radial-gradient(520px 340px at 50% 42%,rgba(124,58,237,.42),transparent 68%),radial-gradient(420px 260px at 85% 100%,rgba(37,99,235,.28),transparent 65%),linear-gradient(180deg,#150f38,#070510 82%);box-shadow:inset 0 0 60px rgba(0,0,0,.55);display:grid;place-items:center;padding:2.4rem 1rem 2.6rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .cookie-stage::before{content:"";position:absolute;width:min(430px,92vw);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(103,232,249,.35);box-shadow:0 0 44px rgba(124,58,237,.35),inset 0 0 44px rgba(37,99,235,.25);pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.cookie-stage::before{animation:cookieRing 46s linear infinite}@keyframes cookieRing{to{transform:rotate(360deg)}}}
-/* Echter Keks-Look: unregelmäßige Form, Schokostückchen, Krümel-Struktur,
-   Schatten-Glühen und leuchtende Augen. Skins tauschen nur die Farben
-   (data-skin), rein kosmetisch. */
+.cookie-stage::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-14%;height:48%;pointer-events:none;filter:blur(10px);
+  background:radial-gradient(ellipse 55% 90% at 28% 100%,rgba(124,58,237,.34),transparent 70%),radial-gradient(ellipse 50% 85% at 74% 100%,rgba(37,99,235,.28),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.cookie-stage::after{animation:cookieFog 9s ease-in-out infinite alternate}@keyframes cookieFog{from{transform:translateX(-2%)}to{transform:translateX(2%)}}}
+/* Wahrer Shadow Cookie: tiefschwarzer Keks mit dunklen Schokostückchen,
+   violett-blauem Schatten-Glow und Schatten-Aura, ohne Gesicht.
+   Skins tauschen nur Keks-Farbe, Muster und Glow-Farbe (data-skin),
+   rein kosmetisch. */
 .cookie-btn,.skin-preview{
-  --skin-light:#8a5a33;--skin-mid:#5b3620;--skin-dark:#2b170e;
-  --chip:#20102c;--eye:#a5f3fc;--eye-glow:rgba(56,189,248,.85);
+  --skin-light:#3d2c5c;--skin-mid:#1a1130;--skin-dark:#040209;
+  --chip:#09040f;--skin-glow:rgba(139,92,246,.65);
   position:relative;border-radius:48% 52% 51% 49%/52% 48% 53% 47%;
-  border:3px solid rgba(20,8,4,.85);
+  border:3px solid rgba(8,4,18,.92);
   background:
   radial-gradient(ellipse 13% 10% at 23% 24%,var(--chip) 0 62%,transparent 66%),
   radial-gradient(ellipse 10% 8% at 74% 18%,var(--chip) 0 62%,transparent 66%),
@@ -309,38 +313,28 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
   radial-gradient(circle at 34% 28%,var(--skin-light) 0%,var(--skin-mid) 52%,var(--skin-dark) 100%);
 }
 .cookie-btn::before,.skin-preview::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(circle,rgba(0,0,0,.35) 1.2px,transparent 1.8px),radial-gradient(circle,rgba(255,235,200,.28) 1px,transparent 1.6px);
+  background-image:radial-gradient(circle,rgba(0,0,0,.4) 1.2px,transparent 1.8px),radial-gradient(circle,rgba(221,214,254,.22) 1px,transparent 1.6px);
   background-size:23px 23px,17px 17px;background-position:0 0,7px 9px}
 .cookie-btn::after,.skin-preview::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 -20px 34px rgba(0,0,0,.5),inset 0 14px 26px rgba(255,240,210,.22),inset -14px 0 26px rgba(0,0,0,.28)}
+  box-shadow:inset 0 -20px 34px rgba(0,0,0,.55),inset 0 14px 26px rgba(255,255,255,.15),inset -14px 0 26px rgba(0,0,0,.3),inset 0 0 30px var(--skin-glow)}
 .cookie-btn{z-index:1;width:clamp(205px,58vw,278px);aspect-ratio:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 46px rgba(139,92,246,.55),0 0 96px rgba(37,99,235,.35);transition:transform .08s ease,box-shadow .15s ease}
-.cookie-btn:hover{box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 58px rgba(139,92,246,.8),0 0 112px rgba(56,189,248,.45)}
+  box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 46px var(--skin-glow),0 0 96px rgba(37,99,235,.35);transition:transform .08s ease,box-shadow .15s ease}
+.cookie-btn:hover{box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 62px var(--skin-glow),0 0 112px rgba(56,189,248,.45)}
 .cookie-btn:active{transform:scale(.955)}
 .cookie-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:6px}
-[data-skin="violett"]{--skin-light:#a78bfa;--skin-mid:#7c3aed;--skin-dark:#3b1470;--chip:#2a0a4a;--eye:#e9d5ff;--eye-glow:rgba(167,139,250,.95)}
-[data-skin="eis"]{--skin-light:#e0f2fe;--skin-mid:#7dd3fc;--skin-dark:#0369a1;--chip:#075985;--eye:#f0f9ff;--eye-glow:rgba(56,189,248,.95)}
-[data-skin="blut"]{--skin-light:#b91c1c;--skin-mid:#7f1d1d;--skin-dark:#2a0606;--chip:#170404;--eye:#fca5a5;--eye-glow:rgba(239,68,68,.95)}
-[data-skin="gold"]{--skin-light:#fde68a;--skin-mid:#d97706;--skin-dark:#78350f;--chip:#451a03;--eye:#fde68a;--eye-glow:rgba(251,191,36,.95)}
-[data-skin="zyklop"]{--skin-light:#2dd4bf;--skin-mid:#0f766e;--skin-dark:#042f2e;--chip:#021f1e;--eye:#99f6e4;--eye-glow:rgba(45,212,191,.95)}
-[data-skin="monarch"]{--skin-light:#5b21b6;--skin-mid:#2e1065;--skin-dark:#0f0524;--chip:#f59e0b;--eye:#fde68a;--eye-glow:rgba(251,191,36,.95)}
-[data-skin="ewigkeit"]{--skin-light:#3730a3;--skin-mid:#1e1b4b;--skin-dark:#050314;--chip:#a78bfa;--eye:#f0abfc;--eye-glow:rgba(232,121,249,.95)}
-.cookie-eye{position:absolute;top:40%;width:15%;height:7.5%;border-radius:50%;background:var(--eye);box-shadow:0 0 16px var(--eye-glow),0 0 34px var(--eye-glow);pointer-events:none;z-index:1}
-.cookie-eye.left{left:27%}
-.cookie-eye.right{right:27%}
-[data-skin="zyklop"] .cookie-eye.right{display:none}
-[data-skin="zyklop"] .cookie-eye.left{left:50%;top:36%;width:24%;height:13%;transform:translateX(-50%)}
-.cookie-brow{display:none;position:absolute;top:33%;width:17%;height:4.5%;border-radius:999px;background:rgba(10,2,2,.9);pointer-events:none;z-index:1}
-.cookie-brow.left{left:25%;transform:rotate(22deg)}
-.cookie-brow.right{right:25%;transform:rotate(-22deg)}
-[data-skin="blut"] .cookie-brow{display:block}
+.cookie-aura{position:absolute;inset:-22%;border-radius:50%;pointer-events:none;z-index:0;filter:blur(14px);opacity:.75;
+  background:radial-gradient(circle,transparent 52%,var(--skin-glow) 66%,transparent 76%),radial-gradient(ellipse 60% 34% at 30% 78%,rgba(124,58,237,.4),transparent 70%),radial-gradient(ellipse 55% 30% at 72% 22%,rgba(37,99,235,.35),transparent 70%)}
+@media (prefers-reduced-motion:no-preference){.cookie-aura{animation:cookieAura 5.5s ease-in-out infinite alternate}@keyframes cookieAura{from{transform:scale(1) rotate(0deg);opacity:.6}to{transform:scale(1.07) rotate(8deg);opacity:.9}}}
+[data-skin="violett"]{--skin-light:#a78bfa;--skin-mid:#7c3aed;--skin-dark:#3b1470;--chip:#2a0a4a;--skin-glow:rgba(167,139,250,.6)}
+[data-skin="eis"]{--skin-light:#e0f2fe;--skin-mid:#7dd3fc;--skin-dark:#0369a1;--chip:#075985;--skin-glow:rgba(56,189,248,.6)}
+[data-skin="blut"]{--skin-light:#b91c1c;--skin-mid:#7f1d1d;--skin-dark:#2a0606;--chip:#170404;--skin-glow:rgba(239,68,68,.6)}
+[data-skin="gold"]{--skin-light:#fde68a;--skin-mid:#d97706;--skin-dark:#78350f;--chip:#451a03;--skin-glow:rgba(251,191,36,.6)}
+[data-skin="zyklop"]{--skin-light:#2dd4bf;--skin-mid:#0f766e;--skin-dark:#042f2e;--chip:#021f1e;--skin-glow:rgba(45,212,191,.6)}
+[data-skin="monarch"]{--skin-light:#5b21b6;--skin-mid:#2e1065;--skin-dark:#0f0524;--chip:#f59e0b;--skin-glow:rgba(251,191,36,.55)}
+[data-skin="ewigkeit"]{--skin-light:#3730a3;--skin-mid:#1e1b4b;--skin-dark:#050314;--chip:#a78bfa;--skin-glow:rgba(232,121,249,.6)}
 .cookie-crown{display:none;position:absolute;left:50%;top:-7%;width:34%;height:20%;transform:translateX(-50%) rotate(-6deg);pointer-events:none;z-index:2;
   background:linear-gradient(180deg,#fde68a,#d97706);clip-path:polygon(0 100%,6% 30%,28% 62%,50% 8%,72% 62%,94% 30%,100% 100%)}
 [data-skin="monarch"] .cookie-crown{display:block}
-.cookie-mouth{position:absolute;left:50%;top:52%;width:26%;height:13%;transform:translateX(-50%);border-bottom:5px solid var(--eye);border-radius:50%;filter:drop-shadow(0 0 9px var(--eye-glow));pointer-events:none;z-index:1}
-[data-skin="blut"] .cookie-mouth{border-bottom:none;border-top:5px solid var(--eye);top:60%}
-.skin-preview .cookie-mouth{border-bottom-width:3px}
-.skin-preview[data-skin="blut"] .cookie-mouth{border-top-width:3px}
 .cookie-hint{position:relative;z-index:1;margin:1.35rem 0 0;color:#bae6fd;font-family:"Orbitron",sans-serif;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:.95rem;text-align:center}
 .shop-head{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 .55rem;font-size:.92rem;color:#e6e2ff}
 .cookie-shop-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:1.1rem}
@@ -363,7 +357,7 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .skin-card.selected{border-color:rgba(103,232,249,.85);box-shadow:0 0 18px rgba(56,189,248,.45)}
 .skin-card.locked{cursor:not-allowed}
 .skin-card.locked .skin-preview{filter:grayscale(.75) brightness(.65)}
-.skin-preview{display:block;width:72px;height:72px;flex:0 0 auto}
+.skin-preview{display:block;width:72px;height:72px;flex:0 0 auto;box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 18px var(--skin-glow)}
 .skin-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.8rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .skin-state{color:var(--muted);font-size:.76rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .skin-card.selected .skin-state{color:#bae6fd;font-weight:800}
@@ -1292,12 +1286,8 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
         </div>
         <div class="cookie-stage" id="cookieStage">
           <button class="cookie-btn" id="cookieBtn" type="button" data-skin="schatten" aria-label="Schatten-Cookie antippen: +1 Cookie">
+            <span class="cookie-aura" aria-hidden="true"></span>
             <span class="cookie-crown" aria-hidden="true"></span>
-            <span class="cookie-brow left" aria-hidden="true"></span>
-            <span class="cookie-brow right" aria-hidden="true"></span>
-            <span class="cookie-eye left" aria-hidden="true"></span>
-            <span class="cookie-eye right" aria-hidden="true"></span>
-            <span class="cookie-mouth" aria-hidden="true"></span>
           </button>
           <p class="cookie-hint">Tippen &amp; backen</p>
           <div class="cookie-pet unowned" id="cookiePetStage" aria-hidden="true">
@@ -6064,14 +6054,14 @@ var COOKIE_ARTIFACTS=[
    immer (cookieState.skins), auch wenn eine Wiedergeburt Gebäude und
    Haustier zurücksetzt. Farben stehen im CSS unter [data-skin="..."]. */
 var COOKIE_SKINS=[
-  {id:"schatten",name:"Schatten-Cookie",desc:"Der Klassiker mit eisblauen Augen"},
-  {id:"violett",name:"Violett-Glasur",desc:"Violette Glasur, violett leuchtende Augen",kind:"clicks",need:1000},
-  {id:"eis",name:"Eis-Cookie",desc:"Gefroren im Schatteneis",kind:"item",item:"finger",itemName:"Schattenfinger",need:25},
-  {id:"blut",name:"Blutmond-Cookie",desc:"Rote Augen und böser Blick",kind:"clicks",need:5000},
+  {id:"schatten",name:"Schatten-Cookie",desc:"Der wahre Shadow Cookie: tiefschwarz mit violett-blauem Glow"},
+  {id:"violett",name:"Violett-Glasur",desc:"Violette Glasur mit Schatten-Glow",kind:"clicks",need:1000},
+  {id:"eis",name:"Eis-Cookie",desc:"Eisblauer Keks, gefroren im Schatteneis",kind:"item",item:"finger",itemName:"Schattenfinger",need:25},
+  {id:"blut",name:"Blutmond-Cookie",desc:"Tiefrot wie der Blutmond, mit rotem Glow",kind:"clicks",need:5000},
   {id:"gold",name:"Gold-Cookie",desc:"Gebacken aus purem Gold",kind:"item",item:"drache",itemName:"Schattendrache",need:10},
-  {id:"zyklop",name:"Einäugiger Schatten",desc:"Ein großes Auge sieht alles",kind:"clicks",need:25000},
+  {id:"zyklop",name:"Smaragd-Cookie",desc:"Tiefgrüner Keks mit türkisfarbenem Glow",kind:"clicks",need:25000},
   {id:"monarch",name:"Monarchen-Cookie",desc:"Mit Krone und goldenen Stückchen",kind:"pet",need:5},
-  {id:"ewigkeit",name:"Ewiger Cookie",desc:"Aus der Ewigkeit der Schattenwelt",kind:"clicks",need:100000}
+  {id:"ewigkeit",name:"Ewiger Cookie",desc:"Leere-Violett aus der Ewigkeit der Schattenwelt",kind:"clicks",need:100000}
 ];
 function skinProgress(sk){
   if(sk.kind==="clicks") return cookieState.totalClicks;
@@ -6353,8 +6343,7 @@ function buildCookieSkins(){
     var btn=document.createElement("button");
     btn.type="button"; btn.className="skin-card locked";
     btn.innerHTML='<span class="skin-preview" data-skin="'+sk.id+'" aria-hidden="true">'
-      +'<span class="cookie-crown"></span><span class="cookie-brow left"></span><span class="cookie-brow right"></span>'
-      +'<span class="cookie-eye left"></span><span class="cookie-eye right"></span><span class="cookie-mouth"></span></span>'
+      +'<span class="cookie-crown"></span></span>'
       +'<span class="skin-name">'+sk.name+'</span>'
       +'<span class="skin-state"></span>';
     btn.addEventListener("click",function(){
@@ -6608,9 +6597,14 @@ function cookieClickAt(clientX,clientY){
   floatScore(stage,x,y,"+"+fmtRate(gain),gain>=10);
   var btn=$("cookieBtn");
   if(!PZ.reduced&&btn.animate){
+    var glow=(window.getComputedStyle?getComputedStyle(btn).getPropertyValue("--skin-glow").trim():"")||"rgba(139,92,246,.65)";
+    var shadowBase="0 26px 54px rgba(0,0,0,.6),0 0 46px "+glow+",0 0 96px rgba(37,99,235,.35)";
     btn.animate(
-      [{transform:"scale(1)"},{transform:"scale(0.93)"},{transform:"scale(1.04)"},{transform:"scale(1)"}],
-      {duration:240,easing:"ease-out"});
+      [{transform:"scale(1)",boxShadow:shadowBase},
+       {transform:"scale(0.93)",boxShadow:"0 18px 40px rgba(0,0,0,.6),0 0 92px "+glow+",0 0 152px rgba(56,189,248,.55)"},
+       {transform:"scale(1.04)",boxShadow:"0 26px 54px rgba(0,0,0,.6),0 0 70px "+glow+",0 0 120px rgba(56,189,248,.45)"},
+       {transform:"scale(1)",boxShadow:shadowBase}],
+      {duration:340,easing:"ease-out"});
   }
   var now=Date.now();
   if(now-cookieLastPop>70){
