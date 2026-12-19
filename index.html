@@ -1024,7 +1024,7 @@ ESFlags.ready = load();
             <div class="field"><label for="loginPassword">Passwort</label>
               <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Dein Passwort" required></div>
             <button class="btn btn-primary" type="submit" id="loginBtn" style="width:100%">Anmelden</button>
-            <p style="margin-top:.7rem"><button class="btn btn-ghost btn-small" type="button" id="resetPasswordBtn">Passwort vergessen?</button></p>
+            <p style="margin-top:.7rem;display:flex;flex-wrap:wrap;gap:.5rem"><button class="btn btn-ghost btn-small" type="button" id="resetPasswordBtn">Passwort vergessen?</button><button class="btn btn-ghost btn-small" type="button" id="resendConfirmBtn">Bestätigungs-Mail erneut senden</button></p>
           </form>
           <form class="account-box" id="registerForm" novalidate>
             <h4>Registrieren (nur nach Annahme)</h4>
@@ -1033,7 +1033,7 @@ ESFlags.ready = load();
             <div class="field"><label for="registerPassword">Passwort wählen</label>
               <input id="registerPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Mindestens 6 Zeichen" required></div>
             <button class="btn btn-primary" type="submit" id="registerBtn" style="width:100%">Account erstellen</button>
-            <p class="field-hint">Wir prüfen zuerst, ob deine Bewerbung angenommen wurde. Danach bekommst du eine Bestätigungs-Email – erst nach dem Klick darin kannst du dich anmelden.</p>
+            <p class="field-hint">Wir prüfen zuerst, ob deine Bewerbung angenommen wurde. Danach bekommst du eine Bestätigungs-Email (auch im Spam-Ordner nachschauen) – erst nach dem Klick darin kannst du dich anmelden.</p>
           </form>
         </div>
         <div id="accountInfo" hidden>
@@ -2268,7 +2268,7 @@ function friendlyError(err, fallback){
   if (/row-level security|violates row-level/i.test(m)) return "Das Speichern wurde von der Datenbank abgelehnt – versuch es bitte gleich noch einmal. Wenn es weiter nicht geht, schick deine Angaben Eminence per WhatsApp.";
   if (/permission denied/i.test(m)) return "Die Datenbank lässt das gerade noch nicht zu – Eminence muss noch die Zugriffsrechte freischalten. Versuch es bitte später noch einmal.";
   if (/invalid login credentials/i.test(m)) return "Email oder Passwort stimmt nicht. Prüf beides und versuch es noch einmal.";
-  if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine Email-Adresse über den Link in der Bestätigungs-Email, dann kannst du dich anmelden.";
+  if (/email not confirmed/i.test(m)) return "Bitte bestätige zuerst deine Email-Adresse über den Link in der Bestätigungs-Email, dann kannst du dich anmelden. Schau auch im Spam-/Junk-Ordner nach – die Mail kommt von Supabase Auth.";
   if (/already registered|already exists/i.test(m)) return "Für diese Email gibt es schon einen Account – melde dich einfach an.";
   if (/password/i.test(m)) return "Das Passwort ist zu kurz oder zu schwach – nimm mindestens 6 Zeichen.";
   if (/rate limit|too many/i.test(m)) return "Zu viele Versuche in kurzer Zeit – warte kurz und versuch es dann noch einmal.";
@@ -2919,7 +2919,7 @@ if (registerForm) registerForm.addEventListener("submit", function(e){
         setMsg("accountMsg", "Account erstellt und angemeldet. Arise, Schatten!");
         return loadProfile();
       }
-      setMsg("accountMsg", "Fast geschafft! Wir haben dir eine Bestätigungs-Email geschickt – klick auf den Link darin, danach kannst du dich hier anmelden.");
+      setMsg("accountMsg", "Fast geschafft! Wir haben dir eine Bestätigungs-Email geschickt – klick auf den Link darin, danach kannst du dich hier anmelden. Schau auch im Spam-/Junk-Ordner nach.");
     });
   }).catch(function(err){
     setMsg("accountMsg", friendlyError(err, "Registrierung hat nicht geklappt. Erst bewerben – nach Eminences Annahme mit derselben Email registrieren."));
@@ -2942,6 +2942,19 @@ if (resetBtn) resetBtn.addEventListener("click", function(){
     if (res.error) throw res.error;
     setMsg("accountMsg", "Email zum Zurücksetzen ist unterwegs – prüfe dein Postfach.");
   }).catch(function(err){ setMsg("accountMsg", friendlyError(err)); });
+});
+var resendBtn = $("resendConfirmBtn");
+if (resendBtn) resendBtn.addEventListener("click", function(){
+  if (!sb){ setMsg("accountMsg", "Anmeldung gerade nicht möglich – versuch es später noch einmal."); return; }
+  var email = $("loginEmail").value.trim();
+  if (!email || email.indexOf("@") < 1){ setMsg("accountMsg", "Trag oben deine Email ein, dann schicken wir die Bestätigungs-Mail noch einmal."); $("loginEmail").focus(); return; }
+  resendBtn.disabled = true; resendBtn.textContent = "Wird geschickt …";
+  sb.auth.resend({ type: "signup", email: email, options: { emailRedirectTo: SITE_URL } }).then(function(res){
+    if (res.error) throw res.error;
+    setMsg("accountMsg", "Bestätigungs-Mail erneut geschickt! Schau in dein Postfach (auch Spam-Ordner) und klick auf den Link darin.");
+  }).catch(function(err){
+    setMsg("accountMsg", friendlyError(err));
+  }).then(function(){ resendBtn.disabled = false; resendBtn.textContent = "Bestätigungs-Mail erneut senden"; });
 });
 
 /* ---------- Admin-Ansicht (nur Eminence) ---------- */
