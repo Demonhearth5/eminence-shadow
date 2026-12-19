@@ -296,8 +296,8 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .stage-overlay .ov-title.count{font-size:clamp(4rem,16vw,7rem);line-height:1;text-shadow:0 0 24px var(--cyan),0 0 70px var(--violet)}
 @media (prefers-reduced-motion:reduce){.hit-flash.go{animation:none;opacity:0}}
 .pz-note{color:var(--faint);font-size:.98rem;margin-top:.4rem}
-/* Shadow Cookie: Cookie Clicker, vorerst nur für den Admin sichtbar
-   (Karte startet hidden, siehe Skript in der Playzone). */
+/* Shadow Cookie: Cookie Clicker, per Freigabe (Flag shadow_cookie) oder
+   Admin-Login sichtbar (Karte startet hidden, siehe Playzone-Skript). */
 .game-card[hidden]{display:none}
 .cookie-stage{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(167,139,250,.5);background:radial-gradient(520px 340px at 50% 42%,rgba(124,58,237,.42),transparent 68%),radial-gradient(420px 260px at 85% 100%,rgba(37,99,235,.28),transparent 65%),linear-gradient(180deg,#150f38,#070510 82%);box-shadow:inset 0 0 60px rgba(0,0,0,.55);display:grid;place-items:center;padding:2.4rem 1rem 2.6rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .cookie-stage::before{content:"";position:absolute;width:min(430px,92vw);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(103,232,249,.35);box-shadow:0 0 44px rgba(124,58,237,.35),inset 0 0 44px rgba(37,99,235,.25);pointer-events:none}
@@ -532,8 +532,8 @@ input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
   .song-eq i:nth-child(2){animation-delay:.18s}.song-eq i:nth-child(3){animation-delay:.36s}.song-eq i:nth-child(4){animation-delay:.54s}
   @keyframes songEq{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
 }
-/* Clan-Intro-Video im Mitglieder-Bereich: vorerst nur für den Admin
-   sichtbar (Block startet hidden, siehe Skript am Block). */
+/* Clan-Intro-Video im Mitglieder-Bereich: per Freigabe (Flag
+   clan_intro_video) oder Admin-Login sichtbar (Block startet hidden). */
 .clan-intro{margin-top:2rem;text-align:center}
 .clan-intro[hidden]{display:none}
 .clan-intro h3{font-size:1.5rem;text-transform:uppercase;margin:.35rem 0 1.1rem}
@@ -646,6 +646,22 @@ textarea{min-height:120px;resize:vertical}
 .admin-item img{width:auto;max-width:min(320px,100%);max-height:60vh;object-fit:contain;background:#070510;border-radius:12px;border:1px solid var(--line);display:block;margin:.6rem 0}
 .admin-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
 .admin-actions select{width:auto;flex:1 1 160px}
+/* Freigaben (Feature-Flags) im Admin-Bereich */
+.flags-box{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.06);border-radius:16px;padding:1.1rem 1.2rem;margin-top:1.2rem}
+.flags-box h4{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .3rem;font-size:1rem;color:#fde68a}
+.flag-row{display:flex;align-items:center;gap:1rem;padding:.85rem 0;border-top:1px solid rgba(167,139,250,.18)}
+.flag-row:first-of-type{border-top:0}
+.flag-text{flex:1 1 auto;min-width:0}
+.flag-text b{display:block;font-size:1.08rem;line-height:1.25}
+.flag-status{display:block;color:var(--muted);font-size:.98rem;font-weight:600}
+.flag-status.on{color:#67e8f9}
+.flag-switch{flex:0 0 auto;width:68px;height:40px;min-height:40px;border-radius:999px;border:1px solid rgba(167,139,250,.55);background:rgba(7,5,16,.65);cursor:pointer;position:relative;padding:0;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.flag-switch .knob{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,#c4b5fd,var(--violet));box-shadow:0 2px 10px rgba(0,0,0,.55);transition:left .2s ease,background .2s ease}
+.flag-switch[aria-checked="true"]{background:linear-gradient(120deg,var(--violet),#2563eb);border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(124,58,237,.5)}
+.flag-switch[aria-checked="true"] .knob{left:32px;background:#fff}
+.flag-switch:disabled{opacity:.55;cursor:wait}
+.flags-box .form-msg{margin-top:.9rem}
+@media (prefers-reduced-motion:reduce){.flag-switch,.flag-switch .knob{transition:none}}
 
 /* FAQ */
 details{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:.4rem 1.4rem;margin-bottom:.9rem}
@@ -688,6 +704,69 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
   .reveal,.shadow,.arise-result{opacity:1;transform:none}
 }
 </style>
+<script>
+/* ============ Freigaben (Feature-Flags) ============
+   Eminence schaltet Features per Schalter im Admin-Bereich (oder per Chat
+   über die Datenbank) für alle frei oder sperrt sie wieder. Die Flags
+   stehen in Supabase (public.feature_flags: key, label, is_public) und
+   werden hier beim Laden per REST gelesen (Lesen ist öffentlich, Ändern
+   nur für Admins per RLS). Sichtbarkeitsregel überall auf der Seite:
+   Ein Feature ist sichtbar, wenn sein Flag is_public = true ist ODER der
+   angemeldete Nutzer Admin ist (is_admin). Solange die Flags nicht
+   geladen sind (oder das Laden fehlschlägt), gilt fail-closed: nur Admin.
+   Jede Änderung meldet sich per "es-flags"-Event, damit Clan-Intro,
+   Musik-Button, Shadow Cookie und die Admin-Schalter ohne Neuladen
+   nachziehen. */
+(function(){
+"use strict";
+var SUPABASE_URL = "https://kxvlrermpzgsoqwfucxd.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4dmxyZXJtcHpnc29xd2Z1Y3hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjIyMTUsImV4cCI6MjExMzE5ODIxNX0.OglTdDPh9KJza3z2bCjJapjXAT5C2IUE6pOUuawvX68";
+var flags = {};   /* key -> true/false, nur geladene Werte */
+var labels = {};  /* key -> Label aus der Datenbank */
+function notify(){
+  try { document.dispatchEvent(new CustomEvent("es-flags", { detail: { flags: flags } })); } catch (e) {}
+}
+var ESFlags = window.ESFlags = {
+  loaded: false,
+  flags: flags,
+  labels: labels,
+  isPublic: function(key){ return flags[key] === true; },
+  visible: function(key, profile){
+    return flags[key] === true || !!(profile && profile.is_admin);
+  },
+  /* Nach erfolgreichem Speichern im Admin-Bereich: lokal übernehmen und
+     alle Gates sofort aktualisieren, ohne die Seite neu zu laden. */
+  set: function(key, value){
+    flags[key] = !!value;
+    ESFlags.loaded = true;
+    notify();
+  },
+  reload: function(){ return load(); }
+};
+function load(){
+  if (!window.fetch) return Promise.resolve(false);
+  return fetch(SUPABASE_URL + "/rest/v1/feature_flags?select=key,label,is_public", {
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
+  }).then(function(res){
+    if (!res.ok) throw new Error("feature_flags HTTP " + res.status);
+    return res.json();
+  }).then(function(rows){
+    (rows || []).forEach(function(row){
+      if (!row || !row.key) return;
+      flags[row.key] = row.is_public === true;
+      if (row.label) labels[row.key] = String(row.label);
+    });
+    ESFlags.loaded = true;
+    notify();
+    return true;
+  }).catch(function(){
+    /* Fail-closed: Ohne geladene Flags bleibt alles Admin-only. */
+    return false;
+  });
+}
+ESFlags.ready = load();
+})();
+</script>
 </head>
 <body>
 
@@ -892,10 +971,11 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
         </article>
       </div>
 
-      <!-- Clan-Intro: Mitglieder-Video, vorerst nur für den Admin sichtbar.
-           Der Block startet versteckt (hidden, fail-closed) und wird erst
-           eingeblendet, wenn ein Admin-Profil (is_admin = true) angemeldet
-           ist. Für alle anderen Besucher und Mitglieder bleibt er
+      <!-- Clan-Intro: Mitglieder-Video, per Freigabe (Feature-Flag
+           clan_intro_video) steuerbar. Der Block startet versteckt
+           (hidden, fail-closed) und wird eingeblendet, wenn das Flag
+           öffentlich ist oder ein Admin-Profil (is_admin = true)
+           angemeldet ist. Sonst bleibt er für Besucher und Mitglieder
            unsichtbar. -->
       <div class="card clan-intro" id="clanIntro" hidden>
         <p class="kicker">Die Armee</p>
@@ -908,19 +988,25 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
       var block = document.getElementById("clanIntro");
       var video = document.getElementById("clanIntroVideo");
       if (!block) return;
-      /* Admin-Gate wie beim Musik-Button: Das Supabase-Skript meldet jeden
-         Login-Status per "es-auth"-Event mit dem Profil. Nur ein Profil mit
-         is_admin = true blendet das Clan-Intro ein; sonst bleibt der Block
-         versteckt und ein laufendes Video stoppt (z. B. beim Abmelden). */
-      function applyAdminGate(profile){
-        var adminAllowed = !!(profile && profile.is_admin);
-        block.hidden = !adminAllowed;
-        if (!adminAllowed && video && !video.paused) video.pause();
+      /* Freigaben-Gate wie beim Musik-Button: Sichtbar, wenn das Flag
+         clan_intro_video öffentlich ist oder ein Admin angemeldet ist.
+         Login-Status kommt per "es-auth"-Event, Flag-Änderungen per
+         "es-flags". Wird der Block versteckt (Abmelden oder Sperren),
+         stoppt ein laufendes Video. */
+      var profile = window.ES ? window.ES.profile : null;
+      function applyGate(){
+        var allowed = window.ESFlags
+          ? ESFlags.visible("clan_intro_video", profile)
+          : !!(profile && profile.is_admin);
+        block.hidden = !allowed;
+        if (!allowed && video && !video.paused) video.pause();
       }
       document.addEventListener("es-auth", function(e){
-        applyAdminGate(e && e.detail ? e.detail.profile : null);
+        profile = e && e.detail ? e.detail.profile : null;
+        applyGate();
       });
-      if (window.ES) applyAdminGate(window.ES.profile);
+      document.addEventListener("es-flags", applyGate);
+      applyGate();
       })();
       </script>
 
@@ -963,6 +1049,12 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
           <p class="kicker">Admin-Bereich</p>
           <h4 style="font-family:Orbitron,sans-serif;text-transform:uppercase;margin:.3rem 0 .4rem">Offene Bewerbungen &amp; Karten-Änderungen</h4>
           <p class="muted">Nur für dich, Eminence: Bewerbungen annehmen/ablehnen und die Rolle vergeben, Karten-Änderungen bestätigen oder ablehnen. Die Chat-Bestätigung bleibt zusätzlich bestehen.</p>
+          <div class="flags-box" id="flagsBox">
+            <h4>Freigaben</h4>
+            <p class="muted">Schalter an = für alle sichtbar, auch ohne Anmeldung. Schalter aus = nur für dich als Admin sichtbar. Umschalten speichert sofort – du kannst mir im Chat auch einfach sagen: „Shadow Cookie freigeben“ oder „Musik-Button sperren“.</p>
+            <div id="flagsList" aria-live="polite"></div>
+            <div class="form-msg" id="flagsMsg" role="status" aria-live="polite"></div>
+          </div>
           <p style="margin-top:.8rem"><button class="btn btn-ghost btn-small" type="button" id="adminRefreshBtn">Aktualisieren</button></p>
           <div id="adminApplications" aria-live="polite"></div>
           <div id="adminCardChanges" aria-live="polite"></div>
@@ -1292,17 +1384,18 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
         </div>
       </article>
 
-      <!-- Spiel 3: Shadow Cookie (Cookie Clicker) – vorerst nur für den
-           Admin sichtbar. Die Karte startet versteckt (hidden,
-           fail-closed) und wird erst eingeblendet, wenn ein Admin-Profil
-           (is_admin = true) angemeldet ist – gleiches es-auth-Muster wie
-           Musik-Button und Clan-Intro. Für alle anderen Besucher und
-           Mitglieder bleibt sie unsichtbar. -->
+      <!-- Spiel 3: Shadow Cookie (Cookie Clicker) – per Freigabe
+           (Feature-Flag shadow_cookie) steuerbar. Die Karte startet
+           versteckt (hidden, fail-closed) und wird eingeblendet, wenn
+           das Flag öffentlich ist oder ein Admin-Profil (is_admin = true)
+           angemeldet ist – gleiches Muster wie Musik-Button und
+           Clan-Intro. Sonst bleibt sie für Besucher und Mitglieder
+           unsichtbar. -->
       <article class="game-card" id="gameCookieCard" hidden>
         <div class="game-head">
           <h3>Shadow Cookie</h3>
           <div class="pz-badges">
-            <span class="pz-badge easy">Admin-Vorschau</span>
+            <span class="pz-badge easy" id="cookiePreviewBadge">Admin-Vorschau</span>
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
@@ -1429,7 +1522,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
           <p>Skins sind rein kosmetisch (kein Multiplikator) und bleiben für immer – auch nach einer Wiedergeburt. Freigeschaltet werden sie über deine <b>Gesamt-Klicks</b> auf den Cookie und über bestimmte Gebäude-/Haustier-Level. Tippe einen freigeschalteten Skin an, um ihn zu aktivieren.</p>
           <div class="skin-grid" id="cookieSkinList" aria-label="Cookie-Skins auswählen"></div>
         </div>
-        <p class="pz-note">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe.</p>
+        <p class="pz-note" id="cookieAdminNote">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe im Admin-Bereich.</p>
       </article>
 
       <p class="pz-note" id="pzNote">Bestwerte werden pro Spiel und Schwierigkeit auf diesem Gerät gespeichert. Angenommene, angemeldete Mitglieder speichern ihre Highscores zusätzlich am Account für die Clan-Rangliste.</p>
@@ -1710,11 +1803,11 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
      Ausblenden der Buttons die Player nie versteckt oder entfernt
      (iOS pausiert unsichtbare Videos). Beide Songs spielen nie
      gleichzeitig: Startet einer, stoppt der andere.
-     Vorerst nur für den Admin (Eminence) sichtbar: Das Dock startet
-     versteckt und wird erst eingeblendet, wenn ein Admin-Profil
-     (is_admin = true) angemeldet ist; der Cookie-Button steht in der
-     Admin-Spielkarte. Für alle anderen Besucher und Mitglieder bleiben
-     beide Buttons unsichtbar. -->
+     Per Freigabe (Feature-Flag music_button) steuerbar: Das Dock startet
+     versteckt (fail-closed) und wird eingeblendet, wenn das Flag
+     öffentlich ist oder ein Admin-Profil (is_admin = true) angemeldet
+     ist. Der Cookie-Button steht in der Shadow-Cookie-Spielkarte und
+     folgt deren Freigabe (shadow_cookie). -->
 <div class="music-frame" id="musicFrame" aria-hidden="true"></div>
 <div class="music-frame cookie-music-frame" id="cookieMusicFrame" aria-hidden="true"></div>
 <div class="music-dock" id="musicDock" hidden>
@@ -1731,12 +1824,16 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
 "use strict";
 /* Zwei Songs, eine Technik: Clan-Night-Song „Bye Bye Bye“ unten rechts
    und „Legends Never Die“ (League of Legends) im Shadow-Cookie-Spiel.
-   Admin-Gate: Beide Buttons nur für Eminence (Profil is_admin = true).
-   Das Dock startet versteckt, der Cookie-Button steht in der
-   Admin-Spielkarte; das Supabase-Skript meldet jeden Login-Status per
-   "es-auth"-Event mit dem Profil. Ohne Admin-Profil bleiben beide
-   Buttons unsichtbar und unbenutzbar. */
-var adminAllowed = false;
+   Freigaben-Gate: Das Dock ist sichtbar, wenn das Flag music_button
+   öffentlich ist oder Eminence als Admin (is_admin = true) angemeldet
+   ist; der Cookie-Button folgt der Shadow-Cookie-Freigabe
+   (shadow_cookie) bzw. dem Admin-Login. Login-Status kommt per
+   "es-auth"-Event, Flag-Änderungen per "es-flags". Ohne Freigabe und
+   ohne Admin-Profil bleiben die Buttons unsichtbar und unbenutzbar
+   (fail-closed). */
+var musicAllowed = false;
+var cookieAllowed = false;
+var gateProfile = window.ES ? window.ES.profile : null;
 var dock = document.getElementById("musicDock");
 var cookieCard = document.getElementById("gameCookieCard");
 
@@ -1746,8 +1843,9 @@ var cookieCard = document.getElementById("gameCookieCard");
    werden. Darum bleibt jeder Player dauerhaft im DOM: 2×2 px, fast
    transparent, fest im sichtbaren Bereich fixiert (siehe .music-frame).
    Gestoppt wird nur per pauseVideo – die Frames werden nie entfernt.
-   Erzeugt werden sie pausiert, sobald der Admin angemeldet ist, damit ein
-   Tipp direkt im Klick-Handler playVideo() mit Ton starten kann.
+   Erzeugt werden sie pausiert, sobald der jeweilige Button sichtbar ist
+   (Freigabe oder Admin-Login), damit ein Tipp direkt im Klick-Handler
+   playVideo() mit Ton starten kann.
    Beide Songs spielen nie gleichzeitig: Startet einer, stoppt der andere
    (Event "es-song-start"). */
 var apiLoading = false;
@@ -2078,7 +2176,7 @@ var byeSong = createSongPlayer({
   playingLabel: "Läuft · *NSYNC",
   ariaPlay: "Bye Bye Bye von *NSYNC abspielen",
   ariaStop: "Musik stoppen: Bye Bye Bye von *NSYNC",
-  canPlay: function(){ return adminAllowed; }
+  canPlay: function(){ return musicAllowed; }
 });
 var cookieSong = createSongPlayer({
   id: "legends-never-die",
@@ -2092,7 +2190,7 @@ var cookieSong = createSongPlayer({
   playingLabel: "Läuft · League of Legends",
   ariaPlay: "Legends Never Die von League of Legends abspielen",
   ariaStop: "Musik stoppen: Legends Never Die von League of Legends",
-  canPlay: function(){ return adminAllowed && !!cookieCard && !cookieCard.hidden; }
+  canPlay: function(){ return cookieAllowed && !!cookieCard && !cookieCard.hidden; }
 });
 
 /* Cookie-Song nur, solange das Spiel offen ist: Scrollt die Spielkarte
@@ -2107,26 +2205,29 @@ if (cookieSong && cookieCard && "IntersectionObserver" in window) {
   }).observe(cookieCard);
 }
 
-/* Sichtbarkeit an den Login-Status koppeln: Admin angemeldet = Buttons da,
-   sonst weg (und laufende Musik stoppt, z. B. beim Abmelden). */
-function applyAdminGate(profile){
-  adminAllowed = !!(profile && profile.is_admin);
-  if (dock) dock.hidden = !adminAllowed;
-  /* Player pausiert vorladen, sobald der Admin da ist: Sie bleiben danach
-     dauerhaft im DOM, und ein Tipp startet sofort mit Ton. Beim Abmelden
-     stoppt nur die Musik (pauseVideo), die Frames bleiben bestehen. */
-  if (adminAllowed) {
-    if (byeSong) byeSong.ensureFrame(false);
-    if (cookieSong) cookieSong.ensureFrame(false);
-  } else {
-    if (byeSong && byeSong.isPlaying()) byeSong.stop();
-    if (cookieSong && cookieSong.isPlaying()) cookieSong.stop();
-  }
+/* Sichtbarkeit an Freigaben + Login-Status koppeln: Flag öffentlich oder
+   Admin angemeldet = Button da, sonst weg (und laufende Musik stoppt,
+   z. B. beim Abmelden oder wenn Eminence die Freigabe zurücknimmt). */
+function applyGate(){
+  var isAdmin = !!(gateProfile && gateProfile.is_admin);
+  musicAllowed = window.ESFlags ? ESFlags.visible("music_button", gateProfile) : isAdmin;
+  cookieAllowed = window.ESFlags ? ESFlags.visible("shadow_cookie", gateProfile) : isAdmin;
+  if (dock) dock.hidden = !musicAllowed;
+  /* Player pausiert vorladen, sobald der jeweilige Button sichtbar ist:
+     Sie bleiben danach dauerhaft im DOM, und ein Tipp startet sofort mit
+     Ton. Wird ein Button versteckt, stoppt nur die Musik (pauseVideo),
+     die Frames bleiben bestehen. */
+  if (musicAllowed) { if (byeSong) byeSong.ensureFrame(false); }
+  else if (byeSong && byeSong.isPlaying()) byeSong.stop();
+  if (cookieAllowed) { if (cookieSong) cookieSong.ensureFrame(false); }
+  else if (cookieSong && cookieSong.isPlaying()) cookieSong.stop();
 }
 document.addEventListener("es-auth", function(e){
-  applyAdminGate(e && e.detail ? e.detail.profile : null);
+  gateProfile = e && e.detail ? e.detail.profile : null;
+  applyGate();
 });
-if (window.ES) applyAdminGate(window.ES.profile);
+document.addEventListener("es-flags", applyGate);
+applyGate();
 })();
 </script>
 
@@ -2851,8 +2952,131 @@ function adminLine(label, value){
   p.appendChild(b); p.appendChild(document.createTextNode(esc(value)));
   return p;
 }
+/* ---------- Freigaben (Feature-Flags) im Admin-Bereich ----------
+   Ein Schalter pro Feature: an = für alle sichtbar, aus = nur für
+   Eminence als Admin. Umschalten speichert sofort in Supabase
+   (feature_flags.is_public, nur Admins dürfen ändern – RLS) und
+   aktualisiert die Sichtbarkeit auf der Seite ohne Neuladen über
+   ESFlags.set / "es-flags". Dieselben Flags kann Eminence auch per
+   Chat umschalten lassen; "Aktualisieren" lädt den Stand frisch. */
+var FLAG_FEATURES = [
+  { key: "shadow_cookie", label: "Shadow Cookie (Spiel in der Playzone)" },
+  { key: "music_button", label: "Musik-Button „Bye Bye Bye“" },
+  { key: "clan_intro_video", label: "Clan-Intro-Video" }
+];
+var flagsSaving = null;      /* Key, der gerade gespeichert wird */
+var flagsLoadFailed = false;
+function flagLabel(feature){
+  return (window.ESFlags && ESFlags.labels[feature.key]) || feature.label;
+}
+function renderFlags(){
+  var box = $("flagsList");
+  if (!box || !ES.isAdmin()) return;
+  box.innerHTML = "";
+  if (!window.ESFlags || !ESFlags.loaded){
+    var p = document.createElement("p"); p.className = "muted";
+    if (flagsLoadFailed){
+      p.textContent = "Die Freigaben konnten nicht geladen werden – ohne sie bleibt alles nur für dich als Admin sichtbar.";
+      box.appendChild(p);
+      var retry = document.createElement("button");
+      retry.type = "button"; retry.className = "btn btn-ghost btn-small";
+      retry.textContent = "Freigaben nochmal laden";
+      retry.addEventListener("click", function(){
+        flagsLoadFailed = false; renderFlags();
+        ESFlags.reload().then(function(ok){
+          if (!ok){ flagsLoadFailed = true; renderFlags(); }
+        });
+      });
+      box.appendChild(retry);
+    } else {
+      p.textContent = "Freigaben werden geladen …";
+      box.appendChild(p);
+    }
+    return;
+  }
+  FLAG_FEATURES.forEach(function(feature){
+    var isPublic = ESFlags.isPublic(feature.key);
+    var row = document.createElement("div"); row.className = "flag-row";
+    var text = document.createElement("div"); text.className = "flag-text";
+    var name = document.createElement("b"); name.textContent = flagLabel(feature);
+    var status = document.createElement("span");
+    status.className = "flag-status" + (isPublic ? " on" : "");
+    status.textContent = flagsSaving === feature.key
+      ? "Wird gespeichert …"
+      : (isPublic ? "Für alle sichtbar" : "Nur für dich als Admin sichtbar");
+    text.appendChild(name); text.appendChild(status);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "flag-switch";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-checked", isPublic ? "true" : "false");
+    btn.setAttribute("aria-label", "Freigabe: " + flagLabel(feature) +
+      (isPublic ? " (an, für alle sichtbar)" : " (aus, nur für dich als Admin sichtbar)"));
+    btn.disabled = !!flagsSaving;
+    var knob = document.createElement("span"); knob.className = "knob";
+    knob.setAttribute("aria-hidden", "true");
+    btn.appendChild(knob);
+    btn.addEventListener("click", function(){ toggleFlag(feature); });
+    row.appendChild(text); row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+function toggleFlag(feature){
+  if (!sb || !ES.isAdmin() || flagsSaving || !window.ESFlags) return;
+  var next = !ESFlags.isPublic(feature.key);
+  var label = flagLabel(feature);
+  flagsSaving = feature.key;
+  renderFlags();
+  function save(payload){
+    return sb.from("feature_flags").update(payload)
+      .eq("key", feature.key).select("key,is_public");
+  }
+  save({ is_public: next, updated_at: new Date().toISOString() })
+    .then(function(res){
+      /* Falls die Tabelle keine updated_at-Spalte hat: ohne sie speichern. */
+      if (res.error && /updated_at/i.test(res.error.message || "")){
+        return save({ is_public: next });
+      }
+      return res;
+    })
+    .then(function(res){
+      flagsSaving = null;
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length){
+        throw new Error("Die Datenbank hat keine Zeile für „" + feature.key + "“ zurückgegeben.");
+      }
+      /* Lokal übernehmen: alle Gates + Schalter ziehen sofort nach. */
+      ESFlags.set(feature.key, res.data[0].is_public === true);
+      setMsg("flagsMsg", next
+        ? label + " ist jetzt für alle sichtbar – auch ohne Anmeldung."
+        : label + " ist jetzt nur noch für dich als Admin sichtbar.");
+    })
+    .catch(function(err){
+      flagsSaving = null;
+      renderFlags();
+      var m = err && err.message ? String(err.message) : "";
+      setMsg("flagsMsg", /fetch|network/i.test(m)
+        ? "Keine Verbindung zum Server – die Freigabe wurde nicht verändert. Prüf dein Internet und versuch es noch einmal."
+        : "Die Freigabe konnte nicht gespeichert werden" + (m ? " (" + m + ")" : "") +
+          ". Es wurde nichts verändert – versuch es bitte gleich noch einmal.");
+    });
+}
+if (window.ESFlags){
+  ESFlags.ready.then(function(ok){
+    if (!ok){ flagsLoadFailed = true; renderFlags(); }
+  });
+  document.addEventListener("es-flags", renderFlags);
+}
 function loadAdmin(){
   if (!sb || !ES.isAdmin()) return;
+  /* Freigaben frisch laden (z. B. wenn sie per Chat umgeschaltet wurden)
+     und Schalter anzeigen. */
+  if (window.ESFlags){
+    ESFlags.reload().then(function(ok){
+      if (!ok && !ESFlags.loaded){ flagsLoadFailed = true; }
+      renderFlags();
+    });
+  }
+  renderFlags();
   var appsBox = $("adminApplications"), changesBox = $("adminCardChanges");
   sb.from("applications").select("*").eq("status", "pending")
     .order("created_at", { ascending: true }).then(function(res){
@@ -6114,10 +6338,11 @@ window.__pzUploadLocalScores=function(){
   });
 };
 /* ================= Spiel 3: Shadow Cookie (Cookie Clicker) =================
-   Vorerst nur für den Admin: Karte startet hidden (fail-closed) und wird
-   erst per "es-auth"-Event eingeblendet, wenn ein Profil mit
-   is_admin = true angemeldet ist – gleiches Muster wie Musik-Button und
-   Clan-Intro. Spielstand hängt am lokalen Playzone-Profil (Gast: eigener
+   Per Freigabe steuerbar: Karte startet hidden (fail-closed) und wird
+   eingeblendet, wenn das Flag shadow_cookie öffentlich ist oder ein
+   Profil mit is_admin = true angemeldet ist ("es-auth"/"es-flags") –
+   gleiches Muster wie Musik-Button und Clan-Intro. Spielstand hängt am
+   lokalen Playzone-Profil (Gast: eigener
    Schlüssel auf diesem Gerät), wie die Bestwerte der anderen Spiele.
    Erweiterung: viele Auto-/Klick-Upgrades, einmalige Spezial-Upgrades,
    Titel-Belohnungen, Wiedergeburten mit Schattenseelen-Boost für immer
@@ -6922,21 +7147,35 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden&&cookieDirty) cookieSave();
   cookieLastTick=Date.now();
 });
-/* Admin-Gate wie bei Musik-Button und Clan-Intro: Nur ein Profil mit
-   is_admin = true sieht und spielt Shadow Cookie; sonst bleibt die Karte
-   versteckt und die Produktion pausiert (z. B. beim Abmelden). */
+/* Freigaben-Gate wie bei Musik-Button und Clan-Intro: Shadow Cookie ist
+   sichtbar und spielbar, wenn das Flag shadow_cookie öffentlich ist oder
+   ein Admin-Profil (is_admin = true) angemeldet ist; sonst bleibt die
+   Karte versteckt und die Produktion pausiert (z. B. beim Abmelden).
+   cookieAdmin heißt hier also „für diesen Besucher freigegeben“ und
+   steuert alle Spiel-Aktionen. Überschrift, Intro, Vorschau-Badge und
+   Admin-Hinweis passen sich an den Flag-Status an: Bei öffentlichem
+   Shadow Cookie gibt es keinen Admin-Hinweis mehr. */
 var cookieCard=$("gameCookieCard");
 var pzHeadEl=document.querySelector(".pz-top h2");
 var pzIntroEl=document.querySelector(".pz-top .muted");
 var pzHeadOrig=pzHeadEl?pzHeadEl.textContent:"";
 var pzIntroOrig=pzIntroEl?pzIntroEl.textContent:"";
-function applyCookieGate(profile){
-  cookieAdmin=!!(profile&&profile.is_admin);
+var cookieProfile=window.ES?window.ES.profile:null;
+function applyCookieGate(){
+  var cookiePublic=!!(window.ESFlags&&ESFlags.isPublic("shadow_cookie"));
+  cookieAdmin=window.ESFlags
+    ?ESFlags.visible("shadow_cookie",cookieProfile)
+    :!!(cookieProfile&&cookieProfile.is_admin);
   cookieCard.hidden=!cookieAdmin;
   if(pzHeadEl) pzHeadEl.textContent=cookieAdmin?"Drei Spiele, direkt hier spielbar":pzHeadOrig;
-  if(pzIntroEl) pzIntroEl.textContent=cookieAdmin
-    ?"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, Shadow Cookie ist gerade nur für dich als Admin da. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“."
-    :pzIntroOrig;
+  if(pzIntroEl) pzIntroEl.textContent=!cookieAdmin?pzIntroOrig
+    :cookiePublic
+    ?"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, bei Shadow Cookie backst du dich vom E-Rank Jäger bis zum Schattenmonarchen hoch. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“."
+    :"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, Shadow Cookie ist gerade nur für dich als Admin da. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“.";
+  var previewBadge=$("cookiePreviewBadge");
+  if(previewBadge) previewBadge.hidden=cookiePublic;
+  var adminNote=$("cookieAdminNote");
+  if(adminNote) adminNote.hidden=cookiePublic;
   if(cookieAdmin){
     if(cookiePendingMsg){ setTxt($("cookieMsg"),cookiePendingMsg); cookiePendingMsg=""; }
     renderCookie();
@@ -6953,9 +7192,11 @@ function applyCookieGate(profile){
   }
 }
 document.addEventListener("es-auth",function(e){
-  applyCookieGate(e&&e.detail?e.detail.profile:null);
+  cookieProfile=e&&e.detail?e.detail.profile:null;
+  applyCookieGate();
 });
-if(window.ES) applyCookieGate(window.ES.profile);
+document.addEventListener("es-flags",applyCookieGate);
+applyCookieGate();
 
 renderProfileUI();
 prefillJoinForm();
