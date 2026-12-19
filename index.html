@@ -304,7 +304,7 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 /* Shadow Cookie: Cookie Clicker, per Freigabe (Flag shadow_cookie) oder
    Admin-Login sichtbar (Karte startet hidden, siehe Playzone-Skript). */
 .game-card[hidden]{display:none}
-.cookie-stage{position:relative;overflow:hidden;contain:layout style paint;border-radius:20px;border:1px solid rgba(167,139,250,.5);background:radial-gradient(520px 340px at 50% 42%,rgba(124,58,237,.42),transparent 68%),radial-gradient(420px 260px at 85% 100%,rgba(37,99,235,.28),transparent 65%),linear-gradient(180deg,#150f38,#070510 82%);box-shadow:inset 0 0 60px rgba(0,0,0,.55);display:grid;place-items:center;padding:2.4rem 1rem 2.6rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.cookie-stage{position:relative;overflow:hidden;contain:layout style paint;border-radius:20px;border:1px solid rgba(167,139,250,.5);background:radial-gradient(520px 340px at 50% 42%,rgba(124,58,237,.42),transparent 68%),radial-gradient(420px 260px at 85% 100%,rgba(37,99,235,.28),transparent 65%),linear-gradient(180deg,#150f38,#070510 82%);box-shadow:inset 0 0 60px rgba(0,0,0,.55);display:grid;place-items:center;padding:6.3rem 1rem 2.6rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .cookie-stage::before{content:"";position:absolute;width:min(430px,92vw);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(103,232,249,.35);box-shadow:0 0 44px rgba(124,58,237,.35),inset 0 0 44px rgba(37,99,235,.25);pointer-events:none;will-change:transform}
 @media (prefers-reduced-motion:no-preference){.cookie-stage::before{animation:cookieRing 46s linear infinite}@keyframes cookieRing{to{transform:rotate(360deg)}}}
 /* Nebel ohne Blur-Filter: weiche Verläufe, nur transform wird animiert. */
@@ -351,11 +351,20 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .cookie-float{position:absolute;z-index:3;pointer-events:none;font-family:"Orbitron",sans-serif;font-weight:800;color:#bae6fd;text-shadow:0 0 12px rgba(103,232,249,.9),0 0 26px rgba(139,92,246,.9);opacity:0;white-space:nowrap;will-change:transform,opacity}
 /* Außerhalb des Sichtfelds / Tab im Hintergrund: Animationen pausieren. */
 #gameCookieCard.cookie-paused .cookie-stage::before,#gameCookieCard.cookie-paused .cookie-stage::after,#gameCookieCard.cookie-paused .cookie-aura,#gameCookieCard.cookie-paused .cookie-pet-inner,#gameCookieCard.cookie-paused .cookie-pet .pet-tail,#gameCookieCard.cookie-paused .cookie-orb-core{animation-play-state:paused}
-/* Combo-Anzeige direkt über dem Cookie (Overlay, kein Layout-Sprung). */
-.cookie-combo{position:absolute;top:.8rem;left:50%;transform:translate(-50%,-6px);z-index:3;pointer-events:none;min-width:min(230px,84%);padding:.42rem .9rem .55rem;border-radius:999px;border:1px solid rgba(103,232,249,.65);background:rgba(7,5,16,.82);color:#e0f2fe;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.92rem;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
+/* Combo-Anzeige direkt über dem Cookie (Overlay, kein Layout-Sprung;
+   der Platz oben in der Bühne ist dafür fest reserviert). Stufe +
+   Multiplikator, darunter Fortschritt zur nächsten Stufe und der
+   Verfallsbalken für die verbleibende Streak-Zeit. */
+.cookie-combo{position:absolute;top:.8rem;left:50%;transform:translate(-50%,-6px);z-index:3;pointer-events:none;width:min(320px,88%);padding:.5rem .95rem .6rem;border-radius:18px;border:1px solid rgba(103,232,249,.65);background:rgba(7,5,16,.85);color:#e0f2fe;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.92rem;line-height:1.25;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
 .cookie-combo.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .15s ease,transform .15s ease}
-.cookie-combo-bar{display:block;height:5px;margin-top:.35rem;border-radius:999px;background:rgba(103,232,249,.18);overflow:hidden}
-.cookie-combo-bar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:999px;background:linear-gradient(90deg,var(--cyan),#facc15);will-change:transform}
+.cookie-combo-sub{display:block;margin-top:.12rem;font-size:.8rem;font-weight:700;letter-spacing:.02em;color:#a5f3fc}
+.cookie-combo-progress{display:block;height:7px;margin-top:.42rem;border-radius:999px;background:rgba(167,139,250,.22);overflow:hidden}
+.cookie-combo-progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--cyan));will-change:transform}
+.cookie-combo-bar{display:block;height:4px;margin-top:.3rem;border-radius:999px;background:rgba(250,204,21,.16);overflow:hidden}
+.cookie-combo-bar i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:999px;background:linear-gradient(90deg,#facc15,#f97316);will-change:transform}
+.cookie-combo.max{border-color:rgba(250,204,21,.95);color:#fef9c3;box-shadow:0 0 26px rgba(250,204,21,.5),0 0 54px rgba(168,85,247,.45)}
+.cookie-combo.max .cookie-combo-sub{color:#fde68a}
+.cookie-combo.max .cookie-combo-progress i{background:linear-gradient(90deg,#f59e0b,#facc15)}
 /* Status-Zeile: Powerstunden-Hinweis/Banner + Schatten-Schub-Countdown. */
 .cookie-status{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-height:44px;margin-bottom:.7rem}
 .cookie-power,.cookie-boost{margin:0;padding:.42rem .95rem;border-radius:999px;border:1px solid rgba(167,139,250,.5);background:rgba(18,16,42,.72);color:var(--muted);font-weight:700;font-size:.98rem}
@@ -426,7 +435,7 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 #gameCookieCard .hud .chip{flex:1 1 92px;min-width:0;padding:.45rem .4rem}
 #gameCookieCard .hud .chip span{font-size:.7rem;letter-spacing:.07em;overflow-wrap:anywhere}
 #gameCookieCard .hud .chip b{font-size:1.05rem;overflow-wrap:anywhere}
-@media (max-width:760px){.cookie-stage{padding:2rem .8rem 2.2rem}.cookie-shop-tab{font-size:.74rem;padding:.4rem .15rem}}
+@media (max-width:760px){.cookie-stage{padding:5.9rem .8rem 2.2rem}.cookie-shop-tab{font-size:.74rem;padding:.4rem .15rem}}
 @media (prefers-reduced-motion:reduce){.cookie-btn,.shop-item,.cookie-shop-tab{transition:none}.cookie-btn:active,.shop-item:active:not(:disabled){transform:none}}
 /* Shadow Cookie Erweiterung: Titel, Haustier, Spezial-Upgrades, Wiedergeburt */
 .lb-title{color:#a5f3fc;font-weight:800}
@@ -1431,7 +1440,7 @@ ESFlags.ready = load();
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Schnelles Klicken baut eine Combo auf (+1 % Klickwert pro Stufe, maximal +100 %), ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Schnelles Klicken baut eine Combo-Streak auf: Alle 20 Klicks ohne Pause über 2 Sekunden steigt die Combo-Stufe bis ×10 Klickwert (Stufe 10 ab 180 Streak-Klicks) – wer länger pausiert, verliert die Streak. Ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
@@ -1465,7 +1474,7 @@ ESFlags.ready = load();
           <p class="cookie-boost" id="cookieBoost" hidden>⚡ 2× XP · <span id="cookieBoostTime">0:30</span></p>
         </div>
         <div class="cookie-stage" id="cookieStage">
-          <div class="cookie-combo" id="cookieCombo" aria-hidden="true"><span id="cookieComboText">Combo ×0 · +0 % Klickwert</span><span class="cookie-combo-bar"><i id="cookieComboBar"></i></span></div>
+          <div class="cookie-combo" id="cookieCombo" aria-hidden="true"><span id="cookieComboText">Combo-Stufe 1 · ×1 Klickwert</span><span class="cookie-combo-sub" id="cookieComboSub">noch 19 Klicks bis ×2</span><span class="cookie-combo-progress"><i id="cookieComboProgress"></i></span><span class="cookie-combo-bar"><i id="cookieComboBar"></i></span></div>
           <button class="cookie-orb" id="cookieOrb" type="button" hidden aria-label="Schatten-Schub antippen für 2× XP"><span class="cookie-orb-core" aria-hidden="true">2× XP</span><span class="cookie-orb-hint" aria-hidden="true">Schatten-Schub! Antippen für 2× XP</span></button>
           <button class="cookie-btn" id="cookieBtn" type="button" data-skin="schatten" aria-label="Schatten-Cookie antippen: +1 Cookie">
             <span class="cookie-aura" aria-hidden="true"></span>
@@ -6621,7 +6630,8 @@ var CE={card:$("gameCookieCard"),count:$("cookieCount"),cps:$("cookieCps"),
   petInfo:$("cookiePetInfo"),petBtn:$("cookiePetBtn"),rbSouls:$("rbSouls"),
   rbBoost:$("rbBoost"),rbCount:$("rbCount"),rbProgress:$("rbProgressText"),
   rbBar:$("rbBar"),rbGain:$("rbGain"),rbBtn:$("cookieRebirthBtn"),
-  combo:$("cookieCombo"),comboText:$("cookieComboText"),comboBar:$("cookieComboBar"),
+  combo:$("cookieCombo"),comboText:$("cookieComboText"),comboSub:$("cookieComboSub"),
+  comboProgress:$("cookieComboProgress"),comboBar:$("cookieComboBar"),
   orb:$("cookieOrb"),boost:$("cookieBoost"),boostTime:$("cookieBoostTime"),
   power:$("cookiePower"),powerText:$("cookiePowerText")};
 CE.pulse=CE.btn?CE.btn.querySelector(".cookie-pulse"):null;
@@ -6636,9 +6646,16 @@ var cookiePetPanelKey="", cookieSkinShownClicks=-1, cookieLastSkinRender=0;
 function cookieDerivedDirty(){ cookieCpsCache=null; cookiePerClickCache=null; }
 /* Combo-Streak, Schatten-Schub (2× XP zufällig) und Powerstunden:
    reine Laufzeit-Mechaniken, nichts davon landet im Spielstand.
+   Combo: Jeder Klick innerhalb von 2 s nach dem vorherigen zählt zur
+   Streak; alle 20 Streak-Klicks steigt die Stufe (Stufe 2 bei 20,
+   Stufe 3 bei 40, … Stufe 10 bei 180) und der Klickwert-Multiplikator
+   läuft stufenweise von ×1 bis maximal ×10. Längere Pause = Streak weg.
    Multiplikatoren: Produktion = Basis × Schub(2) × Powerstunde(2),
-   also maximal 4×; Klick = Basis × Combo(1–2) × Schub × Powerstunde. */
+   also maximal 4× (Combo wirkt nur auf Klicks);
+   Klick = Basis × Combo(×1–×10) × Schub × Powerstunde, max. ×40. */
+var COMBO_WINDOW_MS=2000, COMBO_CLICKS_PER_LEVEL=20, COMBO_MAX_LEVEL=10;
 var comboCount=0, comboLastClick=0, comboBarAnim=null, comboMilestoneAnim=null;
+var comboProgressShown=-1;
 var comboMsgTimer=null, comboMsgText="";
 var boostUntil=0, boostShown=false, boostTimeShown="";
 var orbUntil=0, orbNextAt=0;
@@ -6649,7 +6666,10 @@ try{
   berlinFmt=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",
     hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 }catch(e){ berlinFmt=null; }
-function comboMult(){ return 1+Math.min(comboCount,100)/100; }
+function comboLevel(){
+  return Math.min(COMBO_MAX_LEVEL,1+Math.floor(comboCount/COMBO_CLICKS_PER_LEVEL));
+}
+function comboMult(){ return comboLevel(); }
 function cookieProdMult(){
   return (Date.now()<boostUntil?2:1)*(powerActive?2:1);
 }
@@ -6658,16 +6678,33 @@ function fmtCountdown(sec){
   var m=Math.floor(sec/60), r=sec%60;
   return m+":"+(r<10?"0":"")+r;
 }
-function updateComboDisplay(milestone){
-  setTxt(CE.comboText,"Combo ×"+comboCount+" · +"+Math.min(comboCount,100)+" % Klickwert");
+function updateComboDisplay(levelUp){
+  var lvl=comboLevel(), progress;
+  if(lvl>=COMBO_MAX_LEVEL){
+    setTxt(CE.comboText,"MAX COMBO ×"+COMBO_MAX_LEVEL);
+    setTxt(CE.comboSub,"Streak halten – nicht pausieren!");
+    progress=1;
+  }else{
+    var remaining=lvl*COMBO_CLICKS_PER_LEVEL-comboCount;
+    setTxt(CE.comboText,"Combo-Stufe "+lvl+" · ×"+lvl+" Klickwert");
+    setTxt(CE.comboSub,"noch "+remaining+(remaining===1?" Klick":" Klicks")
+      +" bis ×"+(lvl+1));
+    progress=(comboCount-(lvl-1)*COMBO_CLICKS_PER_LEVEL)/COMBO_CLICKS_PER_LEVEL;
+  }
+  if(progress!==comboProgressShown){
+    comboProgressShown=progress;
+    CE.comboProgress.style.transform="scaleX("+progress.toFixed(3)+")";
+  }
   CE.combo.classList.toggle("show",comboCount>0);
-  if(milestone&&!PZ.reduced&&CE.combo.animate){
+  CE.combo.classList.toggle("max",lvl>=COMBO_MAX_LEVEL);
+  if(levelUp&&!PZ.reduced&&CE.combo.animate){
     if(comboMilestoneAnim) comboMilestoneAnim.cancel();
+    var peak=lvl>=COMBO_MAX_LEVEL?1.22:1.16;
     comboMilestoneAnim=CE.combo.animate(
       [{transform:"translate(-50%,0) scale(1)"},
-       {transform:"translate(-50%,0) scale(1.16)"},
+       {transform:"translate(-50%,0) scale("+peak+")"},
        {transform:"translate(-50%,0) scale(1)"}],
-      {duration:320,easing:"ease-out"});
+      {duration:lvl>=COMBO_MAX_LEVEL?420:320,easing:"ease-out"});
   }
 }
 /* Meilenstein-Meldung nur kurz zeigen: nach 3 Sekunden weg und
@@ -6688,7 +6725,10 @@ function showComboMsg(text){
 function resetCombo(){
   comboCount=0; comboLastClick=0;
   if(comboBarAnim) comboBarAnim.cancel();
+  comboProgressShown=-1;
+  CE.comboProgress.style.transform="scaleX(0)";
   CE.combo.classList.remove("show");
+  CE.combo.classList.remove("max");
   clearComboMsg();
 }
 function orbDelay(){ return 90000+Math.random()*150000; }
@@ -7399,16 +7439,20 @@ function cookieClickAt(clientX,clientY){
   /* Powerstunde vor dem Klickwert frisch prüfen (innen auf 1×/Sek.
      gedrosselt), damit ein Klick direkt nach 15/19 Uhr schon 2× zählt. */
   checkPowerHours(clickNow);
-  /* Combo: Klick innerhalb von 1,5 s erhöht die Stufe (+1 % bis +100 %). */
-  comboCount=(clickNow-comboLastClick<=1500)?comboCount+1:1;
+  /* Combo-Streak: Klick innerhalb von 2 s zählt weiter, sonst fängt
+     die Streak neu an. Alle 20 Streak-Klicks steigt die Stufe bis
+     ×10 (Stufe 2 bei 20, Stufe 10 bei 180 Streak-Klicks). */
+  var comboPrevLevel=comboLevel();
+  comboCount=(clickNow-comboLastClick<=COMBO_WINDOW_MS)?comboCount+1:1;
   comboLastClick=clickNow;
-  var milestone=comboCount===10||comboCount===25||comboCount===50||comboCount===100;
-  updateComboDisplay(milestone);
+  var comboLvl=comboLevel();
+  var comboLevelUp=comboLvl>comboPrevLevel;
+  updateComboDisplay(comboLevelUp);
   if(!PZ.reduced&&CE.comboBar.animate){
     if(!comboBarAnim){
       comboBarAnim=CE.comboBar.animate(
         [{transform:"scaleX(1)"},{transform:"scaleX(0)"}],
-        {duration:1500,easing:"linear",fill:"forwards"});
+        {duration:COMBO_WINDOW_MS,easing:"linear",fill:"forwards"});
     }else{ comboBarAnim.cancel(); comboBarAnim.play(); }
   }
   var gain=cookiePerClick()*comboMult()*cookieProdMult();
@@ -7462,10 +7506,12 @@ function cookieClickAt(clientX,clientY){
     tone(500+Math.random()*160,0.09,"sine",0.3,760);
     noise(0.05,0.06,2600);
   }
-  if(milestone){
+  if(comboLevelUp){
     ensureAudio();
     tone(880,0.16,"triangle",0.35,1318);
-    showComboMsg("Combo ×"+comboCount+"! +"+Math.min(comboCount,100)+" % Klickwert – weiter so, Schattenmonarch!");
+    showComboMsg(comboLvl>=COMBO_MAX_LEVEL
+      ? "MAX COMBO ×"+COMBO_MAX_LEVEL+"! Zehnfacher Klickwert – halte die Streak, Schattenmonarch!"
+      : "Combo-Stufe "+comboLvl+"! ×"+comboLvl+" Klickwert – weiter so, Schattenmonarch!");
   }
   var tc=cookieState.totalClicks;
   scheduleCookieRender(tc===1000||tc===5000||tc===25000||tc===100000);
@@ -7574,7 +7620,7 @@ function cookieTick(){
   cookieLastTick=now;
   /* Combo-Verfall, Schatten-Schub-Orb/-Countdown und Powerstunden
      laufen gebündelt in diesem Tick – keine Extra-Timer. */
-  if(comboCount>0&&now-comboLastClick>1500){
+  if(comboCount>0&&now-comboLastClick>COMBO_WINDOW_MS){
     resetCombo();
     scheduleCookieRender(false);
   }
