@@ -414,6 +414,8 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .title-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-top:.8rem}
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.65rem .85rem;border-radius:14px;border:1px solid rgba(167,139,250,.35);background:rgba(7,5,16,.55)}
 .title-row .t-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.95rem;color:#fff}
+.title-row>span:first-child{min-width:0}
+.title-row .t-desc{display:block;color:var(--muted);font-size:.88rem;line-height:1.35;margin-top:.15rem}
 .title-row .t-req{display:block;color:var(--faint);font-size:.88rem;margin-top:.1rem}
 .title-row .t-badge{flex:0 0 auto;padding:.14rem .6rem;border-radius:999px;font-size:.8rem;font-weight:800;border:1px solid rgba(167,139,250,.5);color:var(--muted);white-space:nowrap}
 .title-row.unlocked{border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(56,189,248,.28)}
@@ -1270,7 +1272,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
             <span class="ct-name" id="cookieTitleName">Noch kein Titel</span>
           </div>
           <div class="ct-next">
-            <span id="cookieTitleNext">Backe deine ersten Cookies für den ersten Titel.</span>
+            <span id="cookieTitleNext">Backe deine ersten Cookies und werde E-Rank Jäger.</span>
             <div class="cookie-progress" aria-hidden="true"><i id="cookieTitleBar"></i></div>
           </div>
         </div>
@@ -1342,7 +1344,7 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
         </div>
         <div class="cookie-panel" aria-label="Titel und Belohnungen">
           <h4>Titel &amp; Belohnungen</h4>
-          <p>Meilensteine bei „Gesamt gebacken“ schalten Titel frei – sie bleiben für immer, auch nach einer Wiedergeburt, und stehen in der Bestenliste neben deinem Namen.</p>
+          <p>Vom E-Rank Jäger bis zum Ewigen Monarchen von Eminence Shadow: Meilensteine bei „Gesamt gebacken“ schalten Titel frei – sie bleiben für immer, auch nach einer Wiedergeburt, und stehen in der Bestenliste neben deinem Namen.</p>
           <div class="title-grid" id="cookieTitleList"></div>
         </div>
         <div class="cookie-panel" aria-label="Wiedergeburt">
@@ -6099,17 +6101,29 @@ function unlockedSkinCount(){
   return n;
 }
 /* Titel-Belohnungen: Meilensteine bei „Gesamt gebacken“ (Lebenszeit,
-   bleiben nach Wiedergeburten erhalten, stehen in der Bestenliste). */
+   bleiben nach Wiedergeburten erhalten, stehen in der Bestenliste).
+   Jäger-Ränge und Schattenarmee aus Solo Leveling, angepasst an den
+   Clan Eminence Shadow – über den Schattenmonarchen hinaus immer höher.
+   Der Titel wird aus „Gesamt gebacken“ abgeleitet, der Spielstand
+   bleibt also erhalten und wird automatisch neu zugeordnet. */
 var COOKIE_TITLES=[
-  {at:50,name:"Schattennovize"},
-  {at:1000,name:"Cookie-Jäger"},
-  {at:10000,name:"Schattenbäcker"},
-  {at:100000,name:"Cookie-Meister"},
-  {at:1000000,name:"Cookie-Lord"},
-  {at:10000000,name:"Schattenfürst der Cookies"},
-  {at:100000000,name:"Cookie-König"},
-  {at:1000000000,name:"Schattenmonarch der Cookies"},
-  {at:10000000000,name:"Ewiger Cookie-Monarch"}
+  {at:50,name:"E-Rank Jäger",desc:"Der schwächste Jäger – aber jeder Schatten beginnt klein. Arise!"},
+  {at:1000,name:"D-Rank Jäger",desc:"Erste Dungeons überlebt – Eminence Shadow hat dich im Blick."},
+  {at:10000,name:"C-Rank Jäger",desc:"Deine Klinge findet ihr Ziel – der Clan zählt auf dich."},
+  {at:100000,name:"B-Rank Jäger",desc:"Ein Jäger, vor dem selbst die Schatten Respekt haben."},
+  {at:1000000,name:"A-Rank Jäger",desc:"Fast an der Spitze – nur die S-Ranks stehen noch über dir."},
+  {at:10000000,name:"S-Rank Jäger",desc:"Die stärksten Jäger der Menschheit – ein Rang für Legenden."},
+  {at:100000000,name:"Schatten-Soldat von Eminence Shadow",desc:"Arise – die Schattenarmee wächst, und du marschierst mit."},
+  {at:1000000000,name:"Schatten-Ritter Igris",desc:"Der treue Schatten-Ritter wacht über Eminence Shadow."},
+  {at:10000000000,name:"Schatten-General Beru",desc:"Der Schatten-General führt die Armee des Monarchen an."},
+  {at:100000000000,name:"Großmarschall Bellion",desc:"Großmarschall der Schattenarmee – nur der Monarch steht höher."},
+  {at:1000000000000,name:"Schattenmonarch",desc:"Aus dem Schatten. Für den Sieg. Die Armee gehorcht dir."},
+  {at:10000000000000,name:"Monarch der Schatten",desc:"Die Schatten selbst beugen sich deinem Willen."},
+  {at:100000000000000,name:"Erbe von Ashborn",desc:"Ashborns Erbe lebt in dir – die Macht des ersten Schattenmonarchen."},
+  {at:1000000000000000,name:"Herrscher des Schattenreichs",desc:"Das ganze Schattenreich folgt deinem Befehl."},
+  {at:10000000000000000,name:"König der Toten",desc:"Die Toten erheben sich auf dein Wort: Arise!"},
+  {at:100000000000000000,name:"Absoluter Schattenmonarch",desc:"Keine Grenze mehr – absolute Macht über alle Schatten."},
+  {at:1000000000000000000,name:"Ewiger Monarch von Eminence Shadow",desc:"Ewig herrscht Eminence Shadow – aus dem Schatten, für den Sieg."}
 ];
 /* Haustier Schattenwolf Nyx: einmal kaufen, dann leveln. */
 var PET_BASE_PRICE=2500, PET_PRICE_GROWTH=2.6, PET_BASE_RATE=8;
@@ -6407,6 +6421,7 @@ function buildCookieTitles(){
     var row=document.createElement("div");
     row.className="title-row locked";
     row.innerHTML='<span><span class="t-name">'+t.name+'</span>'
+      +'<span class="t-desc">'+t.desc+'</span>'
       +'<span class="t-req">ab '+fmtCookies(t.at)+' Cookies gesamt gebacken</span></span>'
       +'<span class="t-badge">Offen</span>';
     list.appendChild(row);
@@ -6434,7 +6449,7 @@ function renderCookie(){
       +fmtCookies(Math.max(0,next.at-cookieState.totalEarned))+" Cookies (gesamt gebacken).");
     $("cookieTitleBar").style.width=pct.toFixed(1)+"%";
   }else{
-    setTxt($("cookieTitleNext"),"Alle Titel freigeschaltet – du bist der Ewige Cookie-Monarch.");
+    setTxt($("cookieTitleNext"),"Höchster Titel erreicht – du bist der Ewige Monarch von Eminence Shadow.");
     $("cookieTitleBar").style.width="100%";
   }
   cookieTitleRows.forEach(function(r){
@@ -6445,7 +6460,7 @@ function renderCookie(){
   });
   if(idx>cookieLastTitleIdx){
     cookieLastTitleIdx=idx;
-    setTxt($("cookieMsg"),"Neuer Titel freigeschaltet: "+COOKIE_TITLES[idx].name+"! Arise, "+COOKIE_TITLES[idx].name+".");
+    setTxt($("cookieMsg"),"Neuer Titel freigeschaltet: "+COOKIE_TITLES[idx].name+"! "+COOKIE_TITLES[idx].desc);
     if(cookieAdmin){ ensureAudio(); tone(784,0.18,"triangle",0.4,1175); tone(1175,0.22,"sine",0.3,1568,0.09); }
   }
   renderCookieSkins();
