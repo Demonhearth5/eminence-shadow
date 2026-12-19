@@ -90,6 +90,20 @@ header.nav{position:sticky;top:0;z-index:70;background:rgba(7,5,16,.86);backdrop
 .menu-platforms strong{color:#bae6fd}
 .menu-platforms .platform-row{margin-top:.75rem}
 .menu-platforms .platform-badge{min-height:32px;padding:.2rem .72rem;font-size:.88rem}
+/* Feedback im Menü (nur angemeldete, angenommene Mitglieder + Admin) */
+.menu-feedback{margin-top:.35rem}
+.menu-feedback-toggle{display:flex;align-items:center;gap:.9rem;width:100%;min-height:52px;padding:.65rem .9rem;border-radius:14px;background:transparent;font-family:"Orbitron",sans-serif;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:1rem;color:var(--muted);border:1px solid transparent;cursor:pointer;text-align:left;transition:color .18s ease,background .18s ease,border-color .18s ease}
+.menu-feedback-toggle .num{font-size:.78rem;color:var(--cyan);letter-spacing:.1em}
+.menu-feedback-toggle .chev{margin-left:auto;color:var(--cyan);font-size:1.15rem;line-height:1;transition:transform .25s ease}
+.menu-feedback-toggle:hover{color:#fff;background:rgba(139,92,246,.16);border-color:var(--line)}
+.menu-feedback-toggle[aria-expanded="true"]{color:#fff;background:linear-gradient(120deg,rgba(139,92,246,.38),rgba(37,99,235,.28));border-color:rgba(103,232,249,.55);box-shadow:0 0 18px rgba(124,58,237,.35)}
+.menu-feedback-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.menu-feedback-form{margin-top:.7rem;border:1px solid rgba(167,139,250,.45);border-radius:16px;padding:1.1rem;background:rgba(139,92,246,.08)}
+.menu-feedback-form .field{margin-bottom:.95rem}
+.menu-feedback-form textarea{min-height:110px}
+.menu-feedback-form .form-msg{margin-top:1rem}
+.menu-feedback-form .app-box{margin-top:1rem}
+.menu-feedback-form .app-box textarea{min-height:150px}
 
 /* Hero */
 .hero{padding:96px 0 88px;overflow:hidden;background:
@@ -706,6 +720,41 @@ footer{border-top:1px solid var(--line);padding:2.6rem 0 calc(5.6rem + max(env(s
     <li><a href="#beitreten" data-section="beitreten"><span class="num" aria-hidden="true">09</span>Beitreten</a></li>
     <li><a href="#teilen" data-section="teilen"><span class="num" aria-hidden="true">10</span>Teilen</a></li>
   </ul>
+  <!-- Feedback: nur für angemeldete Mitglieder mit angenommenem Profil (und Admin).
+       Standardmäßig versteckt, wird per Login-Status eingeblendet. -->
+  <div class="menu-feedback" id="menuFeedback" hidden>
+    <button class="menu-feedback-toggle" id="feedbackToggleBtn" type="button" aria-expanded="false" aria-controls="feedbackFormWrap">
+      <span class="num" aria-hidden="true">11</span>Feedback<span class="chev" aria-hidden="true">▾</span>
+    </button>
+    <div id="feedbackFormWrap" hidden>
+      <form class="menu-feedback-form" id="feedbackForm" novalidate>
+        <p class="muted" style="margin:0 0 1rem">Idee, Fehler gefunden oder einfach Lob? Schreib Eminence direkt – er liest jedes Feedback persönlich.</p>
+        <div class="field">
+          <label for="feedbackCategory">Kategorie</label>
+          <select id="feedbackCategory">
+            <option value="Idee" selected>Idee</option>
+            <option value="Bug/Fehler">Bug/Fehler</option>
+            <option value="Lob">Lob</option>
+            <option value="Sonstiges">Sonstiges</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="feedbackMessage">Dein Feedback</label>
+          <textarea id="feedbackMessage" maxlength="2000" placeholder="Was möchtest du Eminence sagen?"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" id="feedbackSubmitBtn" style="width:100%">Feedback senden</button>
+        <div class="app-box" id="feedbackBox" hidden>
+          <strong>Direktversand nicht geklappt – kein Problem.</strong>
+          <p class="muted" style="margin:.3rem 0 0">Kopier dein Feedback und schick es Eminence auf anderem Weg (z. B. per WhatsApp oder Discord).</p>
+          <label for="feedbackText" style="margin-top:.8rem">Feedback-Text</label>
+          <textarea id="feedbackText" readonly></textarea>
+          <button class="btn btn-primary" type="button" id="copyFeedbackBtn" style="width:100%">Feedback kopieren</button>
+          <a class="btn btn-ghost" id="whatsAppFeedbackBtn" href="#" target="_blank" rel="noopener" style="width:100%;margin-top:.6rem">Per WhatsApp teilen</a>
+        </div>
+        <div class="form-msg" id="feedbackMsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
   <a class="btn btn-primary menu-cta" href="#beitreten">Clan beitreten</a>
   <div class="menu-platforms">
     <p>Crossplay Clan<br><span class="spruch">Aus dem Schatten. Für den Sieg.</span></p>
@@ -2977,7 +3026,11 @@ if (adminRefresh) adminRefresh.addEventListener("click", loadAdmin);
       setMenu(false);
       menuBtn.focus({ preventScroll: true });
     } else if (e.key === "Tab") {
-      var focusables = [menuBtn].concat(Array.prototype.slice.call(menuPanel.querySelectorAll("a[href]")));
+      var focusables = [menuBtn].concat(Array.prototype.slice.call(
+        menuPanel.querySelectorAll("a[href], button, select, textarea, input")
+      ).filter(function(el){
+        return !el.disabled && !el.closest("[hidden]");
+      }));
       var firstEl = focusables[0], lastEl = focusables[focusables.length - 1];
       if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
       else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
@@ -3343,6 +3396,114 @@ if (adminRefresh) adminRefresh.addEventListener("click", loadAdmin);
           });
     });
   }
+
+  // Feedback im Hamburger-Menü: nur für angemeldete Personen mit
+  // angenommenem Profil (Status "accepted") – der Admin sieht es ebenfalls.
+  // Für alle anderen bleibt der Menüpunkt komplett versteckt.
+  // Versand über dieselben Wege wie die Bewerbung (sendFormWithRetry:
+  // FormSubmit-Alias einmal, dann Web3Forms, dann Kopier-Fallback).
+  var feedbackSection = document.getElementById("menuFeedback");
+  var feedbackToggleBtn = document.getElementById("feedbackToggleBtn");
+  var feedbackFormWrap = document.getElementById("feedbackFormWrap");
+  var feedbackForm = document.getElementById("feedbackForm");
+  var feedbackMsg = document.getElementById("feedbackMsg");
+  var feedbackBox = document.getElementById("feedbackBox");
+  var feedbackText = document.getElementById("feedbackText");
+  var feedbackSubmitBtn = document.getElementById("feedbackSubmitBtn");
+  var feedbackSending = false;
+  function feedbackAllowed() {
+    return !!(window.ES && ES.user && ES.profile &&
+      (ES.profile.status === "accepted" || ES.profile.is_admin));
+  }
+  function setFeedbackOpen(open) {
+    feedbackFormWrap.hidden = !open;
+    feedbackToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) document.getElementById("feedbackCategory").focus({ preventScroll: true });
+  }
+  function applyFeedbackGate() {
+    var allowed = feedbackAllowed();
+    feedbackSection.hidden = !allowed;
+    if (!allowed) setFeedbackOpen(false);
+  }
+  feedbackToggleBtn.addEventListener("click", function(){
+    setFeedbackOpen(feedbackFormWrap.hidden);
+  });
+  document.addEventListener("es-auth", applyFeedbackGate);
+  applyFeedbackGate();
+  feedbackForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (feedbackSending) return;
+    if (!feedbackAllowed()) { applyFeedbackGate(); return; }
+    var category = document.getElementById("feedbackCategory").value;
+    var message = document.getElementById("feedbackMessage").value.trim();
+    var name = ES.profile.gamer_name || "Mitglied";
+    var email = ES.profile.email || ES.user.email || "";
+    if (!message) {
+      feedbackMsg.textContent = "Schreib bitte noch kurz, was du Eminence sagen möchtest.";
+      feedbackMsg.classList.add("show");
+      document.getElementById("feedbackMessage").focus();
+      return;
+    }
+    feedbackText.value =
+      "\uD83D\uDD76\uFE0F Feedback für Eminence Shadow [ES]\n" +
+      "Gamer-Name: " + name + "\n" +
+      "Email: " + email + "\n" +
+      "Kategorie: " + category + "\n" +
+      "Nachricht: " + message;
+    document.getElementById("whatsAppFeedbackBtn").href =
+      "https://wa.me/?text=" + encodeURIComponent(feedbackText.value);
+    feedbackSending = true;
+    feedbackSubmitBtn.disabled = true;
+    feedbackSubmitBtn.textContent = "Wird gesendet …";
+    feedbackMsg.textContent = "Dein Feedback wird gesendet …";
+    feedbackMsg.classList.add("show");
+    var feedbackPayload = {
+        gamer_name: name,
+        email: email,
+        kategorie: category,
+        nachricht: message,
+        _subject: "Feedback: " + name + " – Eminence Shadow",
+        _template: "table",
+        _captcha: "false",
+        _honey: ""
+      };
+    var feedbackWeb3Payload = {
+        subject: "Feedback: " + name + " – Eminence Shadow",
+        replyto: email,
+        gamer_name: name,
+        email: email,
+        kategorie: category,
+        nachricht: message
+      };
+    sendFormWithRetry(feedbackPayload, feedbackWeb3Payload, function(n, total){
+      if (n === "web3forms") {
+        feedbackSubmitBtn.textContent = "Wird gesendet … zweiter Weg";
+        feedbackMsg.textContent = "Dein Feedback wird gesendet … zweiter Sende-Weg";
+        feedbackMsg.classList.add("show");
+      }
+    }).then(function(){
+      document.getElementById("feedbackMessage").value = "";
+      feedbackBox.hidden = true;
+      feedbackMsg.textContent = "Danke für dein Feedback! Eminence liest es persönlich.";
+      feedbackMsg.classList.add("show");
+    }).catch(function(){
+      feedbackBox.hidden = false;
+      feedbackMsg.textContent = "Das Senden hat leider nicht geklappt. Dein Feedback steht unten – kopier es und schick es Eminence auf anderem Weg (z. B. per WhatsApp oder Discord), oder versuch es gleich noch einmal.";
+      feedbackMsg.classList.add("show");
+    }).then(function(){
+      feedbackSending = false;
+      feedbackSubmitBtn.disabled = false;
+      feedbackSubmitBtn.textContent = "Feedback senden";
+    });
+  });
+  document.getElementById("copyFeedbackBtn").addEventListener("click", function(){
+    copyText(feedbackText.value, function(ok){
+      feedbackMsg.textContent = ok ?
+        "Feedback kopiert! Schick es jetzt an Eminence (z. B. per WhatsApp oder Discord)." :
+        "Kopieren hat nicht geklappt – markier den Text bitte und kopier ihn von Hand.";
+      feedbackMsg.classList.add("show");
+    });
+  });
 
   // Beitrittsformular: Direktversand per Email an Eminence.
   // Der Bewerber bekommt eine Bestätigungs-Email (Autoresponse).
