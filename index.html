@@ -6599,6 +6599,14 @@ if(bestStorageOk){
   }catch(e){ guestCookie=sanitizeCookie(null); }
 }
 var cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
+/* Der Spielstand ist fest an seinen Speicher-Slot gebunden: das lokale
+   Playzone-Profil, aus dem er geladen wurde, oder null für den
+   Gast-Schlüssel. Gespeichert wird immer in genau diesen Slot – nie
+   anhand des gerade aktiven Profils, damit ein Profilwechsel eine
+   noch ausstehende Speicherung nicht in den falschen Schlüssel lenkt
+   und Laden/Speichern immer denselben Pfad nutzen. */
+var cookieOwner=PZ.profile||null;
+var cookieAllowCounterReset=false;
 var cookieAdmin=false, cookieTimer=null, cookieLastTick=0, cookieDirty=false, cookieLastSave=0;
 var cookiePendingMsg="", cookieResetArmed=false, cookieResetTimer=null, cookieLastPop=0;
 var cookieLastPetFloat=0, cookiePetShownLevel=-1;
@@ -6882,24 +6890,78 @@ function fmtRate(n){
   if(n>0&&n<100&&n%1!==0) return (Math.round(n*10)/10).toFixed(1).replace(".",",");
   return fmtCookies(n);
 }
+/* Aktuell gespeicherter Stand desselben Slots (Gast-Schlüssel bzw.
+   Profil im Profil-Speicher), frisch aus localStorage gelesen. */
+function storedCookieState(){
+  if(!bestStorageOk) return null;
+  try{
+    if(cookieOwner){
+      var rawProfiles=window.localStorage.getItem(PROFILES_KEY);
+      if(!rawProfiles) return null;
+      var data=JSON.parse(rawProfiles);
+      if(!data||!Array.isArray(data.profiles)) return null;
+      for(var i=0;i<data.profiles.length;i++){
+        var pr=data.profiles[i];
+        if(pr&&typeof pr.name==="string"
+          &&pr.name.toLowerCase()===cookieOwner.name.toLowerCase())
+          return pr.cookie||null;
+      }
+      return null;
+    }
+    var rawGuest=window.localStorage.getItem(COOKIE_GUEST_KEY);
+    return rawGuest?JSON.parse(rawGuest):null;
+  }catch(e){ return null; }
+}
+/* Lebenszeit-Zähler (Klicks gesamt, Gesamt gebacken) dürfen nie
+   rückwärts laufen: Steht im Speicher schon ein höherer Wert – z. B.
+   weil ein zweiter Tab oder eine wiederhergestellte alte Seite mit
+   älterem Stand speichert –, wird der höhere Wert übernommen, statt
+   ihn mit dem veralteten Snapshot zu überschreiben. Einzige Ausnahme
+   ist das bewusste Zurücksetzen des Spielstands. */
+function guardCookieCounters(){
+  if(cookieAllowCounterReset){ cookieAllowCounterReset=false; return; }
+  var stored=storedCookieState();
+  if(!stored) return;
+  var storedClicks=Math.floor(parseFloat(stored.totalClicks));
+  if(isFinite(storedClicks)&&storedClicks>cookieState.totalClicks)
+    cookieState.totalClicks=storedClicks;
+  var storedTotal=parseFloat(stored.totalEarned);
+  if(isFinite(storedTotal)&&storedTotal>cookieState.totalEarned)
+    cookieState.totalEarned=storedTotal;
+}
+/* Einzige Schreibstelle für den Spielstand: serialisiert immer den
+   aktuellen cookieState zum Zeitpunkt des Schreibens (inkl.
+   totalClicks) in genau den Slot, aus dem er geladen wurde. Debounce-,
+   Tick- und Flush-Speicherung laufen alle hier durch – kein
+   veralteter Snapshot kann einen neueren Stand überschreiben. */
 function cookieSave(){
   if(cookieSaveTimer){ clearTimeout(cookieSaveTimer); cookieSaveTimer=null; }
+  guardCookieCounters();
   cookieState.lastSeen=Date.now();
   cookieDirty=false;
   cookieLastSave=Date.now();
-  if(PZ.profile){ saveProfiles(); }
-  else if(bestStorageOk){
-    try{ window.localStorage.setItem(COOKIE_GUEST_KEY,JSON.stringify(cookieState)); }
-    catch(e){ bestStorageOk=false; updateBestNote(); }
+  if(cookieOwner){
+    cookieOwner.cookie=cookieState;
+    saveProfiles();
+  }else{
+    guestCookie=cookieState;
+    if(bestStorageOk){
+      try{ window.localStorage.setItem(COOKIE_GUEST_KEY,JSON.stringify(cookieState)); }
+      catch(e){ bestStorageOk=false; updateBestNote(); }
+    }
   }
   /* Nach jedem Speichern: „Gesamt gebacken“ ans Account-Bestenliste
-     melden (nur angemeldete, angenommene Mitglieder) und Liste frisch laden. */
+     melden (nur angemeldete, angenommene Mitglieder) und Liste frisch laden.
+     Die Meldung selbst bleibt in syncCookieScore auf alle 10 s gedrosselt. */
   syncCookieScore();
 }
-/* Speichern entkoppelt: Käufe/Klicks blockieren nie synchron auf
-   localStorage/Bestenliste – geschrieben wird gebündelt kurz danach.
-   Sofort gespeichert wird weiterhin bei Tab-Wechsel/Schließen
-   (visibilitychange/beforeunload) und beim Sperren des Spiels. */
+/* Käufe bleiben entkoppelt (Hold-to-buy feuert viele Käufe pro
+   Sekunde): geschrieben wird gebündelt 700 ms nach dem letzten Kauf,
+   sofort bei Tab-Wechsel/Schließen (visibilitychange/beforeunload)
+   und beim Sperren des Spiels. Klicks speichern dagegen synchron bei
+   jedem Klick (siehe cookieClickAt) – ein Neuladen direkt nach dem
+   Klicken verliert so keine Klicks, auch wenn kein Flush-Event feuert
+   und der Debounce-Timer gedrosselt wäre. */
 function cookieSaveSoon(){
   cookieDirty=true;
   if(cookieSaveTimer) clearTimeout(cookieSaveTimer);
@@ -7352,9 +7414,12 @@ function cookieClickAt(clientX,clientY){
   var gain=cookiePerClick()*comboMult()*cookieProdMult();
   addCookies(gain);
   cookieState.totalClicks++;
-  /* Klicks debounced mitspeichern (700 ms nach dem letzten Klick);
-     beim Verlassen/Verstecken speichert cookieFlushSave sofort. */
-  cookieSaveSoon();
+  /* Jeden Klick sofort synchron persistieren: Der Spielstand ist
+     klein, das Schreiben kostet praktisch nichts – dafür überlebt
+     jeder einzelne Klick ein sofortiges Neuladen, auch ohne
+     pagehide/beforeunload und bei gedrosselten Timern. Die
+     Bestenlisten-Meldung bleibt intern auf alle 10 s gedrosselt. */
+  cookieSave();
   /* Zähler sofort im selben Frame aktualisieren – der Rest der
      Anzeige folgt gebündelt per requestAnimationFrame. */
   setTxt(CE.count,fmtCookies(cookieState.cookies));
@@ -7475,10 +7540,17 @@ $("cookieResetBtn").addEventListener("click",function(){
   cookieDirty=true;
   setTxt(CE.msg,"Spielstand zurückgesetzt – die Schatten fangen von vorn an zu backen.");
   scheduleCookieRender(true);
-  cookieSaveSoon();
+  /* Bewusstes Zurücksetzen darf die Lebenszeit-Zähler senken und wird
+     sofort gespeichert, damit kein alter Stand zurückkommt. */
+  cookieAllowCounterReset=true;
+  cookieSave();
 });
 function cookieProfileChanged(){
+  /* Ausstehende Änderungen des bisherigen Slots zuerst in genau
+     diesen Slot speichern, dann erst auf den neuen Stand wechseln. */
+  cookieFlushSave();
   cookieState=PZ.profile?(PZ.profile.cookie||(PZ.profile.cookie=sanitizeCookie(null))):guestCookie;
+  cookieOwner=PZ.profile||null;
   cookieResetArmed=false;
   cookieLastTitleIdx=cookieTitleIndex();
   cookieLastSkinCount=unlockedSkinCount();
@@ -7622,6 +7694,17 @@ checkPowerHours(Date.now());
 setInterval(function(){ checkPowerHours(Date.now()); },500);
 renderCookie();
 renderCookieLeaderboard();
+/* Zweiter Tab / wiederhergestellte alte Seite: Schreibt ein anderer
+   Tab einen neueren Stand in denselben Slot, übernehmen wir dessen
+   Lebenszeit-Zähler sofort, statt sie beim nächsten eigenen
+   Speichern mit dem älteren Stand zu überschreiben. */
+window.addEventListener("storage",function(e){
+  if(e.key!==(cookieOwner?PROFILES_KEY:COOKIE_GUEST_KEY)) return;
+  var beforeClicks=cookieState.totalClicks, beforeTotal=cookieState.totalEarned;
+  guardCookieCounters();
+  if(cookieState.totalClicks!==beforeClicks||cookieState.totalEarned!==beforeTotal)
+    scheduleCookieRender(false);
+});
 window.addEventListener("beforeunload",cookieFlushSave);
 window.addEventListener("pagehide",cookieFlushSave);
 document.addEventListener("visibilitychange",function(){
