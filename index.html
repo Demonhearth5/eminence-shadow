@@ -485,6 +485,15 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .rb-confirm[hidden]{display:none}
 .rb-confirm .rb-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.8rem}
 .rb-actions .btn{flex:1 1 200px;min-height:52px}
+.rb-art-pick{margin-top:.9rem}
+.rb-art-pick .rb-art-hint{color:var(--muted);margin:0 0 .6rem}
+.rb-art-pick .rb-art-hint b{color:#fff}
+.rb-art-chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.rb-art-chip{flex:1 1 210px;min-height:52px;padding:.55rem .85rem;border-radius:14px;border:1px solid rgba(167,139,250,.5);background:rgba(7,5,16,.55);color:var(--muted);font:inherit;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,color .15s ease,background .15s ease}
+.rb-art-chip small{display:block;font-weight:600;font-size:.85rem;color:var(--faint);margin-top:.1rem}
+.rb-art-chip:hover{border-color:var(--violet2);color:#fff}
+.rb-art-chip.selected{border-color:rgba(103,232,249,.85);background:linear-gradient(120deg,rgba(139,92,246,.5),rgba(37,99,235,.4));color:#fff;box-shadow:0 0 18px rgba(56,189,248,.35)}
+.rb-art-chip.selected small{color:#bae6fd}
 .cookie-rebirth-btn{width:100%;min-height:50px;margin-top:.9rem;font-size:.98rem}
 .cookie-rebirth-btn:disabled{opacity:.5;cursor:not-allowed}
 @media (max-width:760px){
@@ -1478,7 +1487,7 @@ ESFlags.ready = load();
             <span class="pz-badge">Klicker · Endlos</span>
           </div>
         </div>
-        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, deine eigenen Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu, behältst aber Schattenseelen mit Boost, dein Haustier Nyx und deine Schatten-Artefakte für immer. Schnelles Klicken baut eine Combo-Streak auf: Alle 20 Klicks ohne Pause über 2 Sekunden steigt die Combo-Stufe bis ×10 Klickwert (Stufe 10 ab 180 Streak-Klicks) – wer länger pausiert, verliert die Streak. Ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles. Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
+        <p class="game-how"><b>So geht’s:</b> Tippe oder klicke auf den großen Schatten-Cookie – jeder Klick backt Schatten-Cookies. Im Shop kaufst du unter „Gebäude“ Schattenfinger, Öfen, Minen, Drachen und ganze Dimensionen, die automatisch für dich backen, unter „Upgrades“ Klick- und Spezial-Upgrades und unter „Artefakte“ seltene Schatten-Artefakte mit starken Effekten. Gebäude- und Upgrade-Buttons kannst du gedrückt halten, um mehrfach zu kaufen. Dein Schattenwolf-Haustier farmt mit und lässt sich leveln, Meilensteine schalten Titel frei, deine eigenen Klicks und Gebäude-Level schalten Cookie-Skins frei (ganz unten) – und mit einer Wiedergeburt startest du neu: Jede Wiedergeburt gibt dauerhaft +5 % mehr auf alles und Schattenseelen als Zähler, dein Haustier Nyx bleibt gekauft (ihr Level wird halbiert) und du darfst bis zu 2 deiner Schatten-Artefakte in den nächsten Lauf mitnehmen – alle anderen Artefakte musst du neu kaufen. Schnelles Klicken baut eine Combo-Streak auf: Alle 20 Klicks ohne Pause über 2 Sekunden steigt die Combo-Stufe bis ×10 Klickwert (Stufe 10 ab 180 Streak-Klicks, mit dem Combo-Artefakt schon alle 15 Klicks) – wer länger pausiert, verliert die Streak. Ein goldener Schatten-Orb erscheint zufällig und gibt angetippt 30 Sekunden 2× XP, und in den Powerstunden (täglich 15–16 und 19–20 Uhr) gibt es 2× auf alles (mit Artefakt sogar 3×). Dein Spielstand bleibt in deinem lokalen Profil auf diesem Gerät gespeichert; als angemeldetes, angenommenes Mitglied zählt dein Wert „Gesamt gebacken“ außerdem für die Bestenliste „Meiste Cookies“.</p>
         <div class="hud" aria-label="Spielstand Shadow Cookie">
           <div class="chip"><span>Schatten-Cookies</span><b id="cookieCount">0</b></div>
           <div class="chip"><span>Pro Sekunde</span><b id="cookieCps">0</b></div>
@@ -1557,7 +1566,7 @@ ESFlags.ready = load();
           <div class="shop-grid" id="cookieShopSpecial" aria-label="Shop: einmalige Spezial-Upgrades"></div>
         </section>
         <section class="cookie-tab-panel" id="cookiePanelArtefakte" role="tabpanel" aria-labelledby="cookieTabArtefakte" data-cookie-panel="artefakte" hidden>
-          <p class="cookie-tab-intro">Schatten-Artefakte sind selten und einmalig – dafür geben sie starke Effekte für Produktion, Klicks, Nyx und deine Offline-Zeit.</p>
+          <p class="cookie-tab-intro">Schatten-Artefakte sind selten und einmalig – dafür geben sie starke Effekte für Produktion, Klicks, Combo, Orb, Powerstunden, Nyx und deine Offline-Zeit. Bei einer Wiedergeburt darfst du bis zu 2 gekaufte Artefakte mitnehmen, alle anderen werden zurückgesetzt.</p>
           <div class="shop-grid" id="cookieShopArtifacts" aria-label="Shop: Schatten-Artefakte"></div>
         </section>
         <div class="cookie-panel" aria-label="Dein Schatten-Haustier">
@@ -1572,12 +1581,12 @@ ESFlags.ready = load();
         </div>
         <div class="cookie-panel" aria-label="Titel und Belohnungen">
           <h4>Titel &amp; Belohnungen</h4>
-          <p>Vom E-Rank Jäger bis zum Ewigen Monarchen von Eminence Shadow: Meilensteine bei „Gesamt gebacken“ schalten Titel frei – sie bleiben für immer, auch nach einer Wiedergeburt, und stehen in der Bestenliste neben deinem Namen.</p>
+          <p>Vom E-Rank Jäger über den Ewigen Monarchen von Eminence Shadow bis zur Eminenz im Schatten: Meilensteine bei „Gesamt gebacken“ schalten Titel frei – sie bleiben für immer, auch nach einer Wiedergeburt, und stehen in der Bestenliste neben deinem Namen.</p>
           <div class="title-grid" id="cookieTitleList"></div>
         </div>
         <div class="cookie-panel" aria-label="Wiedergeburt">
           <h4>Wiedergeburt</h4>
-          <p>Starte neu und werde stärker: Cookies, Gebäude, Klick-Upgrades und Spezial-Upgrades werden zurückgesetzt – dafür bekommst du <b>Schattenseelen</b>, die für immer <b>+10&nbsp;% Produktion pro Seele</b> geben. Dein Haustier Nyx (mit Level), deine Schatten-Artefakte, deine Skins, „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten.</p>
+          <p>Starte neu und werde stärker: Cookies, Gebäude, Klick-Upgrades und Spezial-Upgrades werden zurückgesetzt – dafür gibt dir jede Wiedergeburt dauerhaft <b>+5&nbsp;% mehr auf alles</b> (Produktion, Klicks, Nyx; Boost-Faktor = 1,05 hoch Anzahl der Wiedergeburten) und du sammelst <b>Schattenseelen</b> als Zähler deiner Wiedergeburten. Dein Haustier Nyx bleibt gekauft, aber <b>ihr Level wird halbiert</b>. Von deinen gekauften Schatten-Artefakten darfst du <b>bis zu 2 auswählen</b>, die du mitnimmst – alle anderen werden zurückgesetzt und müssen neu gekauft werden. Deine Skins, „Gesamt gebacken“, deine Titel und deine Seelen bleiben erhalten. Die Anforderung steigt pro Wiedergeburt auf das Zehnfache.</p>
           <div class="hud" aria-label="Wiedergeburt-Stand">
             <div class="chip"><span>Schattenseelen</span><b id="rbSouls">0</b></div>
             <div class="chip"><span>Boost für immer</span><b id="rbBoost">+0 %</b></div>
@@ -1589,8 +1598,12 @@ ESFlags.ready = load();
           <button class="btn btn-primary cookie-rebirth-btn" id="cookieRebirthBtn" type="button" disabled>Wiedergeburt</button>
           <div class="rb-confirm" id="cookieRebirthConfirm" hidden>
             <p id="cookieRebirthConfirmText"></p>
+            <div class="rb-art-pick" id="rbArtifactPick">
+              <p class="rb-art-hint" id="rbArtifactHint"></p>
+              <div class="rb-art-chips" id="rbArtifactChips"></div>
+            </div>
             <div class="rb-actions">
-              <button class="btn btn-primary" id="cookieRebirthYes" type="button">Ja, wiedergeboren werden</button>
+              <button class="btn btn-primary" id="cookieRebirthYes" type="button">Wiedergeburt starten</button>
               <button class="btn btn-ghost" id="cookieRebirthNo" type="button">Abbrechen</button>
             </div>
           </div>
@@ -4880,7 +4893,7 @@ function sanitizeBest(b){
   return out;
 }
 function sanitizeCookie(c){
-  function num(v){ v=parseFloat(v); return (isFinite(v)&&v>0)?Math.min(v,1e18):0; }
+  function num(v){ v=parseFloat(v); return (isFinite(v)&&v>0)?Math.min(v,1e24):0; }
   function counts(o){
     var out={};
     if(o&&typeof o==="object") Object.keys(o).slice(0,32).forEach(function(k){
@@ -6953,8 +6966,10 @@ var COOKIE_SPECIAL=[
    icon:'<path d="M4 8l4-4 4 5 4-5 4 4-2.5 11h-11z"/><path d="M4 8h16M12 9v10"/>'}
 ];
 /* Schatten-Artefakte: seltene einmalige Upgrades mit starken Effekten
-   (Produktion, Klicks, Haustier, Offline-Zeit). Anders als Spezial-Upgrades
-   bleiben sie bei einer Wiedergeburt erhalten und wirken weiter. */
+   (Produktion, Klicks, Combo, Orb, Powerstunden, Haustier, Offline-Zeit,
+   Wiedergeburt-Seelen). Bei einer Wiedergeburt darf der Spieler bis zu
+   2 gekaufte Artefakte in den nächsten Lauf mitnehmen – alle anderen
+   werden zurückgesetzt und müssen neu gekauft werden. */
 var COOKIE_ARTIFACTS=[
   {id:"mondhalsband",name:"Mondhalsband für Nyx",desc:"Mondlicht stärkt Nyx’ Krallen",base:250000,petMult:2,effect:"Nyx farmt ×2",
    icon:'<path d="M4 5a9 9 0 0 0 16 0"/><path d="M15.5 19.5A4.5 4.5 0 1 1 10 13a3.6 3.6 0 0 0 5.5 6.5z"/>'},
@@ -6964,10 +6979,24 @@ var COOKIE_ARTIFACTS=[
    icon:'<path d="M8 21v-7a2 2 0 0 1 4 0V5.5a1.8 1.8 0 0 1 3.6 0V12a2 2 0 0 1 3.4 1.2V16a7 7 0 0 1-7 7H8z" transform="translate(-1.5 -1)"/>'},
   {id:"schattensanduhr",name:"Schatten-Sanduhr",desc:"Deine Armee backt länger weiter, wenn du weg bist",base:1000000,offlineHours:8,effect:"Offline bis 8 Std.",
    icon:'<path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 5.5 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 5.5-4.5 9s4.5 4 4.5 9"/>'},
+  {id:"combosiegel",name:"Siegel der Schattenstreak",desc:"Die Combo steigt schneller zur nächsten Stufe",base:3000000,comboPerLevel:15,effect:"Combo-Stufe alle 15 Klicks",
+   icon:'<circle cx="12" cy="12" r="8.5"/><path d="M13 5.5L8.5 13H12l-1 5.5L15.5 11H12z"/>'},
+  {id:"schattenkelch",name:"Goldener Schattenkelch",desc:"Der goldene Orb kommt öfter und bleibt länger",base:8000000,orbBoost:true,effect:"Orb: 45 Sek. 2× XP, erscheint öfter",
+   icon:'<path d="M6 3h12l-1.2 7a5 5 0 0 1-9.6 0z"/><path d="M12 15v4M8 21h8M12 18.5V21"/>'},
   {id:"schattenkrone",name:"Krone der Schatten",desc:"Die Krone befiehlt: doppelt backen",base:25000000,mult:2,effect:"Produktion ×2",
    icon:'<path d="M3.5 17.5L2.6 8l5.2 3.8L12 5l4.2 6.8L21.4 8l-.9 9.5z"/><circle cx="12" cy="13.5" r="1.6" fill="currentColor"/>'},
+  {id:"armeesegen",name:"Segen der Schattenarmee",desc:"Jedes Gebäude verstärkt deinen Klick",base:40000000,clickPerBuilding:0.005,effect:"Klickwert +0,5 % pro Gebäude",
+   icon:'<path d="M12 3l7 2.6V12c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.6z"/><path d="M12 7l1.2 3.2L16.5 11l-3.3.8L12 15l-1.2-3.2L7.5 11l3.3-.8z"/>'},
   {id:"flamme",name:"Flamme der Ewigkeit",desc:"Die Flamme erlischt nie",base:60000000,clickMult:2,effect:"Klicks ×2",
-   icon:'<path d="M12 2.8c2.2 4.2 6.2 5.6 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 8.4 9.8 7 12 2.8z"/><path d="M12 21.2a3.4 3.4 0 0 1-3.4-3.4c0-2.4 2-3.2 3.4-5.4 1.4 2.2 3.4 3 3.4 5.4A3.4 3.4 0 0 1 12 21.2z"/>'}
+   icon:'<path d="M12 2.8c2.2 4.2 6.2 5.6 6.2 10.4a6.2 6.2 0 1 1-12.4 0C5.8 8.4 9.8 7 12 2.8z"/><path d="M12 21.2a3.4 3.4 0 0 1-3.4-3.4c0-2.4 2-3.2 3.4-5.4 1.4 2.2 3.4 3 3.4 5.4A3.4 3.4 0 0 1 12 21.2z"/>'},
+  {id:"wolfskrone",name:"Krone der Schattenwölfe",desc:"Nyx führt das Rudel der Schattenwölfe an",base:120000000,petMult:3,effect:"Nyx farmt ×3",
+   icon:'<path d="M5 4l3.5 3L12 4l3.5 3L19 4l-1.2 8.5a6.5 6.5 0 0 1-11.6 0z"/><circle cx="9.5" cy="15.5" r="1" fill="currentColor"/><circle cx="14.5" cy="15.5" r="1" fill="currentColor"/><path d="M10 19h4"/>'},
+  {id:"ewigkeitsglas",name:"Stundenglas der Ewigkeit",desc:"Die Powerstunden brennen noch heißer",base:300000000,powerMult:3,effect:"Powerstunden geben 3× statt 2×",
+   icon:'<path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 5.5 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 5.5-4.5 9s4.5 4 4.5 9"/><path d="M12 10.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2L9.1 12.6l2-.3z" fill="currentColor"/>'},
+  {id:"nachtstor",name:"Tor der ewigen Nacht",desc:"Die Armee backt die ganze Nacht für dich weiter",base:900000000,offlineHours:24,effect:"Offline bis 24 Std.",
+   icon:'<path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M5 21h14M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/><path d="M17.5 5.5a3.2 3.2 0 1 1-4.2-4 2.6 2.6 0 0 0 4.2 4z"/>'},
+  {id:"seelengefaess",name:"Seelengefäß von Ashborn",desc:"Mehr Schattenseelen bei jeder Wiedergeburt",base:2500000000,soulGainMult:1.25,effect:"Wiedergeburt: +25 % Schattenseelen",
+   icon:'<path d="M9 3h6M10 3v3.5L6.5 11a6.5 6.5 0 1 0 11 0L14 6.5V3"/><path d="M12 17.5a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/>'}
 ];
 /* Cookie-Skins: rein kosmetisch. Freischaltung über Lebenszeit-Klicks
    (totalClicks = nur manuelle Klicks des Spielers, Auto-Produktion
@@ -7043,13 +7072,30 @@ var COOKIE_TITLES=[
   {at:1000000000000000,name:"Herrscher des Schattenreichs",desc:"Das ganze Schattenreich folgt deinem Befehl."},
   {at:10000000000000000,name:"König der Toten",desc:"Die Toten erheben sich auf dein Wort: Arise!"},
   {at:100000000000000000,name:"Absoluter Schattenmonarch",desc:"Keine Grenze mehr – absolute Macht über alle Schatten."},
-  {at:1000000000000000000,name:"Ewiger Monarch von Eminence Shadow",desc:"Ewig herrscht Eminence Shadow – aus dem Schatten, für den Sieg."}
+  {at:1000000000000000000,name:"Ewiger Monarch von Eminence Shadow",desc:"Ewig herrscht Eminence Shadow – aus dem Schatten, für den Sieg."},
+  {at:1800000000000000000,name:"Monarch der Monarchen",desc:"Alle Monarchen knien vor dir – selbst der Drachenkönig senkt das Haupt."},
+  {at:3200000000000000000,name:"Schatten-Gottheit",desc:"Kein Jäger, kein Monarch mehr – eine Gottheit aus purem Schatten."},
+  {at:5600000000000000000,name:"Ashborns wahre Form",desc:"Die wahre Form des ersten Schattenmonarchen erwacht in dir."},
+  {at:10000000000000000000,name:"Herrscher über Leben und Tod",desc:"Leben und Tod gehorchen deinem Wort: Arise!"},
+  {at:18000000000000000000,name:"König aller Schattenwelten",desc:"Jede Schattenwelt, jede Dimension folgt deinem Befehl."},
+  {at:32000000000000000000,name:"Erbe des Absoluten Wesens",desc:"Das Absolute Wesen selbst hat dich als seinen Erben gewählt."},
+  {at:56000000000000000000,name:"Schatten über allen Welten",desc:"Dein Schatten fällt über jede Welt – kein Licht entkommt dir."},
+  {at:100000000000000000000,name:"Ewiger Herrscher der Leere",desc:"Selbst die Leere zwischen den Welten beugt sich dir."},
+  {at:180000000000000000000,name:"Gott der Schattenarmee",desc:"Milliarden Schatten marschieren auf dein einziges Wort."},
+  {at:320000000000000000000,name:"Schöpfer der Schattenwelt",desc:"Du hast die Schattenwelt nicht erobert – du hast sie erschaffen."},
+  {at:560000000000000000000,name:"Absolutes Wesen",desc:"Über Monarchen und Herrschern steht nur noch eines: du."},
+  {at:1000000000000000000000,name:"Die Eminenz im Schatten",desc:"Aus dem Schatten. Für den Sieg. Ewig herrscht Eminence Shadow – durch dich."}
 ];
 /* Haustier Schattenwolf Nyx: einmal kaufen, dann leveln. */
 var PET_BASE_PRICE=2500, PET_PRICE_GROWTH=2.6, PET_BASE_RATE=8;
 var PET_STAGES=[[12,"Monarchenwolf"],[8,"Schattenbestie"],[5,"Alpha-Schattenwolf"],[3,"Schattenwolf"],[1,"Schattenwelpe"]];
-/* Wiedergeburt: Anforderung steigt pro Wiedergeburt, Seelen geben
-   für immer +10 % auf die gesamte Produktion (Auto, Haustier, Klick). */
+/* Wiedergeburt (Balance-Update 2026-12-19): Jede Wiedergeburt gibt
+   dauerhaft nur +5 % mehr auf alles (Faktor = 1,05 ^ Wiedergeburten,
+   siehe rebirthMult) statt früher +10 % pro Schattenseele – Seelen
+   bleiben als Zähler. Anforderung steigt pro Wiedergeburt auf das
+   Zehnfache, die Seelen-Ausbeute wächst nur noch mit der Wurzel der
+   Lauf-Cookies. Nyx bleibt gekauft, ihr Level wird halbiert; von den
+   Artefakten dürfen bis zu 2 in den nächsten Lauf mitgenommen werden. */
 var REBIRTH_BASE=25000;
 var guestCookie=sanitizeCookie(null);
 if(bestStorageOk){
@@ -7117,12 +7163,20 @@ try{
   berlinFmt=new Intl.DateTimeFormat("de-DE",{timeZone:"Europe/Berlin",
     hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 }catch(e){ berlinFmt=null; }
+/* Artefakt-Effekte, die Laufzeit-Mechaniken verändern: Combo-Stufen
+   brauchen mit dem Siegel nur 15 statt 20 Klicks, der Orb hält mit
+   dem Schattenkelch 45 statt 30 Sekunden und erscheint öfter, die
+   Powerstunden geben mit dem Stundenglas 3× statt 2×. */
+function artifactOwned(id){ return ((cookieState.artifacts||{})[id]||0)>0; }
+function comboClicksPerLevel(){ return artifactOwned("combosiegel")?15:COMBO_CLICKS_PER_LEVEL; }
+function orbBoostSeconds(){ return artifactOwned("schattenkelch")?45:30; }
+function powerMultValue(){ return artifactOwned("ewigkeitsglas")?3:2; }
 function comboLevel(){
-  return Math.min(COMBO_MAX_LEVEL,1+Math.floor(comboCount/COMBO_CLICKS_PER_LEVEL));
+  return Math.min(COMBO_MAX_LEVEL,1+Math.floor(comboCount/comboClicksPerLevel()));
 }
 function comboMult(){ return comboLevel(); }
 function cookieProdMult(){
-  return (Date.now()<boostUntil?2:1)*(powerActive?2:1);
+  return (Date.now()<boostUntil?2:1)*(powerActive?powerMultValue():1);
 }
 function fmtCountdown(sec){
   sec=Math.max(0,Math.ceil(sec));
@@ -7136,11 +7190,12 @@ function updateComboDisplay(levelUp){
     setTxt(CE.comboSub,"Streak halten – nicht pausieren!");
     progress=1;
   }else{
-    var remaining=lvl*COMBO_CLICKS_PER_LEVEL-comboCount;
+    var perLevel=comboClicksPerLevel();
+    var remaining=lvl*perLevel-comboCount;
     setTxt(CE.comboText,"Combo-Stufe "+lvl+" · ×"+lvl+" Klickwert");
     setTxt(CE.comboSub,"noch "+remaining+(remaining===1?" Klick":" Klicks")
       +" bis ×"+(lvl+1));
-    progress=(comboCount-(lvl-1)*COMBO_CLICKS_PER_LEVEL)/COMBO_CLICKS_PER_LEVEL;
+    progress=(comboCount-(lvl-1)*perLevel)/perLevel;
   }
   if(progress!==comboProgressShown){
     comboProgressShown=progress;
@@ -7182,7 +7237,11 @@ function resetCombo(){
   CE.combo.classList.remove("max");
   clearComboMsg();
 }
-function orbDelay(){ return 90000+Math.random()*150000; }
+function orbDelay(){
+  return artifactOwned("schattenkelch")
+    ? 45000+Math.random()*75000
+    : 90000+Math.random()*150000;
+}
 function spawnOrb(now){
   orbUntil=now+15000;
   orbNextAt=0;
@@ -7228,9 +7287,10 @@ function checkPowerHours(now){
   });
   var daySec=h*3600+m*60+sec;
   var active=(daySec>=54000&&daySec<57600)||(daySec>=68400&&daySec<72000);
+  var pm=powerMultValue();
   var text=active
-    ? "⚡ POWERSTUNDE · 2× alles · noch "+fmtCountdown((daySec<57600?57600:72000)-daySec)
-    : "Nächste Powerstunde: "+(daySec<54000?"15:00":daySec<68400?"19:00":"morgen 15:00")+" Uhr · 2× alles";
+    ? "⚡ POWERSTUNDE · "+pm+"× alles · noch "+fmtCountdown((daySec<57600?57600:72000)-daySec)
+    : "Nächste Powerstunde: "+(daySec<54000?"15:00":daySec<68400?"19:00":"morgen 15:00")+" Uhr · "+pm+"× alles";
   if(text!==powerTextShown){
     powerTextShown=text;
     setTxt(CE.powerText,text);
@@ -7242,7 +7302,7 @@ function checkPowerHours(now){
     CE.stage.classList.toggle("power-active",active);
     scheduleCookieRender(false);
     if(active&&!first&&cookieAdmin){
-      powerMsgText="⚡ Powerstunde! 2× Produktion und 2× Klickwert bis "+(daySec<57600?"16:00":"20:00")+" Uhr.";
+      powerMsgText="⚡ Powerstunde! "+pm+"× Produktion und "+pm+"× Klickwert bis "+(daySec<57600?"16:00":"20:00")+" Uhr.";
       setTxt(CE.msg,powerMsgText);
     }else if(!active&&powerMsgText&&CE.msg.textContent===powerMsgText){
       /* Powerstunde vorbei: alte Start-Meldung nicht stehen lassen. */
@@ -7302,7 +7362,24 @@ function cookieTitleFor(total){
 if(window.ES) ES.cookieTitleFor=cookieTitleFor;
 var cookieLastTitleIdx=cookieTitleIndex();
 var cookieLastSkinCount=unlockedSkinCount();
-function soulMult(){ return 1+cookieState.souls*0.1; }
+/* Wiedergeburt-Boost (Eminence, 2026-12-19): Jede Wiedergeburt gibt
+   dauerhaft nur +5 % mehr auf alles (Produktion, Klicks, Nyx) –
+   Faktor = 1,05 ^ Anzahl der Wiedergeburten (1 = ×1,05 · 10 ≈ ×1,63 ·
+   20 ≈ ×2,65). Schattenseelen bleiben als Zähler/Anzeige und werden
+   weiter bei jeder Wiedergeburt vergeben, geben aber keinen eigenen
+   Boost mehr. Bestehende Spielstände: Boost aus der bereits
+   erreichten Wiedergeburt-Anzahl neu berechnet. */
+function rebirthMultFor(rebirths){ return Math.pow(1.05,Math.max(0,rebirths)); }
+function rebirthMult(){ return rebirthMultFor(cookieState.rebirths); }
+function rebirthBoostText(rebirths){
+  var pct=(rebirthMultFor(rebirths)-1)*100;
+  if(pct<1000){
+    var txt=(Math.round(pct*10)/10).toFixed(1).replace(".",",");
+    if(txt.slice(-2)===",0") txt=txt.slice(0,-2);
+    return "+"+txt+" %";
+  }
+  return "+"+fmtCookies(pct)+" %";
+}
 function specialMult(){
   var m=1;
   COOKIE_SPECIAL.forEach(function(it){ if(it.mult&&(cookieState.special[it.id]||0)>0) m*=it.mult; });
@@ -7329,7 +7406,7 @@ function offlineCapSeconds(){
   return cap;
 }
 function petRateRaw(level){ return level>0?PET_BASE_RATE*Math.pow(2,level-1):0; }
-function petRate(){ return petRateRaw(cookieState.petLevel)*petMult()*specialMult()*soulMult(); }
+function petRate(){ return petRateRaw(cookieState.petLevel)*petMult()*specialMult()*rebirthMult(); }
 function petPrice(){ return Math.ceil(PET_BASE_PRICE*Math.pow(PET_PRICE_GROWTH,cookieState.petLevel)); }
 function petStageName(level){
   for(var i=0;i<PET_STAGES.length;i++) if(level>=PET_STAGES[i][0]) return PET_STAGES[i][1];
@@ -7339,21 +7416,34 @@ function cookieCps(){
   if(cookieCpsCache!==null) return cookieCpsCache;
   var sum=petRateRaw(cookieState.petLevel)*petMult();
   COOKIE_AUTO.forEach(function(it){ sum+=(cookieState.items[it.id]||0)*it.rate; });
-  cookieCpsCache=sum*specialMult()*soulMult();
+  cookieCpsCache=sum*specialMult()*rebirthMult();
   return cookieCpsCache;
 }
 function cookiePerClick(){
   if(cookiePerClickCache!==null) return cookiePerClickCache;
   var v=1;
   COOKIE_CLICK.forEach(function(it){ v+=(cookieState.clickUp[it.id]||0)*it.add; });
-  cookiePerClickCache=v*clickSpecialMult()*soulMult();
+  /* Artefakt „Segen der Schattenarmee“: +0,5 % Klickwert pro Gebäude. */
+  var buildingBonus=1;
+  if(artifactOwned("armeesegen")){
+    var buildings=0;
+    COOKIE_AUTO.forEach(function(it){ buildings+=cookieState.items[it.id]||0; });
+    buildingBonus=1+buildings*0.005;
+  }
+  cookiePerClickCache=v*clickSpecialMult()*buildingBonus*rebirthMult();
   return cookiePerClickCache;
 }
 function cookiePrice(it,owned){ return Math.ceil(it.base*Math.pow(it.growth||1,owned)); }
-function rebirthRequirement(){ return REBIRTH_BASE*Math.pow(4,cookieState.rebirths); }
+/* Anforderung ×10 pro Wiedergeburt (25.000 → 250.000 → 2,5 Mio. …),
+   Seelen-Ausbeute = Wurzel(Lauf-Cookies / 25.000) × 5, abgerundet,
+   mindestens 1 ab der Schwelle; Artefakt „Seelengefäß von Ashborn“
+   gibt +25 % Seelen obendrauf. */
+function rebirthRequirement(){ return REBIRTH_BASE*Math.pow(10,cookieState.rebirths); }
 function rebirthSoulsGain(){
   if(cookieState.runEarned<rebirthRequirement()) return 0;
-  return Math.max(1,Math.floor(Math.sqrt(cookieState.runEarned/REBIRTH_BASE)));
+  var gain=Math.floor(Math.sqrt(cookieState.runEarned/REBIRTH_BASE)*5);
+  if(artifactOwned("seelengefaess")) gain=Math.floor(gain*1.25);
+  return Math.max(1,gain);
 }
 function addCookies(gain){
   cookieState.cookies+=gain;
@@ -7373,7 +7463,7 @@ function addProductionCookies(gain){
 function fmtCookies(n){
   n=Math.floor(n);
   if(n<10000) return n.toLocaleString("de-DE");
-  var units=[[1e18,"Tri."],[1e15,"Brd."],[1e12,"Bio."],[1e9,"Mrd."],[1e6,"Mio."],[1e3,"Tsd."]];
+  var units=[[1e21,"Trd."],[1e18,"Tri."],[1e15,"Brd."],[1e12,"Bio."],[1e9,"Mrd."],[1e6,"Mio."],[1e3,"Tsd."]];
   for(var i=0;i<units.length;i++){
     if(n>=units[i][0]){
       var v=n/units[i][0];
@@ -7692,7 +7782,7 @@ function renderCookie(full){
   setTxt(CE.perClick,"+"+fmtRate(perClick));
   setTxt(CE.total,fmtCookies(cookieState.totalEarned));
   setTxt(CE.clicks,fmtCookies(cookieState.totalClicks));
-  setTxt(CE.souls,fmtCookies(cookieState.souls)+(cookieState.souls>0?" · +"+(cookieState.souls*10)+" %":""));
+  setTxt(CE.souls,fmtCookies(cookieState.souls));
   var label="Schatten-Cookie antippen: +"+fmtRate(perClick)+(perClick===1?" Cookie":" Cookies");
   if(CE.btn.getAttribute("aria-label")!==label) CE.btn.setAttribute("aria-label",label);
   /* Titel-Banner + Liste + Freischalt-Meldung */
@@ -7707,7 +7797,7 @@ function renderCookie(full){
       +fmtCookies(Math.max(0,next.at-cookieState.totalEarned))+" Cookies (gesamt gebacken).");
   }else{
     titlePct=1;
-    setTxt(CE.titleNext,"Höchster Titel erreicht – du bist der Ewige Monarch von Eminence Shadow.");
+    setTxt(CE.titleNext,"Höchster Titel erreicht – du bist: "+COOKIE_TITLES[COOKIE_TITLES.length-1].name+".");
   }
   if(Math.abs(titlePct-cookieTitleBarShown)>=0.001){
     cookieTitleBarShown=titlePct;
@@ -7745,9 +7835,9 @@ function renderCookie(full){
     setTxt(CE.petName,lvl>0?"Nyx · "+petStageName(lvl):"Schattenwolf Nyx");
     setTxt(CE.petInfo,lvl>0
       ? "Level "+lvl+" – Nyx farmt "+fmtRate(petRate())+" Cookies/Sek. für dich. Nächstes Level: "
-        +fmtRate(petRateRaw(lvl+1)*petMult()*specialMult()*soulMult())+" Cookies/Sek."
+        +fmtRate(petRateRaw(lvl+1)*petMult()*specialMult()*rebirthMult())+" Cookies/Sek."
       : "Noch nicht gekauft – Nyx wartet im Schatten auf dich und farmt dann "
-        +fmtRate(petRateRaw(1)*petMult()*specialMult()*soulMult())+" Cookies/Sek. Jedes Level verdoppelt ihre Produktion.");
+        +fmtRate(petRateRaw(1)*petMult()*specialMult()*rebirthMult())+" Cookies/Sek. Jedes Level verdoppelt ihre Produktion.");
     setTxt(CE.petBtn,(lvl>0?"Auf Level "+(lvl+1)+" upgraden":"Schattenwolf kaufen")+" · "+fmtCookies(price)+" Cookies");
     CE.petBtn.setAttribute("aria-label",(lvl>0?"Schattenwolf Nyx auf Level "+(lvl+1)+" upgraden":"Schattenwolf Nyx kaufen")
       +" für "+fmtCookies(price)+" Schatten-Cookies");
@@ -7756,7 +7846,7 @@ function renderCookie(full){
   if(CE.petBtn.disabled!==petDisabled) CE.petBtn.disabled=petDisabled;
   /* Wiedergeburt-Panel */
   setTxt(CE.rbSouls,fmtCookies(cookieState.souls));
-  setTxt(CE.rbBoost,"+"+(cookieState.souls*10)+" %");
+  setTxt(CE.rbBoost,rebirthBoostText(cookieState.rebirths));
   setTxt(CE.rbCount,fmtCookies(cookieState.rebirths));
   var req=rebirthRequirement(), gain=rebirthSoulsGain();
   setTxt(CE.rbProgress,"Benötigt für die nächste Wiedergeburt: "+fmtCookies(req)
@@ -7768,7 +7858,7 @@ function renderCookie(full){
   }
   setTxt(CE.rbGain,gain>0
     ? "Bereit! Diese Wiedergeburt gibt dir "+gain+(gain===1?" Schattenseele":" Schattenseelen")
-      +" (Boost danach: +"+((cookieState.souls+gain)*10)+" % für immer). Wartest du länger, gibt es mehr Seelen."
+      +" und dauerhaft +5 % mehr auf alles (Boost danach: "+rebirthBoostText(cookieState.rebirths+1)+" für immer). Wartest du länger, gibt es mehr Seelen."
     : "Noch "+fmtCookies(Math.max(0,req-cookieState.runEarned))+" Cookies in diesem Lauf, dann kannst du wiedergeboren werden.");
   var rbDisabled=gain<=0;
   if(CE.rbBtn.disabled!==rbDisabled) CE.rbBtn.disabled=rbDisabled;
@@ -7850,17 +7940,62 @@ $("cookiePetBtn").addEventListener("click",function(){
   cookieSaveSoon();
 });
 function hideRebirthConfirm(){ $("cookieRebirthConfirm").hidden=true; }
+/* Artefakt-Auswahl für die Wiedergeburt: bis zu 2 gekaufte Artefakte
+   dürfen mit in den nächsten Lauf, alle anderen werden zurückgesetzt.
+   Die Auswahl wird beim Öffnen des Dialogs frisch aufgebaut (erste
+   zwei vorausgewählt) und bleibt bis zum Bestätigen änderbar. */
+var rbSelectedArtifacts=[];
+function ownedArtifacts(){
+  return COOKIE_ARTIFACTS.filter(function(it){ return artifactOwned(it.id); });
+}
+function renderRbArtifactPick(){
+  var owned=ownedArtifacts();
+  var hint=$("rbArtifactHint"), chips=$("rbArtifactChips");
+  chips.innerHTML="";
+  if(owned.length===0){
+    setTxt(hint,"Du hast noch keine Schatten-Artefakte gekauft – es gibt nichts mitzunehmen.");
+    return;
+  }
+  hint.innerHTML="Wähle <b>bis zu 2 Artefakte</b>, die du in den nächsten Lauf mitnimmst ("
+    +rbSelectedArtifacts.length+"/2 gewählt) – alle anderen werden zurückgesetzt und müssen neu gekauft werden.";
+  owned.forEach(function(it){
+    var selected=rbSelectedArtifacts.indexOf(it.id)>=0;
+    var chip=document.createElement("button");
+    chip.type="button";
+    chip.className="rb-art-chip"+(selected?" selected":"");
+    chip.setAttribute("aria-pressed",selected?"true":"false");
+    chip.setAttribute("aria-label",it.name+" ("+it.effect+") "
+      +(selected?"wird mitgenommen – antippen zum Abwählen":"antippen zum Mitnehmen"));
+    chip.innerHTML=(selected?"✓ ":"")+it.name+"<small>"+it.effect+"</small>";
+    chip.addEventListener("click",function(){
+      var i=rbSelectedArtifacts.indexOf(it.id);
+      if(i>=0) rbSelectedArtifacts.splice(i,1);
+      else if(rbSelectedArtifacts.length<2) rbSelectedArtifacts.push(it.id);
+      else{
+        setTxt(CE.msg,"Maximal 2 Artefakte – wähle erst eins ab, dann kannst du ein anderes mitnehmen.");
+        return;
+      }
+      renderRbArtifactPick();
+    });
+    chips.appendChild(chip);
+  });
+}
 $("cookieRebirthBtn").addEventListener("click",function(){
   if(!cookieAdmin) return;
   var gain=rebirthSoulsGain();
   if(gain<=0) return;
+  var petText=cookieState.petLevel>0
+    ? "dein Schattenwolf Nyx bleibt gekauft, aber ihr Level wird halbiert (Level "
+      +cookieState.petLevel+" → Level "+Math.max(1,Math.floor(cookieState.petLevel/2))+"). "
+    : "Dein Haustier bleibt, wie es ist. ";
   setTxt($("cookieRebirthConfirmText"),"Wirklich wiedergeboren werden? Zurückgesetzt werden deine Cookies, "
-    +"Gebäude, Klick-Upgrades und Spezial-Upgrades. Erhalten bleiben: "
-    +(cookieState.petLevel>0?"dein Schattenwolf Nyx (Level "+cookieState.petLevel+"), ":"dein Haustier, ")
-    +"deine Schatten-Artefakte, deine Skins, deine Titel („Gesamt gebacken“) und deine Schattenseelen. "
+    +"Gebäude, Klick-Upgrades und Spezial-Upgrades. "+petText
+    +"Erhalten bleiben deine Skins, deine Titel („Gesamt gebacken“) und deine Schattenseelen. "
     +"Dafür bekommst du "+gain+(gain===1?" Schattenseele":" Schattenseelen")
-    +" – dein Boost steigt für immer auf +"+((cookieState.souls+gain)*10)+" %. "
-    +"Die nächste Wiedergeburt braucht dann "+fmtCookies(REBIRTH_BASE*Math.pow(4,cookieState.rebirths+1))+" Cookies in einem Lauf.");
+    +" und dauerhaft +5 % mehr auf alles – dein Boost steigt für immer auf "+rebirthBoostText(cookieState.rebirths+1)+". "
+    +"Die nächste Wiedergeburt braucht dann "+fmtCookies(REBIRTH_BASE*Math.pow(10,cookieState.rebirths+1))+" Cookies in einem Lauf.");
+  rbSelectedArtifacts=ownedArtifacts().slice(0,2).map(function(it){ return it.id; });
+  renderRbArtifactPick();
   $("cookieRebirthConfirm").hidden=false;
   $("cookieRebirthYes").focus();
 });
@@ -7872,14 +8007,23 @@ $("cookieRebirthYes").addEventListener("click",function(){
   cookieState.souls+=gain;
   cookieState.rebirths++;
   /* Nur der aktuelle Lauf startet neu: Cookies, Gebäude, Klick- und
-     Spezial-Upgrades. Haustier Nyx (mit Level) und Schatten-Artefakte
-     bleiben erhalten und wirken weiter – wie Seelen, Titel-Fortschritt,
-     Skins und Klick-Zähler. */
+     Spezial-Upgrades. Nyx bleibt gekauft, ihr Level wird halbiert
+     (abgerundet, mindestens 1). Von den Artefakten bleiben nur die
+     bis zu 2 ausgewählten aktiv, alle anderen werden zurückgesetzt.
+     Seelen, Titel-Fortschritt, Skins und Klick-Zähler bleiben. */
   cookieState.cookies=0;
   cookieState.items={};
   cookieState.clickUp={};
   cookieState.special={};
   cookieState.runEarned=0;
+  if(cookieState.petLevel>0)
+    cookieState.petLevel=Math.max(1,Math.floor(cookieState.petLevel/2));
+  var keptArtifacts={};
+  rbSelectedArtifacts.forEach(function(id){
+    if(artifactOwned(id)) keptArtifacts[id]=1;
+  });
+  cookieState.artifacts=keptArtifacts;
+  rbSelectedArtifacts=[];
   cookieDirty=true;
   cookieDerivedDirty();
   resetCombo();
@@ -7888,8 +8032,12 @@ $("cookieRebirthYes").addEventListener("click",function(){
   tone(523,0.2,"triangle",0.42,784);
   tone(784,0.24,"sine",0.32,1047,0.1);
   tone(1047,0.3,"sine",0.28,1568,0.2);
+  var keptNames=ownedArtifacts().map(function(it){ return it.name; });
   setTxt(CE.msg,"Wiedergeburt! +"+gain+(gain===1?" Schattenseele":" Schattenseelen")
-    +" – dein Boost ist jetzt +"+(cookieState.souls*10)+" % für immer. Arise, Schattenmonarch!");
+    +" – dein Boost ist jetzt "+rebirthBoostText(cookieState.rebirths)+" für immer (+5 % pro Wiedergeburt). "
+    +(cookieState.petLevel>0?"Nyx ist jetzt Level "+cookieState.petLevel+". ":"")
+    +(keptNames.length?"Mitgenommen: "+keptNames.join(" + ")+". ":"")
+    +"Arise, Schattenmonarch!");
   scheduleCookieRender(true);
   cookieSaveSoon();
 });
@@ -7996,7 +8144,7 @@ CE.orb.addEventListener("pointerdown",function(e){
   var now=Date.now();
   var sr=CE.stage.getBoundingClientRect(), or=CE.orb.getBoundingClientRect();
   hideOrb();
-  boostUntil=now+30000;
+  boostUntil=now+orbBoostSeconds()*1000;
   orbNextAt=boostUntil+orbDelay();
   updateBoostDisplay(now);
   if(sr.width>0&&or.width>0)
@@ -8004,7 +8152,7 @@ CE.orb.addEventListener("pointerdown",function(e){
   ensureAudio();
   tone(784,0.18,"triangle",0.4,1175);
   tone(1175,0.24,"sine",0.32,1568,0.1);
-  setTxt(CE.msg,"Schatten-Schub! 30 Sekunden 2× XP – doppelte Produktion und doppelter Klickwert.");
+  setTxt(CE.msg,"Schatten-Schub! "+orbBoostSeconds()+" Sekunden 2× XP – doppelte Produktion und doppelter Klickwert.");
   scheduleCookieRender(false);
 });
 $("cookieBtn").addEventListener("keydown",function(e){
