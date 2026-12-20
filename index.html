@@ -338,7 +338,7 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .cookie-btn::after,.skin-preview::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 -20px 34px rgba(0,0,0,.55),inset 0 14px 26px rgba(255,255,255,.15),inset -14px 0 26px rgba(0,0,0,.3),inset 0 0 30px var(--skin-glow)}
 .cookie-btn{z-index:1;width:clamp(205px,58vw,278px);aspect-ratio:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 46px var(--skin-glow),0 0 96px rgba(37,99,235,.35);transition:transform .08s ease}
+  box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 var(--skin-glow-size,46px) var(--skin-glow),0 0 96px rgba(37,99,235,.35);transition:transform .08s ease}
 .cookie-btn:hover{box-shadow:0 26px 54px rgba(0,0,0,.6),0 0 62px var(--skin-glow),0 0 112px rgba(56,189,248,.45)}
 .cookie-btn:active{transform:scale(.955)}
 .cookie-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:6px}
@@ -414,7 +414,7 @@ input[type="file"]::file-selector-button{margin-right:.9rem;padding:.55rem 1.05r
 .skin-card.selected{border-color:rgba(103,232,249,.85);box-shadow:0 0 18px rgba(56,189,248,.45)}
 .skin-card.locked{cursor:not-allowed}
 .skin-card.locked .skin-preview{filter:grayscale(.75) brightness(.65)}
-.skin-preview{display:block;width:72px;height:72px;flex:0 0 auto;box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 18px var(--skin-glow)}
+.skin-preview{display:block;width:72px;height:72px;flex:0 0 auto;box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 var(--skin-glow-size,18px) var(--skin-glow)}
 .skin-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.8rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
 .skin-state{color:var(--muted);font-size:.76rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 .skin-card.selected .skin-state{color:#bae6fd;font-weight:800}
@@ -699,6 +699,88 @@ textarea{min-height:120px;resize:vertical}
 .admin-item img{width:auto;max-width:min(320px,100%);max-height:60vh;object-fit:contain;background:#070510;border-radius:12px;border:1px solid var(--line);display:block;margin:.6rem 0}
 .admin-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
 .admin-actions select{width:auto;flex:1 1 160px}
+
+/* Shadow Battle Pass: endloses Levelsystem in der Playzone.
+   Sichtbarkeit per Feature-Flag battle_pass (Admin-zuerst), Nutzung
+   nach Freigabe nur für angemeldete, angenommene Mitglieder. */
+.battle-pass-card{background:radial-gradient(680px 380px at 88% 0%,rgba(232,121,249,.24),transparent 65%),radial-gradient(620px 360px at 4% 100%,rgba(56,189,248,.22),transparent 65%),linear-gradient(170deg,rgba(43,28,102,.88),rgba(13,10,31,.97));border-color:rgba(232,121,249,.55);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 42px rgba(168,85,247,.32)}
+.battle-pass-card[hidden],.bp-content[hidden],.bp-gate[hidden],.game-skin-box[hidden],.card-effect-box[hidden]{display:none}
+.bp-head{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:flex-end;justify-content:space-between}
+.bp-head h3{font-size:clamp(1.55rem,4vw,2.35rem);text-transform:uppercase;margin:.15rem 0 0;text-shadow:0 0 28px rgba(232,121,249,.55)}
+.bp-endless{display:inline-flex;align-items:center;min-height:38px;padding:.25rem .9rem;border-radius:999px;border:1px solid rgba(250,204,21,.7);background:rgba(250,204,21,.1);color:#fde68a;font-family:"Orbitron",sans-serif;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
+.bp-gate{margin-top:1.2rem;border:1px solid rgba(103,232,249,.55);background:rgba(56,189,248,.08);border-radius:16px;padding:1.05rem 1.15rem}
+.bp-gate p{margin:0;font-weight:700;color:#e6e2ff}
+.bp-gate .muted{margin-top:.35rem;font-weight:600}
+.bp-dashboard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:center;margin-top:1.35rem;padding:1.15rem;border:1px solid rgba(167,139,250,.5);border-radius:20px;background:rgba(7,5,16,.58)}
+.bp-level-badge{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 28%,rgba(196,181,253,.95),rgba(124,58,237,.92) 48%,rgba(30,27,75,.98) 78%);border:2px solid rgba(232,121,249,.8);box-shadow:0 0 34px rgba(168,85,247,.75),inset 0 0 28px rgba(255,255,255,.18)}
+.bp-level-badge span{display:block;color:#e0f2fe;font-size:.78rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.bp-level-badge b{display:block;font-family:"Orbitron",sans-serif;font-size:2.55rem;line-height:1;color:#fff;text-shadow:0 0 20px rgba(255,255,255,.65)}
+.bp-progress-head{display:flex;flex-wrap:wrap;gap:.35rem 1rem;align-items:baseline;justify-content:space-between}
+.bp-progress-head b{font-family:"Orbitron",sans-serif;color:#fff}
+.bp-progress{height:16px;margin-top:.55rem;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(167,139,250,.45);overflow:hidden}
+.bp-progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--violet),var(--pink),#facc15);box-shadow:0 0 18px rgba(232,121,249,.75);transition:transform .45s ease}
+.bp-next-reward{margin-top:.75rem;color:#fde68a;font-weight:800}
+.bp-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:1rem}
+.bp-how div{border:1px solid rgba(167,139,250,.38);border-radius:15px;padding:.8rem .9rem;background:rgba(18,16,42,.66);color:var(--muted);font-weight:600}
+.bp-how b{display:block;color:#fff;font-family:"Orbitron",sans-serif;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.2rem}
+.bp-section{margin-top:1.6rem}
+.bp-section-head{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.bp-section-head h4,.card-effect-box h4,.game-skin-box h4{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0;font-size:1rem;color:#e6e2ff}
+.bp-section-head .muted{margin:0}
+.bp-reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:.65rem}
+.bp-reward{--bp-a:#8b5cf6;--bp-b:#38bdf8;--bp-glow:rgba(139,92,246,.5);min-width:0;border:1px solid rgba(167,139,250,.45);border-radius:16px;padding:.8rem;background:radial-gradient(180px 110px at 50% 0%,var(--bp-glow),transparent 72%),linear-gradient(165deg,rgba(35,27,82,.82),rgba(10,7,28,.96));box-shadow:0 0 18px var(--bp-glow)}
+.bp-reward.big{border-color:rgba(250,204,21,.78);box-shadow:0 0 26px var(--bp-glow),inset 0 0 0 1px rgba(250,204,21,.22)}
+.bp-reward.locked{opacity:.66;box-shadow:none}
+.bp-reward-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.bp-level-pill{display:inline-flex;align-items:center;min-height:26px;padding:.05rem .55rem;border-radius:999px;background:rgba(7,5,16,.72);border:1px solid var(--bp-a);color:#fff;font-family:"Orbitron",sans-serif;font-size:.76rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.bp-big-pill{color:#fde68a;font-family:"Orbitron",sans-serif;font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.bp-swatch{display:block;width:52px;height:52px;margin:.75rem auto .55rem;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0 4%,var(--bp-b) 22%,var(--bp-a) 58%,#070510 105%);border:2px solid var(--bp-b);box-shadow:0 0 22px var(--bp-glow)}
+.bp-reward.locked .bp-swatch{filter:grayscale(.65) brightness(.72)}
+.bp-reward-name{display:block;text-align:center;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.86rem;line-height:1.3;overflow-wrap:anywhere}
+.bp-reward-type{display:block;text-align:center;color:var(--cyan);font-weight:800;font-size:.86rem;margin-top:.2rem}
+.bp-reward-desc{display:block;text-align:center;color:var(--muted);font-size:.88rem;line-height:1.35;margin-top:.3rem}
+.bp-reward-state{display:block;text-align:center;margin-top:.55rem;font-weight:900;color:#a5f3fc}
+.bp-reward.locked .bp-reward-state{color:#f0abfc}
+.bp-window-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.85rem}
+.bp-window-actions .btn{flex:1 1 190px}
+.bp-select-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.bp-select-group{min-width:0;border:1px solid rgba(167,139,250,.4);border-radius:17px;padding:1rem;background:rgba(7,5,16,.46)}
+.bp-select-group h5{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .7rem;color:#bae6fd;font-size:.92rem}
+.bp-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:.55rem}
+.bp-choice{--bp-a:#8b5cf6;--bp-b:#38bdf8;--bp-glow:rgba(139,92,246,.5);display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:0;min-height:104px;padding:.65rem .55rem;border-radius:14px;border:1px solid rgba(167,139,250,.5);background:linear-gradient(165deg,rgba(139,92,246,.16),rgba(13,10,31,.94));color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bp-choice:hover:not(:disabled){border-color:var(--bp-b);box-shadow:0 0 18px var(--bp-glow)}
+.bp-choice.selected{border-color:var(--bp-b);box-shadow:0 0 20px var(--bp-glow),inset 0 0 0 1px var(--bp-a)}
+.bp-choice:disabled{opacity:.58;cursor:not-allowed}
+.bp-choice .bp-swatch{width:38px;height:38px;margin:0}
+.bp-choice-name{font-family:"Orbitron",sans-serif;font-weight:800;font-size:.78rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.bp-choice-state{color:var(--muted);font-size:.8rem;font-weight:700;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.bp-choice.selected .bp-choice-state{color:#bae6fd}
+.bp-msg{color:#bae6fd;font-weight:800;min-height:1.45em;margin-top:1rem}
+.game-skin-box{margin:0 0 1rem;border:1px solid rgba(232,121,249,.42);border-radius:16px;padding:.9rem;background:rgba(124,58,237,.1)}
+.game-skin-box .bp-choice-grid{margin-top:.65rem}
+.game-skin-box .bp-choice{min-height:88px}
+.skin-badge{display:inline-flex;align-items:center;min-height:22px;padding:.02rem .5rem;border-radius:999px;background:linear-gradient(120deg,rgba(168,85,247,.55),rgba(37,99,235,.45));border:1px solid rgba(232,121,249,.75);color:#f5d0fe;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+.card-effect-box{margin-top:1.25rem;border:1px solid rgba(232,121,249,.48);border-radius:17px;padding:1rem;background:linear-gradient(165deg,rgba(124,58,237,.18),rgba(13,10,31,.92))}
+.card-effect-box p{color:var(--muted)}
+.card-effect-box .bp-choice-grid{margin-top:.75rem}
+.card-effect-msg{color:#bae6fd;font-weight:800;min-height:1.4em;margin-top:.75rem}
+/* Karten-Effekt aus dem Battle Pass: Glow/Rahmen/Aura um die Karte,
+   das Bild selbst bleibt komplett und unverändert. */
+.card.member.bp-card-effect{border-color:var(--bp-effect,#8b5cf6);outline:2px solid var(--bp-effect,#8b5cf6);outline-offset:3px;box-shadow:0 0 var(--bp-effect-strength,30px) var(--bp-effect-glow,rgba(139,92,246,.62)),0 18px 44px rgba(0,0,0,.5),inset 0 0 24px var(--bp-effect-glow,rgba(139,92,246,.35));animation:bpCardPulse var(--bp-effect-speed,2.8s) ease-in-out infinite alternate}
+@keyframes bpCardPulse{from{box-shadow:0 0 calc(var(--bp-effect-strength,30px)*.72) var(--bp-effect-glow,rgba(139,92,246,.62)),0 18px 44px rgba(0,0,0,.5),inset 0 0 16px var(--bp-effect-glow,rgba(139,92,246,.35))}to{box-shadow:0 0 calc(var(--bp-effect-strength,30px)*1.28) var(--bp-effect-glow,rgba(139,92,246,.62)),0 18px 44px rgba(0,0,0,.5),inset 0 0 30px var(--bp-effect-glow,rgba(139,92,246,.45))}}
+.card.member.member-zoom-card.bp-card-effect{border:0;outline:0;box-shadow:none;animation:none}
+.bp-toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:80;width:max-content;max-width:min(92vw,580px);padding:.8rem 1.1rem;border-radius:999px;border:1px solid rgba(250,204,21,.85);background:rgba(20,10,48,.96);color:#fef9c3;font-family:"Orbitron",sans-serif;font-weight:800;font-size:.92rem;line-height:1.35;text-align:center;box-shadow:0 16px 38px rgba(0,0,0,.55),0 0 30px rgba(168,85,247,.65)}
+.bp-toast[hidden]{display:none}
+@media (max-width:760px){
+  .bp-dashboard{grid-template-columns:1fr;text-align:left}
+  .bp-level-badge{width:104px;height:104px;margin-inline:auto}
+  .bp-level-badge b{font-size:2.1rem}
+  .bp-how,.bp-select-groups{grid-template-columns:1fr}
+  .bp-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.bp-progress i{transition:none}.card.member.bp-card-effect{animation:none}}
+
 /* Freigaben (Feature-Flags) im Admin-Bereich */
 .flags-box{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.06);border-radius:16px;padding:1.1rem 1.2rem;margin-top:1.2rem}
 .flags-box h4{font-family:"Orbitron",sans-serif;text-transform:uppercase;letter-spacing:.05em;margin:0 0 .3rem;font-size:1rem;color:#fde68a}
@@ -845,6 +927,68 @@ function load(){
 ESFlags.ready = load();
 })();
 </script>
+
+<script>
+/* Shadow Battle Pass: gemeinsame Farbthemen + Karten-Effekte.
+   Die Mitgliedskarten (Supabase-Skript) und der Battle Pass in der
+   Playzone nutzen dieselben IDs/Paletten. Effekt-ID:
+   bp-card-<thema>[-big][-stufe], z. B. bp-card-violett,
+   bp-card-blut-big, bp-card-gold-2 (Stufe II, stärkerer Glow). */
+(function(){
+"use strict";
+var themes=[
+  {key:"violett",label:"Violett",primary:"#8b5cf6",secondary:"#38bdf8",accent:"#c4b5fd",light:"#ddd6fe",dark:"#1e1b4b",glow:"rgba(139,92,246,.62)",cookieName:"Violett-Pass-Cookie",shooterName:"Violett-Sturm",runnerName:"Violett-Trail",cardName:"Violett-Glow"},
+  {key:"eis",label:"Eisblau",primary:"#0284c7",secondary:"#67e8f9",accent:"#e0f2fe",light:"#bae6fd",dark:"#082f49",glow:"rgba(56,189,248,.62)",cookieName:"Eisblau-Pass-Cookie",shooterName:"Eisblau-Scharfschütze",runnerName:"Eisblau-Trail",cardName:"Eisblau-Aura"},
+  {key:"blut",label:"Blutmond",primary:"#dc2626",secondary:"#f97316",accent:"#fecaca",light:"#fca5a5",dark:"#450a0a",glow:"rgba(220,38,38,.62)",cookieName:"Blutmond-Pass-Cookie",shooterName:"Blutmond-Waffe",runnerName:"Blutmond-Läufer",cardName:"Blutmond-Rahmen"},
+  {key:"gold",label:"Gold",primary:"#d97706",secondary:"#facc15",accent:"#fef9c3",light:"#fde68a",dark:"#451a03",glow:"rgba(245,158,11,.62)",cookieName:"Gold-Pass-Cookie",shooterName:"Goldene Waffe",runnerName:"Gold-Trail",cardName:"Gold-Aura"},
+  {key:"smaragd",label:"Smaragd",primary:"#059669",secondary:"#2dd4bf",accent:"#ccfbf1",light:"#6ee7b7",dark:"#022c22",glow:"rgba(16,185,129,.6)",cookieName:"Smaragd-Pass-Cookie",shooterName:"Smaragd-Phantom",runnerName:"Smaragd-Trail",cardName:"Smaragd-Glow"},
+  {key:"nebel",label:"Magenta-Nebel",primary:"#c026d3",secondary:"#e879f9",accent:"#fae8ff",light:"#f0abfc",dark:"#4a044e",glow:"rgba(217,70,239,.6)",cookieName:"Nebel-Pass-Cookie",shooterName:"Nebel-Waffe",runnerName:"Nebel-Trail",cardName:"Magenta-Nebel-Aura"},
+  {key:"tiefsee",label:"Tiefsee",primary:"#0f766e",secondary:"#22d3ee",accent:"#cffafe",light:"#5eead4",dark:"#042f2e",glow:"rgba(20,184,166,.6)",cookieName:"Tiefsee-Pass-Cookie",shooterName:"Tiefsee-Phantom",runnerName:"Tiefsee-Trail",cardName:"Tiefsee-Glow"},
+  {key:"glut",label:"Glut",primary:"#ea580c",secondary:"#facc15",accent:"#ffedd5",light:"#fdba74",dark:"#431407",glow:"rgba(249,115,22,.62)",cookieName:"Glut-Pass-Cookie",shooterName:"Glut-Waffe",runnerName:"Glut-Trail",cardName:"Glut-Aura"},
+  {key:"mond",label:"Mondsilber",primary:"#64748b",secondary:"#e2e8f0",accent:"#ffffff",light:"#cbd5e1",dark:"#0f172a",glow:"rgba(148,163,184,.62)",cookieName:"Mondsilber-Pass-Cookie",shooterName:"Mondsilber-Waffe",runnerName:"Mondsilber-Trail",cardName:"Mondsilber-Rahmen"},
+  {key:"schattenflammen",label:"Schattenflammen",primary:"#7c3aed",secondary:"#ec4899",accent:"#fbcfe8",light:"#c4b5fd",dark:"#17051f",glow:"rgba(190,24,93,.66)",cookieName:"Schattenflammen-Cookie",shooterName:"Schattenflammen-Waffe",runnerName:"Schattenflammen-Trail",cardName:"Schatten-Flammen"}
+];
+function themeByKey(key){
+  for(var i=0;i<themes.length;i++) if(themes[i].key===key) return themes[i];
+  return null;
+}
+function parse(id){
+  if(!id||typeof id!=="string") return null;
+  var m=id.match(/^bp-card-([a-z]+)(-big)?(?:-(\d+))?$/);
+  if(!m) return null;
+  var theme=themeByKey(m[1]);
+  if(!theme&&m[2]){
+    /* Große Karten-Effekte tragen ihren eigenen Namen in der ID. */
+    var bigThemes={arise:"violett",smaragdkrone:"smaragd",mondsilberrahmen:"mond"};
+    theme=themeByKey(bigThemes[m[1]]);
+  }
+  if(!theme) return null;
+  return {id:id,theme:theme,big:!!m[2],cycle:Math.max(1,parseInt(m[3]||"1",10)||1)};
+}
+function remove(el){
+  if(!el) return;
+  el.classList.remove("bp-card-effect");
+  el.removeAttribute("data-card-effect");
+  ["--bp-effect","--bp-effect-2","--bp-effect-glow","--bp-effect-strength","--bp-effect-speed"].forEach(function(name){
+    el.style.removeProperty(name);
+  });
+}
+function apply(el,id){
+  var parsed=parse(id);
+  if(!el||!parsed){ remove(el); return false; }
+  var strength=Math.min(78,(parsed.big?42:30)+(parsed.cycle-1)*13);
+  el.classList.add("bp-card-effect");
+  el.setAttribute("data-card-effect",id);
+  el.style.setProperty("--bp-effect",parsed.theme.secondary);
+  el.style.setProperty("--bp-effect-2",parsed.theme.primary);
+  el.style.setProperty("--bp-effect-glow",parsed.theme.glow);
+  el.style.setProperty("--bp-effect-strength",strength+"px");
+  el.style.setProperty("--bp-effect-speed",Math.max(1.35,2.9-(parsed.cycle-1)*0.32-(parsed.big?0.35:0)).toFixed(2)+"s");
+  return true;
+}
+window.ESCardEffects={themes:themes,themeByKey:themeByKey,parse:parse,apply:apply,remove:remove};
+})();
+</script>
 </head>
 <body>
 
@@ -871,17 +1015,18 @@ ESFlags.ready = load();
     <li><a href="#mitglieder" data-section="mitglieder"><span class="num" aria-hidden="true">03</span>Mitglieder</a></li>
     <li><a href="#games" data-section="games"><span class="num" aria-hidden="true">04</span>Games</a></li>
     <li><a href="#playzone" data-section="playzone"><span class="num" aria-hidden="true">05</span>Playzone</a></li>
-    <li><a href="#events" data-section="events"><span class="num" aria-hidden="true">06</span>Events</a></li>
-    <li><a href="#regeln" data-section="regeln"><span class="num" aria-hidden="true">07</span>Regeln</a></li>
-    <li><a href="#highlights" data-section="highlights"><span class="num" aria-hidden="true">08</span>Highlights</a></li>
-    <li><a href="#beitreten" data-section="beitreten"><span class="num" aria-hidden="true">09</span>Beitreten</a></li>
-    <li><a href="#teilen" data-section="teilen"><span class="num" aria-hidden="true">10</span>Teilen</a></li>
+    <li id="battlePassMenuItem" hidden><a href="#battle-pass" data-section="battle-pass"><span class="num" aria-hidden="true">06</span>Shadow Battle Pass</a></li>
+    <li><a href="#events" data-section="events"><span class="num" aria-hidden="true">07</span>Events</a></li>
+    <li><a href="#regeln" data-section="regeln"><span class="num" aria-hidden="true">08</span>Regeln</a></li>
+    <li><a href="#highlights" data-section="highlights"><span class="num" aria-hidden="true">09</span>Highlights</a></li>
+    <li><a href="#beitreten" data-section="beitreten"><span class="num" aria-hidden="true">10</span>Beitreten</a></li>
+    <li><a href="#teilen" data-section="teilen"><span class="num" aria-hidden="true">11</span>Teilen</a></li>
   </ul>
   <!-- Feedback: nur für angemeldete Mitglieder mit angenommenem Profil (und Admin).
        Standardmäßig versteckt, wird per Login-Status eingeblendet. -->
   <div class="menu-feedback" id="menuFeedback" hidden>
     <button class="menu-feedback-toggle" id="feedbackToggleBtn" type="button" aria-expanded="false" aria-controls="feedbackFormWrap">
-      <span class="num" aria-hidden="true">11</span>Feedback<span class="chev" aria-hidden="true">▾</span>
+      <span class="num" aria-hidden="true">12</span>Feedback<span class="chev" aria-hidden="true">▾</span>
     </button>
     <div id="feedbackFormWrap" hidden>
       <form class="menu-feedback-form" id="feedbackForm" novalidate>
@@ -1127,7 +1272,7 @@ ESFlags.ready = load();
           <p class="muted">Nur für dich, Eminence: Bewerbungen annehmen/ablehnen und die Rolle vergeben, Karten-Änderungen bestätigen oder ablehnen. Die Chat-Bestätigung bleibt zusätzlich bestehen.</p>
           <div class="flags-box" id="flagsBox">
             <h4>Freigaben</h4>
-            <p class="muted">Schalter an = für alle sichtbar, auch ohne Anmeldung. Schalter aus = nur für dich als Admin sichtbar. Umschalten speichert sofort – du kannst mir im Chat auch einfach sagen: „Shadow Cookie freigeben“ oder „Musik-Button sperren“.</p>
+            <p class="muted">Schalter an = für alle sichtbar, auch ohne Anmeldung. Schalter aus = nur für dich als Admin sichtbar. Umschalten speichert sofort – du kannst mir im Chat auch einfach sagen: „Shadow Battle Pass freigeben“ oder „Musik-Button sperren“.</p>
             <div id="flagsList" aria-live="polite"></div>
             <div class="form-msg" id="flagsMsg" role="status" aria-live="polite"></div>
           </div>
@@ -1155,6 +1300,12 @@ ESFlags.ready = load();
         <p class="kicker">Karten-Studio</p>
         <h3 style="font-size:1.5rem;text-transform:uppercase">Erstelle deine eigene Spielerkarte</h3>
         <p class="muted">Du erstellst deine Karte selbst – Eminence bestätigt sie persönlich. Erst nach seiner Bestätigung erscheint sie im Mitglieder-Bereich. Angemeldete Mitglieder können ihre Karte hier jederzeit neu erstellen/anpassen. Du entscheidest selbst, wie dein Bild aussieht – beschreib es einfach oder lade ein eigenes Bild hoch. Es muss nicht zum Clan-Stil passen.</p>
+        <div class="card-effect-box" id="studioCardEffectBox" hidden>
+          <h4>Karten-Effekt</h4>
+          <p>Wähle einen im Shadow Battle Pass freigeschalteten Effekt für deine eigene Spielerkarte. Er wirkt sofort als Glow, Rahmen und Aura um deine Karte – Bild und Rolle bleiben unverändert. Ein Bildwechsel braucht weiterhin Eminences Bestätigung.</p>
+          <div class="bp-choice-grid" id="studioCardEffectList" aria-label="Karten-Effekt auswählen"></div>
+          <p class="card-effect-msg" id="studioCardEffectMsg" role="status" aria-live="polite"></p>
+        </div>
         <div class="gate-box" id="studioGate"><p id="studioGateText">🔒 Das Karten-Studio ist für angemeldete, angenommene Mitglieder. Bewirb dich erst – nach Eminences Annahme registrierst du dich oben mit deiner Bewerbungs-Email und kannst deine Karte hier selbst erstellen. Deine erste Karte kannst du schon in der Bewerbung angeben.</p><a class="btn btn-primary btn-small" href="#accountCard">Zum Account</a> <a class="btn btn-ghost btn-small" href="#beitreten">Erst bewerben</a></div>
         <p style="margin-top:1.1rem"><button class="btn btn-primary" type="button" id="studioToggleBtn" aria-expanded="false" aria-controls="studioPanel">Meine Karte erstellen</button></p>
         <div id="studioPanel" hidden>
@@ -1221,7 +1372,7 @@ ESFlags.ready = load();
             </form>
             <div class="studio-preview" aria-label="Live-Vorschau deiner Spielerkarte">
               <h4>Live-Vorschau</h4>
-              <article class="card member elite studio-card">
+              <article class="card member elite studio-card" id="studioPreviewCard">
                 <figure class="elite-art"><div class="studio-placeholder" id="studioPreviewPlaceholder"><div><span class="es-mark" aria-hidden="true">ES</span><p>Dein Bild erscheint hier – du entscheidest selbst, wie es aussieht.</p></div></div><img class="art-blur" id="studioPreviewBlur" alt="" aria-hidden="true" width="800" height="1000" loading="lazy" decoding="async" hidden><img id="studioPreviewImg" alt="Dein eigenes Kartenbild" width="800" height="1000" loading="lazy" decoding="async" hidden></figure>
                 <p class="role">Rolle wird von Eminence vergeben</p>
                 <h3 id="studioPreviewName">[ES] Dein Name</h3>
@@ -1380,6 +1531,86 @@ ESFlags.ready = load();
         <p class="pz-note">Dein lokales Profil bleibt als Fallback auf diesem Gerät. Mit deinem echten Mitglieder-Account (oben im Mitglieder-Bereich) werden Highscores am Account gespeichert – Registrierung nur nach angenommener Bewerbung.</p>
       </article>
 
+      <!-- Shadow Battle Pass: endloses XP-Levelsystem. Per Freigabe
+           (Feature-Flag battle_pass) steuerbar, Admin-zuerst: Die Karte
+           startet versteckt (hidden, fail-closed) und erscheint, wenn
+           das Flag öffentlich ist oder ein Admin angemeldet ist. Nach
+           der Freigabe nutzen ihn angemeldete, angenommene Mitglieder;
+           Gäste sehen nur einen kurzen Hinweis ohne Belohnungen. -->
+      <article class="game-card battle-pass-card" id="battle-pass" hidden>
+        <div class="bp-head">
+          <div>
+            <p class="kicker">Battle Pass · Endlos</p>
+            <h3>Shadow Battle Pass</h3>
+            <p class="game-how">Spiele Shadow Shooter, Shadow Runner und Shadow Cookie, sammle XP und steige ohne Maximallevel auf. Jede Stufe schaltet Skins für die drei Spiele oder einen Effekt für deine eigene Spielerkarte frei – alle 5 Level wartet eine große Belohnung.</p>
+          </div>
+          <span class="bp-endless">Unendlich viele Level</span>
+        </div>
+        <div class="bp-gate" id="battlePassGate" hidden>
+          <p>Battle Pass – für angenommene Mitglieder</p>
+          <p class="muted">Bewirb dich erst und melde dich nach Eminences Annahme an. Dann sammelst du XP in allen drei Spielen und schaltest Skins und Karten-Effekte frei.</p>
+        </div>
+        <div class="bp-content" id="battlePassContent" hidden>
+          <div class="bp-dashboard">
+            <div class="bp-level-badge" aria-label="Aktuelles Battle-Pass-Level">
+              <div><span>Level</span><b id="battlePassLevel">1</b></div>
+            </div>
+            <div>
+              <div class="bp-progress-head">
+                <b id="battlePassXpText">0 XP gesamt</b>
+                <span class="muted" id="battlePassNextText">Noch 125 XP bis Level 2</span>
+              </div>
+              <div class="bp-progress" id="battlePassProgress" role="progressbar" aria-label="XP-Fortschritt zum nächsten Level" aria-valuemin="0" aria-valuemax="125" aria-valuenow="0"><i id="battlePassProgressFill"></i></div>
+              <p class="bp-next-reward" id="battlePassNextReward"></p>
+            </div>
+          </div>
+          <div class="bp-how" aria-label="So sammelst du Battle-Pass-XP">
+            <div><b>Shadow Shooter</b>Nach jeder Runde: Punkte geteilt durch 10, mindestens 5 XP.</div>
+            <div><b>Shadow Runner</b>Nach jeder Runde: Punkte geteilt durch 10, mindestens 5 XP.</div>
+            <div><b>Shadow Cookie</b>Alle 100 manuellen Klicks +10 XP, jeder neue Titel +25 XP, jede Wiedergeburt +50 XP.</div>
+          </div>
+
+          <div class="bp-section" aria-label="Battle-Pass-Belohnungen">
+            <div class="bp-section-head">
+              <h4>Belohnungen</h4>
+              <p class="muted" id="battlePassRewardRange"></p>
+            </div>
+            <div class="bp-reward-grid" id="battlePassRewardList"></div>
+            <div class="bp-window-actions">
+              <button class="btn btn-ghost btn-small" id="battlePassEarlierBtn" type="button">Frühere Level anzeigen</button>
+              <button class="btn btn-ghost btn-small" id="battlePassMoreBtn" type="button">Weitere Level anzeigen</button>
+            </div>
+          </div>
+
+          <div class="bp-section" aria-label="Skins und Karten-Effekt auswählen">
+            <div class="bp-section-head">
+              <h4>Deine Auswahl</h4>
+              <p class="muted">Freigeschaltete Skins und Effekte bleiben für immer.</p>
+            </div>
+            <div class="bp-select-groups">
+              <div class="bp-select-group">
+                <h5>Shadow Cookie Skin</h5>
+                <div class="bp-choice-grid" id="battlePassCookieSkins"></div>
+              </div>
+              <div class="bp-select-group">
+                <h5>Shadow Shooter Skin</h5>
+                <div class="bp-choice-grid" id="battlePassShooterSkins"></div>
+              </div>
+              <div class="bp-select-group">
+                <h5>Shadow Runner Skin</h5>
+                <div class="bp-choice-grid" id="battlePassRunnerSkins"></div>
+              </div>
+              <div class="bp-select-group">
+                <h5>Karten-Effekt</h5>
+                <div class="bp-choice-grid" id="battlePassCardEffects"></div>
+              </div>
+            </div>
+          </div>
+          <p class="bp-msg" id="battlePassMsg" role="status" aria-live="polite"></p>
+        </div>
+      </article>
+      <div class="bp-toast" id="battlePassToast" role="status" aria-live="polite" hidden></div>
+
       <!-- Spiel 1 -->
       <article class="game-card reveal" id="gameZielCard">
         <div class="game-head">
@@ -1396,6 +1627,10 @@ ESFlags.ready = load();
           <button class="diff-btn" type="button" data-diff-btn data-game="ziel" data-diff="mittel" aria-pressed="false">Mittel</button>
           <button class="diff-btn" type="button" data-diff-btn data-game="ziel" data-diff="schwer" aria-pressed="false">Schwer</button>
           <span class="diff-hint">Wechsel gilt ab der nächsten Runde · Bestwert pro Stufe</span>
+        </div>
+        <div class="game-skin-box" id="zielSkinBox" hidden>
+          <h4>Battle-Pass-Skin</h4>
+          <div class="bp-choice-grid" id="zielSkinList" aria-label="Shadow-Shooter-Skin auswählen"></div>
         </div>
         <div class="hud" aria-label="Spielstand Shadow Shooter">
           <div class="chip"><span>Zeit</span><b id="zielTime">45</b></div>
@@ -1439,6 +1674,10 @@ ESFlags.ready = load();
           <button class="diff-btn" type="button" data-diff-btn data-game="lauf" data-diff="mittel" aria-pressed="false">Mittel</button>
           <button class="diff-btn" type="button" data-diff-btn data-game="lauf" data-diff="schwer" aria-pressed="false">Schwer</button>
           <span class="diff-hint">Wechsel gilt ab der nächsten Runde · Bestwert pro Stufe</span>
+        </div>
+        <div class="game-skin-box" id="laufSkinBox" hidden>
+          <h4>Battle-Pass-Skin</h4>
+          <div class="bp-choice-grid" id="laufSkinList" aria-label="Shadow-Runner-Skin auswählen"></div>
         </div>
         <div class="hud" aria-label="Spielstand Shadow Runner">
           <div class="chip"><span>Punkte</span><b id="laufScore">0</b></div>
@@ -1618,7 +1857,7 @@ ESFlags.ready = load();
         </div>
         <div class="cookie-panel" aria-label="Cookie-Skins">
           <h4>Cookie-Skins</h4>
-          <p>Skins sind rein kosmetisch (kein Multiplikator) und bleiben für immer – auch nach einer Wiedergeburt. Freigeschaltet werden sie über deine <b>Gesamt-Klicks</b> auf den Cookie und über bestimmte Gebäude-/Haustier-Level. Tippe einen freigeschalteten Skin an, um ihn zu aktivieren.</p>
+          <p>Skins sind rein kosmetisch (kein Multiplikator) und bleiben für immer – auch nach einer Wiedergeburt. Freigeschaltet werden sie über deine <b>Gesamt-Klicks</b> auf den Cookie und über bestimmte Gebäude-/Haustier-Level. Tippe einen freigeschalteten Skin an, um ihn zu aktivieren.<span id="cookieSkinBpNote" hidden> Die mit <b>Battle Pass</b> markierten Skins schaltest du über deine Shadow-Battle-Pass-Level frei.</span></p>
           <div class="skin-grid" id="cookieSkinList" aria-label="Cookie-Skins auswählen"></div>
         </div>
         <p class="pz-note" id="cookieAdminNote">Nur für dich als Admin sichtbar – für alle anderen erscheint Shadow Cookie erst nach deiner Freigabe im Admin-Bereich.</p>
@@ -2473,6 +2712,29 @@ ES.saveScore = function(game, difficulty, score){
 ES.saveCookieScore = function(totalEarned){
   return ES.saveScore("cookie", "mittel", Math.floor(totalEarned));
 };
+/* Battle-Pass-Karten-Effekt: Die Wahl landet in profiles.card_effect
+   und wirkt sofort auf der eigenen Mitgliedskarte. Sie ändert nur die
+   Darstellung (Glow/Rahmen/Aura), nie Rolle oder Bild; Bildwechsel
+   laufen weiterhin über Eminences Bestätigung. */
+ES.saveCardEffect = function(effectId){
+  if (!sb || !ES.user || !(ES.isAccepted() || ES.isAdmin())) {
+    return Promise.reject(new Error("not accepted"));
+  }
+  if (effectId && !(window.ESCardEffects && ESCardEffects.parse(effectId))) {
+    return Promise.reject(new Error("unknown card effect"));
+  }
+  return sb.from("profiles").update({ card_effect: effectId || null })
+    .eq("id", ES.user.id).select("card_effect")
+    .then(function(res){
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) {
+        throw new Error("Die Datenbank hat keine Profilzeile zurückgegeben.");
+      }
+      if (ES.profile) ES.profile.card_effect = res.data[0].card_effect || null;
+      ES.refreshMembers();
+      return true;
+    });
+};
 ES.loadOwnScores = function(){
   if (!sb || !ES.isAccepted()) return Promise.resolve(null);
   return sb.from("scores").select("game,difficulty,best_score").eq("user_id", ES.user.id)
@@ -2757,15 +3019,34 @@ function updateClanMemberCount(grid){
   el.textContent = String(fixed + profiles);
 }
 var memberRenderToken = 0;
+function battlePassVisibleForViewer(){
+  return !!(window.ESFlags && ESFlags.visible("battle_pass", ES.profile));
+}
+/* Feste Karten bekommen den eigenen Effekt nur, solange der Battle
+   Pass für diesen Betrachter sichtbar ist (Flag öffentlich oder
+   Admin). Vor der Freigabe sehen Gäste/Mitglieder keine Effekte. */
+function syncFixedCardEffects(grid){
+  if (!grid || !window.ESCardEffects) return;
+  var visible = battlePassVisibleForViewer();
+  grid.querySelectorAll("[data-fixed-member]").forEach(function(el){
+    if (visible && ES.profile && ES.profile.card_effect &&
+        normName(ES.profile.gamer_name) === el.getAttribute("data-fixed-member")) {
+      ESCardEffects.apply(el, ES.profile.card_effect);
+    } else {
+      ESCardEffects.remove(el);
+    }
+  });
+}
 ES.refreshMembers = function(){
   var grid = $("memberGrid");
   /* Auch ohne Datenbank steht die feste Reihenfolge verbindlich im Grid. */
   reorderMemberGrid(grid);
   updateClanMemberCount(grid);
+  syncFixedCardEffects(grid);
   if (!sb) return Promise.resolve(false);
   var token = ++memberRenderToken;
   return sb.from("profiles")
-    .select("id,gamer_name,platform,main_game,slogan,description,image_url,role,status,is_admin")
+    .select("id,gamer_name,platform,main_game,slogan,description,image_url,role,status,is_admin,card_effect")
     .eq("status", "accepted").order("created_at", { ascending: true })
     .then(function(res){
       /* Nur der jüngste Lauf rendert – asynchron nachladende Profile
@@ -2816,6 +3097,12 @@ ES.refreshMembers = function(){
         card.setAttribute("data-profile-card", p.id);
         card.setAttribute("data-member-rank", String(memberRank(roleLabel, isAdmin)));
         card.setAttribute("data-member-sort", cleanField(p.gamer_name).replace(/^\[ES\]\s*/i, ""));
+        /* Battle-Pass-Effekt um die Karte (Bild bleibt komplett und
+           unbeschnitten, Vollbild bleibt nur das Bild). Vor der
+           Freigabe nur für den Admin sichtbar. */
+        if (battlePassVisibleForViewer() && p.card_effect && window.ESCardEffects) {
+          ESCardEffects.apply(card, p.card_effect);
+        }
         if (image){
           var fig = document.createElement("figure");
           fig.className = isAdmin ? "admin-art" : "elite-art";
@@ -2891,6 +3178,7 @@ ES.refreshMembers = function(){
       /* Mitgliederzahl auf der Clan-Karte aus den frisch gerenderten
          Karten nachziehen. */
       updateClanMemberCount(grid);
+      syncFixedCardEffects(grid);
       return true;
     }).catch(function(){ return false; });
 };
@@ -3092,6 +3380,7 @@ function adminLine(label, value){
    ESFlags.set / "es-flags". Dieselben Flags kann Eminence auch per
    Chat umschalten lassen; "Aktualisieren" lädt den Stand frisch. */
 var FLAG_FEATURES = [
+  { key: "battle_pass", label: "Shadow Battle Pass" },
   { key: "shadow_cookie", label: "Shadow Cookie (Spiel in der Playzone)" },
   { key: "music_button", label: "Musik-Button „Bye Bye Bye“" },
   { key: "clan_intro_video", label: "Clan-Intro-Video" }
@@ -3171,6 +3460,16 @@ function toggleFlag(feature){
       return res;
     })
     .then(function(res){
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length){
+        /* Zeile fehlt noch (z. B. neues Feature): als Admin anlegen. */
+        return sb.from("feature_flags")
+          .insert({ key: feature.key, label: feature.label, is_public: next })
+          .select("key,is_public");
+      }
+      return res;
+    })
+    .then(function(res){
       flagsSaving = null;
       if (res.error) throw res.error;
       if (!res.data || !res.data.length){
@@ -3196,7 +3495,11 @@ if (window.ESFlags){
   ESFlags.ready.then(function(ok){
     if (!ok){ flagsLoadFailed = true; renderFlags(); }
   });
-  document.addEventListener("es-flags", renderFlags);
+  document.addEventListener("es-flags", function(){
+    renderFlags();
+    /* Karten-Effekte erscheinen/verschwinden mit der Freigabe. */
+    ES.refreshMembers();
+  });
 }
 /* ---------- Besucher-Statistik: Zählung (für alle, unsichtbar) ----------
    Jeder Besuch wird anonym in public.page_views gezählt: zufällige
@@ -4879,6 +5182,287 @@ function clearBestStorage(){
   DIFFS.forEach(function(d){ PZ.best[game][d]=loadBest(game,d); });
 });
 var guestBest=PZ.best; /* Gast-Bestwerte wie bisher */
+/* ================= Shadow Battle Pass (endlos) =================
+   XP aus allen drei Spielen, unendlich viele Level (Bedarf steigt:
+   100 + 25 × Level), Belohnung auf jedem Level: Cookie-Skin,
+   Shooter-Skin, Runner-Skin, Karten-Effekt und alle 5 Level eine
+   große Belohnung. Nach Level 50 wiederholt sich das Muster als
+   Stufe II, III, … mit stärkerem Glow – es gibt kein Maximallevel.
+   Sichtbarkeit per Feature-Flag battle_pass (Admin-zuerst); nach der
+   Freigabe nutzen ihn angemeldete, angenommene Mitglieder. XP-Stand,
+   freigeschaltete Belohnungen und Skin-Auswahl liegen im lokalen
+   Playzone-Profil bzw. pro angemeldetem Mitglied auf diesem Gerät
+   (Gast-Fallback wie bei den Spielen) und überleben Neuladen und
+   Spielwechsel. Gäste sammeln keine XP und sehen keine Belohnungen. */
+var BP_GUEST_KEY="eminence-shadow.battlepass.guest.v1";
+var BP_MEMBER_PREFIX="eminence-shadow.battlepass.member.";
+var BP_TYPE_LABEL={cookie:"Shadow Cookie Skin",shooter:"Shadow Shooter Skin",runner:"Shadow Runner Skin",card:"Karten-Effekt"};
+var BP_BIG_REWARDS=[
+  {type:"card",key:"arise",theme:"violett",name:"Arise-Aura",desc:"Große Belohnung: pulsierende Arise-Aura um deine Spielerkarte"},
+  {type:"cookie",key:"frostmonarch",theme:"eis",name:"Frostmonarch-Cookie",desc:"Große Belohnung: eisblauer Monarchen-Cookie mit starkem Glow"},
+  {type:"shooter",key:"blutmondsniper",theme:"blut",name:"Blutmond-Sniper",desc:"Große Belohnung: Blutmond-Waffe mit roten Leuchtzielen"},
+  {type:"runner",key:"goldlaeufer",theme:"gold",name:"Goldener Schattenläufer",desc:"Große Belohnung: goldener Soldier mit leuchtendem Trail"},
+  {type:"card",key:"smaragdkrone",theme:"smaragd",name:"Smaragd-Krone",desc:"Große Belohnung: Smaragd-Rahmen mit Kronen-Glow"},
+  {type:"cookie",key:"nebelmonarch",theme:"nebel",name:"Nebelmonarch-Cookie",desc:"Große Belohnung: Magenta-Nebel-Cookie aus der Schattenwelt"},
+  {type:"shooter",key:"tiefseephantom",theme:"tiefsee",name:"Tiefsee-Phantom",desc:"Große Belohnung: Phantom-Waffe in Tiefsee-Türkis"},
+  {type:"runner",key:"gluttrail",theme:"glut",name:"Glut-Trail-Läufer",desc:"Große Belohnung: Glut-Soldier mit Feuer-Trail"},
+  {type:"card",key:"mondsilberrahmen",theme:"mond",name:"Mondsilber-Rahmen",desc:"Große Belohnung: silberner Mondrahmen mit Aura"},
+  {type:"cookie",key:"schattenflammenewig",theme:"schattenflammen",name:"Ewiger Schattenflammen-Cookie",desc:"Große Belohnung: Schattenflammen-Cookie mit stärkstem Glow"}
+];
+function bpThemes(){
+  return (window.ESCardEffects&&ESCardEffects.themes)||[];
+}
+function bpTheme(key){
+  if(window.ESCardEffects) return ESCardEffects.themeByKey(key);
+  return null;
+}
+function bpTierSuffix(cycle){
+  if(cycle<=1) return "";
+  var roman=["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+  return " Stufe "+(roman[cycle]||cycle);
+}
+function battlePassRewardForLevel(level){
+  level=Math.max(1,Math.floor(level)||1);
+  var block=Math.floor((level-1)/5), pos=(level-1)%5;
+  var cycle=Math.floor(block/10)+1;
+  var themes=bpThemes();
+  var theme=themes[block%10]||themes[0];
+  var reward;
+  if(pos===4){
+    var big=BP_BIG_REWARDS[block%10];
+    theme=bpTheme(big.theme)||theme;
+    reward={level:level,type:big.type,big:true,cycle:cycle,theme:theme,
+      id:"bp-"+big.type+"-"+big.key+"-big"+(cycle>1?"-"+cycle:""),
+      name:big.name+bpTierSuffix(cycle),desc:big.desc};
+  }else{
+    var type=["cookie","shooter","runner","card"][pos];
+    var name=type==="cookie"?theme.cookieName:type==="shooter"?theme.shooterName:
+      type==="runner"?theme.runnerName:theme.cardName;
+    var desc=type==="cookie"?"Pass-exklusiver Cookie-Skin in "+theme.label:
+      type==="shooter"?"Waffen- und Ziel-Farben in "+theme.label+" für Shadow Shooter":
+      type==="runner"?"Soldier- und Trail-Farben in "+theme.label+" für Shadow Runner":
+      "Glow, Rahmen und Aura in "+theme.label+" für deine Spielerkarte";
+    reward={level:level,type:type,big:false,cycle:cycle,theme:theme,
+      id:"bp-"+type+"-"+theme.key+(cycle>1?"-"+cycle:""),
+      name:name+bpTierSuffix(cycle),desc:desc};
+  }
+  reward.typeLabel=BP_TYPE_LABEL[reward.type];
+  return reward;
+}
+function battlePassRewardById(id){
+  if(!id||typeof id!=="string") return null;
+  var m=id.match(/^bp-(cookie|shooter|runner|card)-([a-z]+)(-big)?(?:-(\d+))?$/);
+  if(!m) return null;
+  var type=m[1], key=m[2], big=!!m[3], cycle=Math.max(1,parseInt(m[4]||"1",10)||1);
+  var block=null, pos=null, i;
+  if(big){
+    for(i=0;i<BP_BIG_REWARDS.length;i++){
+      if(BP_BIG_REWARDS[i].key===key&&BP_BIG_REWARDS[i].type===type){ block=i; break; }
+    }
+    if(block===null) return null;
+    pos=4;
+  }else{
+    var themes=bpThemes();
+    for(i=0;i<themes.length;i++) if(themes[i].key===key){ block=i; break; }
+    if(block===null) return null;
+    pos=["cookie","shooter","runner","card"].indexOf(type);
+    if(pos<0) return null;
+  }
+  var level=((cycle-1)*10+block)*5+pos+1;
+  var reward=battlePassRewardForLevel(level);
+  return reward.id===id?reward:null;
+}
+function sanitizeBattlePass(raw){
+  raw=(raw&&typeof raw==="object")?raw:{};
+  var xp=parseFloat(raw.xp);
+  xp=(isFinite(xp)&&xp>0)?Math.min(Math.floor(xp),1000000000):0;
+  var unlocked=[];
+  if(Array.isArray(raw.unlocked)){
+    raw.unlocked.slice(0,2000).forEach(function(id){
+      if(battlePassRewardById(id)&&unlocked.indexOf(id)<0) unlocked.push(id);
+    });
+  }
+  var selected={cookie:null,shooter:null,runner:null,card:null};
+  if(raw.selected&&typeof raw.selected==="object"){
+    ["cookie","shooter","runner","card"].forEach(function(type){
+      var reward=battlePassRewardById(raw.selected[type]);
+      if(reward&&reward.type===type) selected[type]=reward.id;
+    });
+  }
+  return {xp:xp,unlocked:unlocked,selected:selected};
+}
+function battlePassXpForLevel(level){ return 100+25*Math.max(1,level); }
+function battlePassLevelInfo(xp){
+  xp=Math.max(0,Math.floor(xp)||0);
+  var level=1, rest=xp;
+  while(rest>=battlePassXpForLevel(level)){
+    rest-=battlePassXpForLevel(level);
+    level++;
+  }
+  return {level:level,into:rest,need:battlePassXpForLevel(level),total:xp};
+}
+var bpState=sanitizeBattlePass(null);
+var bpIdentityCurrent=null, bpOwnerId=null;
+var bpUiReady=false, bpVisualsReady=false, bpCardSaving=false;
+var bpRewardStart=1, bpRewardEnd=20, bpMessage="";
+function battlePassPublic(){
+  return !!(window.ESFlags&&ESFlags.isPublic("battle_pass"));
+}
+function battlePassVisible(){
+  var profile=window.ES?ES.profile:null;
+  return window.ESFlags?ESFlags.visible("battle_pass",profile):!!(profile&&profile.is_admin);
+}
+function battlePassUsable(){
+  if(!window.ES||!ES.profile) return false;
+  if(ES.profile.is_admin) return true;
+  return battlePassPublic()&&ES.isAccepted&&ES.isAccepted();
+}
+function bpMatchingLocalProfile(){
+  if(!window.ES||!ES.profile||!ES.profile.gamer_name) return null;
+  return findProfile(ES.profile.gamer_name);
+}
+function bpIdentity(){
+  if(window.ES&&ES.user&&ES.profile&&(ES.profile.is_admin||ES.profile.status==="accepted")){
+    return {kind:"member",id:"member:"+ES.user.id,userId:ES.user.id};
+  }
+  if(PZ.profile) return {kind:"profile",id:"profile:"+PZ.profile.name.toLowerCase(),profile:PZ.profile};
+  return {kind:"guest",id:"guest"};
+}
+function bpReadStored(identity){
+  if(identity.kind==="profile") return identity.profile.battlePass||null;
+  if(!bestStorageOk) return null;
+  try{
+    if(identity.kind==="member"){
+      var raw=window.localStorage.getItem(BP_MEMBER_PREFIX+identity.userId+".v1");
+      if(raw) return JSON.parse(raw);
+      var local=bpMatchingLocalProfile();
+      return local?local.battlePass||null:null;
+    }
+    var guestRaw=window.localStorage.getItem(BP_GUEST_KEY);
+    return guestRaw?JSON.parse(guestRaw):null;
+  }catch(e){ return null; }
+}
+function saveBattlePassState(){
+  var identity=bpIdentityCurrent||bpIdentity();
+  try{
+    if(identity.kind==="member"){
+      if(bestStorageOk)
+        window.localStorage.setItem(BP_MEMBER_PREFIX+identity.userId+".v1",JSON.stringify(bpState));
+      var local=bpMatchingLocalProfile();
+      if(local){ local.battlePass=bpState; saveProfiles(); }
+    }else if(identity.kind==="profile"){
+      identity.profile.battlePass=bpState;
+      saveProfiles();
+    }else if(bestStorageOk){
+      window.localStorage.setItem(BP_GUEST_KEY,JSON.stringify(bpState));
+    }
+  }catch(e){ bestStorageOk=false; updateBestNote(); }
+}
+function syncBattlePassUnlocked(save){
+  if(!battlePassUsable()) return false;
+  var level=battlePassLevelInfo(bpState.xp).level, changed=false;
+  for(var l=1;l<=level;l++){
+    var id=battlePassRewardForLevel(l).id;
+    if(bpState.unlocked.indexOf(id)<0){ bpState.unlocked.push(id); changed=true; }
+  }
+  if(changed&&save) saveBattlePassState();
+  return changed;
+}
+function loadBattlePassState(force){
+  var identity=bpIdentity();
+  if(bpOwnerId===identity.id&&!force) return;
+  if(bpOwnerId) saveBattlePassState();
+  bpIdentityCurrent=identity;
+  bpOwnerId=identity.id;
+  bpState=sanitizeBattlePass(bpReadStored(identity));
+  if(syncBattlePassUnlocked(false)) saveBattlePassState();
+  else if(identity.kind==="member") saveBattlePassState();
+}
+function battlePassLevel(){ return battlePassLevelInfo(bpState.xp).level; }
+function battlePassRewardUnlocked(reward){
+  return !!reward&&battlePassUsable()&&
+    (battlePassLevel()>=reward.level||bpState.unlocked.indexOf(reward.id)>=0);
+}
+function battlePassSelectedReward(type){
+  var reward=battlePassRewardById(bpState.selected[type]);
+  return reward&&battlePassRewardUnlocked(reward)?reward:null;
+}
+function battlePassPalette(type){
+  var reward=battlePassSelectedReward(type);
+  if(reward) return reward.theme;
+  return bpTheme("violett")||{primary:"#8b5cf6",secondary:"#38bdf8",accent:"#c4b5fd",light:"#ddd6fe",dark:"#1e1b4b",glow:"rgba(139,92,246,.62)"};
+}
+function battlePassNextReward(type){
+  var level=battlePassLevel();
+  for(var l=level+1;l<=level+12;l++){
+    var reward=battlePassRewardForLevel(l);
+    if(!type||reward.type===type) return reward;
+  }
+  return battlePassRewardForLevel(level+1);
+}
+function battlePassVisibleRewards(type){
+  var level=battlePassLevel(), out=[];
+  for(var l=1;l<=level;l++){
+    var reward=battlePassRewardForLevel(l);
+    if(reward.type===type&&battlePassRewardUnlocked(reward)) out.push(reward);
+  }
+  var selected=battlePassRewardById(bpState.selected[type]);
+  if(selected&&selected.type===type&&battlePassRewardUnlocked(selected)&&
+     !out.some(function(r){return r.id===selected.id;})) out.push(selected);
+  out.push(battlePassNextReward(type));
+  return out;
+}
+function awardBattlePassXP(amount,source){
+  amount=Math.floor(amount)||0;
+  if(amount<=0||!battlePassUsable()) return null;
+  loadBattlePassState(false);
+  var before=battlePassLevelInfo(bpState.xp);
+  bpState.xp=Math.min(1000000000,bpState.xp+amount);
+  var after=battlePassLevelInfo(bpState.xp);
+  var newRewards=[];
+  for(var l=before.level+1;l<=after.level;l++) newRewards.push(battlePassRewardForLevel(l));
+  syncBattlePassUnlocked(false);
+  saveBattlePassState();
+  var result={xp:amount,source:source||"",levelBefore:before.level,levelAfter:after.level,newRewards:newRewards};
+  if(after.level>before.level){
+    bpMessage="Level "+after.level+" erreicht! Neue Belohnung: "+
+      newRewards.map(function(r){return r.name;}).join(", ")+".";
+    if(bpUiReady) showBattlePassToast("Shadow Battle Pass Level "+after.level+"! "+
+      newRewards.map(function(r){return r.name;}).join(" · "));
+  }else{
+    bpMessage="+"+amount+" Battle-Pass-XP"+(source?" ("+source+")":"")+
+      " – noch "+(after.need-after.into)+" XP bis Level "+(after.level+1)+".";
+  }
+  if(bpUiReady) renderBattlePass();
+  return result;
+}
+function selectBattlePassSkin(type,id){
+  if(!battlePassUsable()||type==="card") return false;
+  loadBattlePassState(false);
+  if(id){
+    var reward=battlePassRewardById(id);
+    if(!reward||reward.type!==type||!battlePassRewardUnlocked(reward)) return false;
+  }
+  bpState.selected[type]=id||null;
+  saveBattlePassState();
+  if(type==="cookie"&&typeof cookieState!=="undefined"&&cookieState){
+    if(id) cookieState.skin=id;
+    else if(battlePassRewardById(cookieState.skin)) cookieState.skin="schatten";
+    cookieDirty=true;
+    if(typeof cookieSaveSoon==="function") cookieSaveSoon();
+  }
+  bpMessage=id?("Skin ausgewählt: "+battlePassRewardById(id).name+"."):"Standard-Skin ausgewählt.";
+  if(bpVisualsReady) applyBattlePassSkins();
+  if(bpUiReady) renderBattlePass();
+  return true;
+}
+function battlePassProfileChanged(){
+  loadBattlePassState(true);
+  if(bpVisualsReady) applyBattlePassSkins();
+  if(bpUiReady) renderBattlePass();
+}
+
+
 /* Lokale Profile (nur auf diesem Gerät, kein Server-Account) */
 var PROFILES_KEY="eminence-shadow.playzone.profiles.v1";
 var profileStore={profiles:[],active:null};
@@ -4920,7 +5504,7 @@ function loadProfiles(){
     profileStore.profiles=data.profiles.filter(function(pr){
       return pr&&typeof pr.name==="string"&&pr.name.trim();
     }).slice(0,12).map(function(pr){
-      return {name:pr.name.slice(0,24),platform:["PC","PlayStation","Mobile"].indexOf(pr.platform)>=0?pr.platform:"PC",applied:pr.applied===true,best:sanitizeBest(pr.best),cookie:sanitizeCookie(pr.cookie)};
+      return {name:pr.name.slice(0,24),platform:["PC","PlayStation","Mobile"].indexOf(pr.platform)>=0?pr.platform:"PC",applied:pr.applied===true,best:sanitizeBest(pr.best),cookie:sanitizeCookie(pr.cookie),battlePass:sanitizeBattlePass(pr.battlePass)};
     });
     profileStore.active=typeof data.active==="string"?data.active:null;
     profileStore.pendingApplied=data.pendingApplied===true;
@@ -4963,6 +5547,7 @@ function canLogin(){
   return false;
 }
 updateBestNote();
+loadBattlePassState();
 
 /* ---------- Sound (WebAudio, leise, erst nach Start-Klick) ---------- */
 function ensureAudio(){
@@ -5277,10 +5862,12 @@ function makeSoldier(withShadows){
   var group=new THREE.Group();
   var model=PZ.model.clone(true);
   var uniforms=makePoseUniforms();
+  var modelMats=[];
   model.traverse(function(o){
     if(o.isMesh){
       o.castShadow=false; o.receiveShadow=false;
       o.material=applyDeform(o.material.clone(),uniforms);
+      modelMats.push(o.material);
     }
   });
   group.add(model);
@@ -5316,23 +5903,25 @@ function makeSoldier(withShadows){
   var particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0xa78bfa,size:0.055,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending}));
   group.add(particles);
   /* Schatten-Silhouetten: dunkle Modell-Kopien, steigen bei Serie auf */
-  var shadows=[];
+  var shadows=[], shadowMats=[], eyeGlows=[];
   if(withShadows){
     for(var s=0;s<5;s++){
       var sil=PZ.model.clone(true);
       var silUniforms=makePoseUniforms();
       silUniforms.uPhase.value=s*1.35;
       var shadowMat=applyDeform(new THREE.MeshBasicMaterial({color:0x0d0726,transparent:true,opacity:0.88}),silUniforms);
+      shadowMats.push(shadowMat);
       sil.traverse(function(o){ if(o.isMesh) o.material=shadowMat; });
       sil.userData.uniforms=silUniforms;
       var eyeGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x67e8f9,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+      eyeGlows.push(eyeGlow);
       eyeGlow.scale.set(0.34,0.16,1); eyeGlow.position.set(0,1.68,0.16);
       sil.add(eyeGlow);
       sil.visible=false;
       shadows.push(sil);
     }
   }
-  return {group:group,model:model,aura:aura,outerAura:outerAura,groundGlow:groundGlow,ring:ring,particles:particles,pSeed:pSeed,shadows:shadows,glowPulse:0,uniforms:uniforms,
+  return {group:group,model:model,modelMats:modelMats,shadowMats:shadowMats,eyeGlows:eyeGlows,trail:null,aura:aura,outerAura:outerAura,groundGlow:groundGlow,ring:ring,particles:particles,pSeed:pSeed,shadows:shadows,glowPulse:0,uniforms:uniforms,
     pose:{run:0,jump:0,land:0,recoil:0,stumble:0,celebrate:0,aim:0,lean:0,breath:1}};
 }
 function updatePose(sol,dt,time,target,phaseSpeed){
@@ -5420,7 +6009,7 @@ function makeRenderer(stage){
 }
 
 /* ---------- 2D-Fallback-Zeichnung ---------- */
-function drawSoldier2D(ctx,x,y,h,glowLevel,alpha,facing,pose){
+function drawSoldier2D(ctx,x,y,h,glowLevel,alpha,facing,pose,palette){
   /* y = Bodenlinie, h = Höhe in px; animierte Figur statt starrer Pose.
      pose: {phase, run, jump, aim, celebrate, time} */
   pose=pose||{};
@@ -5430,17 +6019,18 @@ function drawSoldier2D(ctx,x,y,h,glowLevel,alpha,facing,pose){
   ctx.globalAlpha=alpha===undefined?1:alpha;
   var u=h/1.9;
   var glowR=h*(0.68+glowLevel*0.15);
+  palette=palette||battlePassPalette("runner");
   var grd=ctx.createRadialGradient(x,y-h*0.52,4,x,y-h*0.52,glowR);
-  grd.addColorStop(0,"rgba(167,139,250,"+(0.6+glowLevel*0.1)+")");
-  grd.addColorStop(0.55,"rgba(139,92,246,0.3)");
-  grd.addColorStop(1,"rgba(56,189,248,0)");
+  grd.addColorStop(0,palette.glow);
+  grd.addColorStop(0.55,palette.glow);
+  grd.addColorStop(1,"rgba(7,5,16,0)");
   ctx.fillStyle=grd;
   ctx.beginPath(); ctx.arc(x,y-h*0.52,glowR,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="rgba(139,92,246,0.5)";
+  ctx.fillStyle=palette.glow;
   ctx.beginPath(); ctx.ellipse(x,y,h*0.42,h*0.09,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle="rgba(167,139,250,0.9)"; ctx.lineWidth=Math.max(2,u*0.035);
+  ctx.strokeStyle=palette.secondary; ctx.lineWidth=Math.max(2,u*0.035);
   ctx.beginPath(); ctx.ellipse(x,y,h*0.42,h*0.09,0,0,Math.PI*2); ctx.stroke();
-  var dark="#171034", mid="#2a1b5e", accent="#8b5cf6";
+  var dark=palette.dark, mid=palette.primary, accent=palette.secondary;
   var breath=Math.sin(time*1.9)*0.012*u*(1-run);
   var hipY=y-0.98*u, shoulderY=y-1.48*u+breath;
   /* Beine: Hüfte -> Knie -> Fuß, gegengleich schwingend */
@@ -5479,8 +6069,8 @@ function drawSoldier2D(ctx,x,y,h,glowLevel,alpha,facing,pose){
   /* Kopf + leuchtende Augen */
   ctx.fillStyle=dark;
   ctx.beginPath(); ctx.arc(x,shoulderY-0.22*u,0.2*u,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle="#67e8f9";
-  ctx.shadowColor="#67e8f9"; ctx.shadowBlur=12;
+  ctx.fillStyle=palette.accent;
+  ctx.shadowColor=palette.secondary; ctx.shadowBlur=12;
   var ex=(facing||0)*0.05*u;
   ctx.beginPath(); ctx.arc(x-0.07*u+ex,shoulderY-0.22*u,0.032*u,0,Math.PI*2); ctx.fill();
   ctx.beginPath(); ctx.arc(x+0.07*u+ex,shoulderY-0.22*u,0.032*u,0,Math.PI*2); ctx.fill();
@@ -5768,7 +6358,7 @@ function fpsUpdate(dt){
 }
 function initZiel3D(){
   ziel.renderer=makeRenderer(ziel.stage);
-  var base=baseScene(); ziel.scene=base.scene; ziel.rim=base.rim;
+  var base=baseScene(); ziel.scene=base.scene; ziel.rim=base.rim; ziel.cyan=base.cyan;
   ziel.camera=new THREE.PerspectiveCamera(66,1.6,0.1,60);
   ziel.camera.rotation.order="YXZ";
   var gun=new THREE.Group();
@@ -5778,6 +6368,7 @@ function initZiel3D(){
   var gg=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.18,0.08),gm); gg.position.set(0,-0.14,0.05); gg.rotation.x=0.25;
   var gs=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.02,0.5),new THREE.MeshBasicMaterial({color:0x8b5cf6})); gs.position.set(0,0.065,-0.1);
   gun.add(gb,gr,gg,gs); gun.position.set(0.26,-0.26,-0.62); gun.rotation.set(0.02,0.05,0); gun.scale.setScalar(0.75);
+  ziel.gunBodyMat=gm; ziel.gunAccentMat=gs.material;
   ziel.camera.add(gun); ziel.scene.add(ziel.camera); ziel.gun=gun;
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(60,40),new THREE.MeshStandardMaterial({color:0x0d0a24,roughness:1}));
   ground.rotation.x=-Math.PI/2; ground.position.z=-14; ziel.scene.add(ground);
@@ -5802,18 +6393,19 @@ function initZiel3D(){
   /* Vorschau-Ziele hinter dem Start-Overlay */
   Z.preview=true;
   spawnZielTarget(-1.4,2.4,-6); spawnZielTarget(1.8,1.4,-5); spawnZielTarget(0.2,3.0,-8);
+  if(bpVisualsReady) applyBattlePassSkins();
 }
 function makeTargetMesh(){
   var grp=new THREE.Group();
-  var violet=Math.random()<0.5;
+  var palette=battlePassPalette("shooter");
   var core=new THREE.Mesh(GEO("tc",function(){return new THREE.SphereGeometry(0.34,24,18);}),
-    new THREE.MeshBasicMaterial({color:violet?0xa78bfa:0x67e8f9}));
+    new THREE.MeshBasicMaterial({color:palette.accent}));
   grp.add(core);
   var ring=new THREE.Mesh(GEO("tr",function(){return new THREE.TorusGeometry(0.52,0.045,10,40);}),
-    new THREE.MeshBasicMaterial({color:violet?0x67e8f9:0xe879f9,transparent:true,opacity:0.95}));
+    new THREE.MeshBasicMaterial({color:palette.secondary,transparent:true,opacity:0.95}));
   grp.add(ring);
   if(!glowTex) glowTex=makeGlowTexture();
-  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:violet?0x8b5cf6:0x38bdf8,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+  var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:palette.primary,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
   glow.scale.set(1.9,1.9,1);
   grp.add(glow);
   grp.userData={core:core,ring:ring,glow:glow};
@@ -5879,7 +6471,7 @@ function addTracer(tx,ty,tz){
     var geo=new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(from.x,from.y,from.z),new THREE.Vector3(tx,ty,tz)
     ]);
-    var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xbae6fd,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending}));
+    var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:battlePassPalette("shooter").accent,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending}));
     ziel.scene.add(line);
     Z.tracers.push({line:line,t:0});
     if(Z.flashLight){ Z.flashLight.intensity=2.4; Z.flashLight.position.set(from.x,from.y,from.z+0.3); }
@@ -5903,10 +6495,11 @@ function makeBurstPoints(x,y,z,color){
 function addBurst(t){
   if(PZ.mode==="3d"&&ziel.scene){
     if(!glowTex) glowTex=makeGlowTexture();
-    var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbae6fd,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+    var palette=battlePassPalette("shooter");
+    var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:palette.accent,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
     spr.position.set(t.x,t.y,t.z); spr.scale.set(0.6,0.6,1);
     ziel.scene.add(spr);
-    var bp=makeBurstPoints(t.x,t.y,t.z,0xa5f3fc);
+    var bp=makeBurstPoints(t.x,t.y,t.z,palette.secondary);
     ziel.scene.add(bp.points);
     Z.bursts.push({sprite:spr,points:bp.points,vel:bp.vel,t:0});
   }else{
@@ -6068,12 +6661,16 @@ function endZiel(){
   var rank=Z.score>=450?"Schattenmonarch":Z.score>=300?"Elite-Schatten":Z.score>=150?"Schatten":"Rekrut der Schatten";
   var newBest=Z.score>PZ.best.ziel[Z.diff]&&Z.score>0;
   if(newBest){ PZ.best.ziel[Z.diff]=Z.score; saveBest("ziel",Z.diff); }
+  /* Battle-Pass-XP gebündelt nach Rundenende: Punkte/10, mind. 5 XP. */
+  var bpAward=awardBattlePassXP(Math.max(5,Math.floor(Z.score/10)),"Shadow Shooter");
   zielHUD();
   showPresence(ziel.presenceEl,"ziel",0,0);
   showOverlay(ziel,"Zeit um!",
     (PZ.profile?PZ.profile.name+", ":"")+"Shadow Shooter ("+DIFF_LABEL[Z.diff]+"): "+Z.score+" Punkte – starke Runde!",
     (newBest?"Neuer Bestwert"+(PZ.profile?", "+PZ.profile.name:"")+" ("+DIFF_LABEL[Z.diff]+")! · ":"")+"Rang: "+rank,"Shadow Shooter nochmal",
-    "Treffer: "+Z.hits+" · Beste Killserie: ×"+Z.maxCombo+" · Trefferquote: "+acc+" %");
+    "Treffer: "+Z.hits+" · Beste Killserie: ×"+Z.maxCombo+" · Trefferquote: "+acc+" %"+
+    (bpAward?" · +"+bpAward.xp+" Battle-Pass-XP"+
+      (bpAward.levelAfter>bpAward.levelBefore?" · Level "+bpAward.levelAfter+" erreicht!":""):""));
   setPauseUI(ziel);
   if(newBest){ SFX.best(); ariseFlash(ziel.flashEl); }
   SFX.end();
@@ -6113,10 +6710,11 @@ function drawZiel2D(preview){
     ctx.strokeStyle="rgba(139,92,246,0.5)"; ctx.strokeRect(b.x-pw/2,t.y,pw,b.y-t.y);
   });
   var level=preview?0:presenceLevel(Z.combo);
+  var palette=battlePassPalette("shooter");
   var spots=[[-2.4,-0.6],[2.4,-0.6],[-4,-2.2],[4,-2.2],[3.2,-4]], sp={phase:ziel.time*2,run:0,aim:0.4,celebrate:0.7,time:ziel.time};
   spots.forEach(function(q,i){
     if(!((i<2&&level>=2)||(i>=2&&level>=3))) return;
-    var p=fp2d(q[0],0,q[1]); drawSoldier2D(ctx,p.x,p.y,1.9*p.s,level,0.8,0,sp);
+    var p=fp2d(q[0],0,q[1]); drawSoldier2D(ctx,p.x,p.y,1.9*p.s,level,0.8,0,sp,palette);
   });
   var targets=preview?[{x:-1.4,y:2.4,z:-6,age:1,life:9,seed:1},{x:1.8,y:1.4,z:-5,age:1,life:9,seed:3},{x:0.2,y:3.0,z:-8,age:1,life:9,seed:5}]:Z.targets.slice().sort(function(a,b){return a.z-b.z;});
   targets.forEach(function(t){
@@ -6125,33 +6723,35 @@ function drawZiel2D(preview){
     var gp=Math.min(1,t.age/0.22), back=1+2.4*Math.pow(gp-1,3)+1.4*Math.pow(gp-1,2);
     var r=Math.max(6,0.78*Z.cfg.scale*s.s*shrink*(1+Math.sin(ziel.time*5+t.seed)*0.07)*Math.max(0.001,back));
     var grd=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,r*2.1);
-    grd.addColorStop(0,"rgba(186,230,253,0.95)"); grd.addColorStop(0.4,"rgba(139,92,246,0.55)"); grd.addColorStop(1,"rgba(56,189,248,0)");
+    grd.addColorStop(0,palette.accent); grd.addColorStop(0.4,palette.glow); grd.addColorStop(1,"rgba(7,5,16,0)");
     ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(s.x,s.y,r*2.1,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="#a5f3fc"; ctx.beginPath(); ctx.arc(s.x,s.y,r*0.55,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle="#e879f9"; ctx.lineWidth=Math.max(2,r*0.1);
+    ctx.fillStyle=palette.accent; ctx.beginPath(); ctx.arc(s.x,s.y,r*0.55,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=palette.secondary; ctx.lineWidth=Math.max(2,r*0.1);
     ctx.beginPath(); ctx.arc(s.x,s.y,r,ziel.time*1.6+t.seed,ziel.time*1.6+t.seed+Math.PI*1.55); ctx.stroke();
   });
   Z.tracers.forEach(function(tr){
     if(!tr.from) return;
-    ctx.strokeStyle="rgba(186,230,253,"+Math.max(0,0.95-tr.t*7)+")";
+    ctx.strokeStyle=palette.accent; ctx.globalAlpha=Math.max(0,0.95-tr.t*7);
     ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tr.from.x,tr.from.y); ctx.lineTo(tr.to.x,tr.to.y); ctx.stroke();
   });
+  ctx.globalAlpha=1;
   Z.bursts.forEach(function(b){
     if(b.sprite) return;
     var s=zielToScreen(b.x,b.y,b.z||0);
-    ctx.strokeStyle="rgba(186,230,253,"+Math.max(0,0.95-b.t*2.4)+")";
+    ctx.strokeStyle=palette.accent; ctx.globalAlpha=Math.max(0,0.95-b.t*2.4);
     ctx.lineWidth=3; ctx.beginPath(); ctx.arc(s.x,s.y,14+b.t*140,0,Math.PI*2); ctx.stroke();
     if(b.parts){
-      ctx.fillStyle="rgba(165,243,252,"+Math.max(0,1-b.t*2.2)+")";
+      ctx.fillStyle=palette.secondary; ctx.globalAlpha=Math.max(0,1-b.t*2.2);
       b.parts.forEach(function(pt){ ctx.beginPath(); ctx.arc(s.x+pt.x,s.y+pt.y,3.2,0,Math.PI*2); ctx.fill(); });
     }
   });
+  ctx.globalAlpha=1;
   var m=muzzle2d(), u=m.u;
   ctx.save(); ctx.translate(m.gx,m.gy); ctx.rotate(-0.25);
-  ctx.fillStyle="#171334"; ctx.strokeStyle="#2a1b5e"; ctx.lineWidth=2;
+  ctx.fillStyle=palette.dark; ctx.strokeStyle=palette.primary; ctx.lineWidth=2;
   ctx.beginPath(); ctx.rect(-u*0.9,-u*2.2,u*1.8,u*3.4); ctx.fill(); ctx.stroke();
   ctx.fillStyle="#0e0a24"; ctx.fillRect(-u*0.28,-u*3.4,u*0.56,u*1.25);
-  ctx.shadowColor="#8b5cf6"; ctx.shadowBlur=14; ctx.fillStyle="#8b5cf6"; ctx.fillRect(-u*0.35,-u*2.3,u*0.7,u*3.0);
+  ctx.shadowColor=palette.primary; ctx.shadowBlur=14; ctx.fillStyle=palette.secondary; ctx.fillRect(-u*0.35,-u*2.3,u*0.7,u*3.0);
   ctx.restore();
   if(!preview&&Z.recoil>0.35){
     var fg=ctx.createRadialGradient(m.x,m.y,1,m.x,m.y,u*2); fg.addColorStop(0,"rgba(186,230,253,"+Math.min(1,Z.recoil)+")"); fg.addColorStop(1,"rgba(56,189,248,0)");
@@ -6198,7 +6798,7 @@ function laufHUD(){
 }
 function initLauf3D(){
   lauf.renderer=makeRenderer(lauf.stage);
-  var base=baseScene(); lauf.scene=base.scene; lauf.rim=base.rim;
+  var base=baseScene(); lauf.scene=base.scene; lauf.rim=base.rim; lauf.cyan=base.cyan;
   lauf.camera=new THREE.PerspectiveCamera(55,1.6,0.1,80);
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(16,70),new THREE.MeshStandardMaterial({color:0x0d0a24,roughness:1}));
   ground.rotation.x=-Math.PI/2; ground.position.z=-24; lauf.scene.add(ground);
@@ -6218,6 +6818,7 @@ function initLauf3D(){
     });
   }
   var crystalMat=new THREE.MeshStandardMaterial({color:0x241457,roughness:0.6,emissive:0x4c1d95,emissiveIntensity:0.55});
+  lauf.laneLineMat=lineMat; lauf.laneEdgeMat=edgeMat; lauf.crystalMat=crystalMat;
   for(var c=0;c<14;c++){
     var side=c%2===0?-1:1;
     var cry=new THREE.Mesh(new THREE.ConeGeometry(rand(0.35,0.7),rand(1.4,3.0),6),crystalMat);
@@ -6228,40 +6829,50 @@ function initLauf3D(){
   lauf.soldier=makeSoldier(true);
   lauf.soldier.group.scale.setScalar(1.05);
   lauf.soldier.group.rotation.y=Math.PI;
+  /* Battle-Pass-Trail: Glow-Spur hinter dem Soldier (lokal -z, weil
+     die Gruppe um 180° gedreht ist). */
+  if(!glowTex) glowTex=makeGlowTexture();
+  var trail=new THREE.Mesh(new THREE.PlaneGeometry(0.95,3.4),
+    new THREE.MeshBasicMaterial({map:glowTex,color:0x8b5cf6,transparent:true,opacity:0.42,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  trail.rotation.x=-Math.PI/2; trail.position.set(0,0.045,-1.75);
+  lauf.soldier.group.add(trail);
+  lauf.soldier.trail=trail;
   lauf.scene.add(lauf.soldier.group);
   lauf.soldier.shadows.forEach(function(sil){ lauf.scene.add(sil); sil.userData.rise=0; });
   /* Vorschau hinter dem Start-Overlay */
   spawnLaufObject("orb",1,-8); spawnLaufObject("orb",1,-11); spawnLaufObject("obstacle",0,-16); spawnLaufObject("orb",2,-20);
+  if(bpVisualsReady) applyBattlePassSkins();
 }
 function spawnLaufObject(type,lane,z){
   var obj={type:type,lane:lane,x:LANES[lane],z:z,mesh:null,seed:Math.random()*10,passed:false};
   if(PZ.mode==="3d"&&lauf.scene){
     var grp=new THREE.Group();
+    var palette=battlePassPalette("runner");
     if(type==="orb"){
-      var core=new THREE.Mesh(new THREE.SphereGeometry(0.3,22,16),new THREE.MeshBasicMaterial({color:0x67e8f9}));
+      var core=new THREE.Mesh(new THREE.SphereGeometry(0.3,22,16),new THREE.MeshBasicMaterial({color:palette.accent}));
       grp.add(core);
-      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.46,0.04,10,36),new THREE.MeshBasicMaterial({color:0xa78bfa,transparent:true,opacity:0.95}));
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.46,0.04,10,36),new THREE.MeshBasicMaterial({color:palette.primary,transparent:true,opacity:0.95}));
       grp.add(ring);
       if(!glowTex) glowTex=makeGlowTexture();
-      var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x38bdf8,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+      var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:palette.secondary,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
       glow.scale.set(1.7,1.7,1); grp.add(glow);
       grp.position.set(obj.x,0.95,z);
-      grp.userData.ring=ring;
+      grp.userData.ring=ring; grp.userData.core=core; grp.userData.glow=glow;
     }else{
       var crystal=new THREE.Mesh(new THREE.OctahedronGeometry(0.62),
-        new THREE.MeshStandardMaterial({color:0x1b1040,roughness:0.5,emissive:0x7c3aed,emissiveIntensity:0.5}));
+        new THREE.MeshStandardMaterial({color:palette.dark,roughness:0.5,emissive:palette.primary,emissiveIntensity:0.5}));
       crystal.scale.set(1,1.55,1); crystal.position.y=0.82;
       grp.add(crystal);
       var wire=new THREE.Mesh(new THREE.OctahedronGeometry(0.66),
-        new THREE.MeshBasicMaterial({color:0xe879f9,wireframe:true,transparent:true,opacity:0.55}));
+        new THREE.MeshBasicMaterial({color:palette.secondary,wireframe:true,transparent:true,opacity:0.55}));
       wire.scale.set(1,1.55,1); wire.position.y=0.82;
       grp.add(wire);
       var baseRing=new THREE.Mesh(new THREE.RingGeometry(0.55,0.68,36),
-        new THREE.MeshBasicMaterial({color:0xe879f9,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}));
+        new THREE.MeshBasicMaterial({color:palette.secondary,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}));
       baseRing.rotation.x=-Math.PI/2; baseRing.position.y=0.03;
       grp.add(baseRing);
       grp.position.set(obj.x,0,z);
-      grp.userData.crystal=crystal; grp.userData.wire=wire;
+      grp.userData.crystal=crystal; grp.userData.wire=wire; grp.userData.baseRing=baseRing;
     }
     obj.mesh=grp;
     lauf.scene.add(grp);
@@ -6424,10 +7035,11 @@ function updateLauf(dt){
         if(lauf.soldier) lauf.soldier.glowPulse=1;
         if(PZ.mode==="3d"&&lauf.scene){
           if(!glowTex) glowTex=makeGlowTexture();
-          var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xbae6fd,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+          var palette=battlePassPalette("runner");
+          var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:palette.accent,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
           spr.position.set(o.x,0.95,0); spr.scale.set(0.6,0.6,1);
           lauf.scene.add(spr);
-          var bp=makeBurstPoints(o.x,0.95,0,0x67e8f9);
+          var bp=makeBurstPoints(o.x,0.95,0,palette.secondary);
           lauf.scene.add(bp.points);
           L.bursts.push({sprite:spr,points:bp.points,vel:bp.vel,t:0});
         }else{
@@ -6508,13 +7120,17 @@ function endLauf(){
   var rank=total>=420?"Schattenmonarch":total>=260?"Elite-Schatten":total>=130?"Schatten":"Rekrut der Schatten";
   var newBest=total>PZ.best.lauf[L.diff]&&total>0;
   if(newBest){ PZ.best.lauf[L.diff]=total; saveBest("lauf",L.diff); }
+  /* Battle-Pass-XP gebündelt nach Rundenende: Punkte/10, mind. 5 XP. */
+  var bpAward=awardBattlePassXP(Math.max(5,Math.floor(total/10)),"Shadow Runner");
   if(lauf.soldier) lauf.soldier.group.visible=true;
   laufHUD();
   showPresence(lauf.presenceEl,"lauf",0,0);
   showOverlay(lauf,"Game Over",
     (PZ.profile?PZ.profile.name+", ":"")+"Shadow Runner ("+DIFF_LABEL[L.diff]+"): "+total+" Punkte – starke Runde!",
     (newBest?"Neuer Bestwert"+(PZ.profile?", "+PZ.profile.name:"")+" ("+DIFF_LABEL[L.diff]+")! · ":"")+"Rang: "+rank,"Shadow Runner nochmal",
-    "Orbs: "+L.orbs+" · Beste Orb-Serie: ×"+L.maxStreak+" · Zeit: "+Math.floor(L.elapsed)+" s");
+    "Orbs: "+L.orbs+" · Beste Orb-Serie: ×"+L.maxStreak+" · Zeit: "+Math.floor(L.elapsed)+" s"+
+    (bpAward?" · +"+bpAward.xp+" Battle-Pass-XP"+
+      (bpAward.levelAfter>bpAward.levelBefore?" · Level "+bpAward.levelAfter+" erreicht!":""):""));
   setPauseUI(lauf);
   if(newBest){ SFX.best(); ariseFlash(lauf.flashEl); }
   SFX.over();
@@ -6522,6 +7138,7 @@ function endLauf(){
 }
 function drawLauf2D(preview){
   var ctx=lauf.ctx,w=lauf.w,h=lauf.h;
+  var palette=battlePassPalette("runner");
   ctx.save();
   if(!preview&&L.shake>0) ctx.translate((Math.random()-0.5)*10*L.shake,(Math.random()-0.5)*8*L.shake);
   drawBg2D(ctx,w,h);
@@ -6532,10 +7149,10 @@ function drawLauf2D(preview){
   ctx.moveTo(w*0.36,horizon); ctx.lineTo(w*0.64,horizon);
   ctx.lineTo(w*0.94,groundY); ctx.lineTo(w*0.06,groundY);
   ctx.closePath(); ctx.fill();
-  ctx.strokeStyle="rgba(56,189,248,0.8)"; ctx.lineWidth=3;
+  ctx.strokeStyle=palette.secondary; ctx.globalAlpha=0.85; ctx.lineWidth=3;
   ctx.beginPath(); ctx.moveTo(w*0.36,horizon); ctx.lineTo(w*0.06,groundY); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(w*0.64,horizon); ctx.lineTo(w*0.94,groundY); ctx.stroke();
-  ctx.strokeStyle="rgba(139,92,246,0.75)"; ctx.lineWidth=2;
+  ctx.strokeStyle=palette.primary; ctx.globalAlpha=0.8; ctx.lineWidth=2;
   [-0.85,0.85].forEach(function(lx){
     ctx.beginPath();
     ctx.moveTo(w/2+lx*w*0.055,horizon);
@@ -6544,36 +7161,37 @@ function drawLauf2D(preview){
   });
   /* bewegte Querlinien */
   var offset=preview?0:(L.elapsed*L.speed)%3;
-  ctx.strokeStyle="rgba(167,139,250,0.4)";
+  ctx.strokeStyle=palette.light; ctx.globalAlpha=0.4;
   for(var d=0;d<16;d++){
     var z=-(d*3+offset);
     var p=laufToScreen(0,0,z);
     var half=w*0.44*p.s;
     ctx.beginPath(); ctx.moveTo(w/2-half,p.y); ctx.lineTo(w/2+half,p.y); ctx.stroke();
   }
+  ctx.globalAlpha=1;
   var objects=preview?[{type:"orb",x:0,z:-8,seed:1},{type:"orb",x:0,z:-11,seed:2},{type:"obstacle",x:-1.7,z:-16,seed:3},{type:"orb",x:1.7,z:-20,seed:4}]:L.objects;
   objects.slice().sort(function(a,b){return a.z-b.z;}).forEach(function(o){
     var p=laufToScreen(o.x,o.type==="orb"?0.95:0,o.z);
     if(o.type==="orb"){
       var r=Math.max(5,h*0.05*p.s);
       var grd=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,r*2.4);
-      grd.addColorStop(0,"rgba(186,230,253,0.95)");
-      grd.addColorStop(0.4,"rgba(56,189,248,0.55)");
-      grd.addColorStop(1,"rgba(139,92,246,0)");
+      grd.addColorStop(0,palette.accent);
+      grd.addColorStop(0.4,palette.glow);
+      grd.addColorStop(1,"rgba(7,5,16,0)");
       ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(p.x,p.y,r*2.4,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle="#a5f3fc"; ctx.beginPath(); ctx.arc(p.x,p.y,r*0.6,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle="#a78bfa"; ctx.lineWidth=Math.max(2,r*0.14);
+      ctx.fillStyle=palette.accent; ctx.beginPath(); ctx.arc(p.x,p.y,r*0.6,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=palette.primary; ctx.lineWidth=Math.max(2,r*0.14);
       ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.stroke();
     }else{
       var s=h*0.34*p.s, bw=s*0.42;
-      ctx.fillStyle="#1b1040";
-      ctx.strokeStyle="#e879f9"; ctx.lineWidth=Math.max(2,s*0.03);
+      ctx.fillStyle=palette.dark;
+      ctx.strokeStyle=palette.secondary; ctx.lineWidth=Math.max(2,s*0.03);
       ctx.beginPath();
       ctx.moveTo(p.x,p.y-s); ctx.lineTo(p.x+bw,p.y-s*0.42);
       ctx.lineTo(p.x+bw*0.55,p.y); ctx.lineTo(p.x-bw*0.55,p.y);
       ctx.lineTo(p.x-bw,p.y-s*0.42); ctx.closePath();
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle="rgba(232,121,249,0.75)";
+      ctx.fillStyle=palette.glow;
       ctx.beginPath(); ctx.ellipse(p.x,p.y,bw*1.05,s*0.07,0,0,Math.PI*2); ctx.fill();
     }
   });
@@ -6584,28 +7202,38 @@ function drawLauf2D(preview){
   var blink=L.invuln>0&&Math.floor(lauf.time*10)%2===0;
   var runPhase=L.runPhase; /* akkumulierte, tempo-gekoppelte Laufphase */
   var shadowPose={phase:runPhase,run:preview?0:1,jump:L.grounded?0:1,celebrate:0.4,time:lauf.time};
+  /* Trail hinter dem Soldier (Richtung Kamera/unten). */
+  var trailGrad=ctx.createLinearGradient(px,py,px,py+ph*0.62);
+  trailGrad.addColorStop(0,palette.glow);
+  trailGrad.addColorStop(1,"rgba(7,5,16,0)");
+  ctx.fillStyle=trailGrad;
+  ctx.beginPath();
+  ctx.moveTo(px-ph*0.2,py); ctx.lineTo(px+ph*0.2,py);
+  ctx.lineTo(px+ph*0.34,py+ph*0.62); ctx.lineTo(px-ph*0.34,py+ph*0.62);
+  ctx.closePath(); ctx.fill();
   if(level>=3){
-    drawSoldier2D(ctx,px-ph*0.95,groundY,ph*0.86,level,0.5,0,shadowPose);
-    drawSoldier2D(ctx,px+ph*0.95,groundY,ph*0.86,level,0.5,0,shadowPose);
-    drawSoldier2D(ctx,px,groundY+ph*0.06,ph*0.72,level,0.45,0,shadowPose);
+    drawSoldier2D(ctx,px-ph*0.95,groundY,ph*0.86,level,0.5,0,shadowPose,palette);
+    drawSoldier2D(ctx,px+ph*0.95,groundY,ph*0.86,level,0.5,0,shadowPose,palette);
+    drawSoldier2D(ctx,px,groundY+ph*0.06,ph*0.72,level,0.45,0,shadowPose,palette);
   }
   if(level>=2){
-    drawSoldier2D(ctx,px-ph*0.58,groundY,ph*0.94,level,0.72,0,shadowPose);
-    drawSoldier2D(ctx,px+ph*0.58,groundY,ph*0.94,level,0.72,0,shadowPose);
+    drawSoldier2D(ctx,px-ph*0.58,groundY,ph*0.94,level,0.72,0,shadowPose,palette);
+    drawSoldier2D(ctx,px+ph*0.58,groundY,ph*0.94,level,0.72,0,shadowPose,palette);
   }
   if(!blink){
     var bob=preview||!L.grounded?0:Math.abs(Math.sin(runPhase))*h*0.014;
     drawSoldier2D(ctx,px,py-bob,ph,level,1,0,
-      {phase:runPhase,run:preview?0:(L.grounded?1:0.25),jump:preview?0:(L.grounded?0:1),celebrate:level>=3?0.5:0,time:lauf.time});
+      {phase:runPhase,run:preview?0:(L.grounded?1:0.25),jump:preview?0:(L.grounded?0:1),celebrate:level>=3?0.5:0,time:lauf.time},palette);
   }
   L.bursts.forEach(function(b){
     if(b.sprite||!b.parts) return;
     var bp=laufToScreen(b.x,b.y,0);
-    ctx.fillStyle="rgba(103,232,249,"+Math.max(0,1-b.t*2.2)+")";
+    ctx.fillStyle=palette.secondary; ctx.globalAlpha=Math.max(0,1-b.t*2.2);
     b.parts.forEach(function(pt){
       ctx.beginPath(); ctx.arc(bp.x+pt.x,bp.y+pt.y,3.2,0,Math.PI*2); ctx.fill();
     });
   });
+  ctx.globalAlpha=1;
   ctx.restore();
 }
 
@@ -6823,6 +7451,7 @@ function activateProfile(pr){
   renderProfileUI();
   prefillJoinForm();
   zielHUD(); laufHUD();
+  battlePassProfileChanged();
   cookieProfileChanged();
 }
 $("profileForm").addEventListener("submit",function(e){
@@ -6849,7 +7478,7 @@ $("profileForm").addEventListener("submit",function(e){
     return;
   }
   /* Neues Profil übernimmt die bisherigen Gast-Bestwerte */
-  var pr={name:name,platform:platform,applied:true,best:sanitizeBest(guestBest),cookie:sanitizeCookie(guestCookie)};
+  var pr={name:name,platform:platform,applied:true,best:sanitizeBest(guestBest),cookie:sanitizeCookie(guestCookie),battlePass:sanitizeBattlePass(null)};
   profileStore.profiles.push(pr);
   profileStore.pendingApplied=false;
   activateProfile(pr);
@@ -6861,6 +7490,7 @@ $("profileLogoutBtn").addEventListener("click",function(){
   saveProfiles();
   renderProfileUI();
   zielHUD(); laufHUD();
+  battlePassProfileChanged();
   cookieProfileChanged();
 });
 window.__pzRenderProfileUI=renderProfileUI;
@@ -7014,16 +7644,36 @@ var COOKIE_SKINS=[
   {id:"monarch",name:"Monarchen-Cookie",desc:"Mit Krone und goldenen Stückchen",kind:"pet",need:5},
   {id:"ewigkeit",name:"Ewiger Cookie",desc:"Leere-Violett aus der Ewigkeit der Schattenwelt",kind:"clicks",need:100000}
 ];
+/* Battle-Pass-Cookie-Skins kommen zusätzlich zu den bestehenden
+   Skins in denselben Skin-Bereich (als „Battle Pass“ markiert).
+   Sichtbar sind freigeschaltete Pass-Skins plus der nächste
+   gesperrte mit seinem Level; ohne Battle-Pass-Nutzung (Gast oder
+   vor der Freigabe) erscheinen sie gar nicht. */
+function battlePassCookieSkin(reward){
+  return {id:reward.id,name:reward.name,desc:reward.desc,kind:"battlepass",
+    need:reward.level,reward:reward};
+}
+function cookieSkinCatalog(){
+  var catalog=COOKIE_SKINS.slice();
+  if(battlePassUsable()){
+    battlePassVisibleRewards("cookie").forEach(function(reward){
+      catalog.push(battlePassCookieSkin(reward));
+    });
+  }
+  return catalog;
+}
 function skinProgress(sk){
   if(sk.kind==="clicks") return cookieState.totalClicks;
   if(sk.kind==="item") return cookieState.items[sk.item]||0;
   if(sk.kind==="pet") return cookieState.petLevel;
+  if(sk.kind==="battlepass") return battlePassLevel();
   return 1;
 }
 function skinConditionText(sk){
   if(sk.kind==="clicks") return "Ab "+fmtCookies(sk.need)+" Klicks";
   if(sk.kind==="item") return sk.itemName+" ×"+sk.need;
   if(sk.kind==="pet") return "Nyx Level "+sk.need;
+  if(sk.kind==="battlepass") return "Battle Pass ab Level "+sk.need;
   return "Von Anfang an";
 }
 function skinProgressText(sk){
@@ -7031,23 +7681,41 @@ function skinProgressText(sk){
   if(sk.kind==="clicks") return "du hast "+fmtCookies(have)+" Klicks";
   if(sk.kind==="item") return "du hast ×"+have;
   if(sk.kind==="pet") return "du hast Level "+have;
+  if(sk.kind==="battlepass") return "du hast Battle-Pass-Level "+have;
   return "";
 }
 function skinUnlocked(sk){
+  if(sk.kind==="battlepass") return battlePassRewardUnlocked(sk.reward);
   if(!sk.kind) return true;
   if((cookieState.skins||[]).indexOf(sk.id)>=0) return true;
   return skinProgress(sk)>=sk.need;
 }
 function currentSkin(){
-  for(var i=0;i<COOKIE_SKINS.length;i++)
-    if(COOKIE_SKINS[i].id===cookieState.skin&&skinUnlocked(COOKIE_SKINS[i]))
-      return COOKIE_SKINS[i];
+  var catalog=cookieSkinCatalog();
+  for(var i=0;i<catalog.length;i++)
+    if(catalog[i].id===cookieState.skin&&skinUnlocked(catalog[i]))
+      return catalog[i];
   return COOKIE_SKINS[0];
 }
 function unlockedSkinCount(){
   var n=0;
   COOKIE_SKINS.forEach(function(sk){ if(skinUnlocked(sk)) n++; });
   return n;
+}
+function applyCookieSkinVars(el,sk){
+  if(!el) return;
+  var names=["--skin-light","--skin-mid","--skin-dark","--chip","--skin-glow","--skin-glow-size"];
+  if(sk&&sk.kind==="battlepass"){
+    var theme=sk.reward.theme, cycle=sk.reward.cycle;
+    el.style.setProperty("--skin-light",theme.light);
+    el.style.setProperty("--skin-mid",theme.primary);
+    el.style.setProperty("--skin-dark",theme.dark);
+    el.style.setProperty("--chip",theme.secondary);
+    el.style.setProperty("--skin-glow",theme.glow);
+    el.style.setProperty("--skin-glow-size",Math.min(92,(sk.reward.big?62:48)+(cycle-1)*12)+"px");
+  }else{
+    names.forEach(function(name){ el.style.removeProperty(name); });
+  }
 }
 /* Titel-Belohnungen: Meilensteine bei „Gesamt gebacken“ (Lebenszeit,
    bleiben nach Wiedergeburten erhalten, stehen in der Bestenliste).
@@ -7694,19 +8362,37 @@ function buildCookieShop(container,items,kind){
   });
 }
 var cookieSkinRows=[];
+var cookieSkinCatalogKey="";
 function buildCookieSkins(){
   var list=$("cookieSkinList");
-  COOKIE_SKINS.forEach(function(sk){
+  var catalog=cookieSkinCatalog();
+  cookieSkinCatalogKey=catalog.map(function(sk){return sk.id;}).join("|")+
+    "|"+(battlePassUsable()?battlePassLevel():"-");
+  list.innerHTML="";
+  cookieSkinRows=[];
+  catalog.forEach(function(sk){
     var btn=document.createElement("button");
     btn.type="button"; btn.className="skin-card locked";
     btn.innerHTML='<span class="skin-preview" data-skin="'+sk.id+'" aria-hidden="true">'
       +'<span class="cookie-crown"></span></span>'
+      +(sk.kind==="battlepass"?'<span class="skin-badge">Battle Pass</span>':"")
       +'<span class="skin-name">'+sk.name+'</span>'
       +'<span class="skin-state"></span>';
+    applyCookieSkinVars(btn.querySelector(".skin-preview"),sk);
     btn.addEventListener("click",function(){
       if(!cookieAdmin||!skinUnlocked(sk)) return;
-      cookieState.skin=sk.id;
-      cookieDirty=true;
+      if(sk.kind==="battlepass"){
+        if(!selectBattlePassSkin("cookie",sk.id)) return;
+      }else{
+        cookieState.skin=sk.id;
+        cookieDirty=true;
+        /* Basis-Skin gewählt: Battle-Pass-Auswahl zurück auf Standard. */
+        if(battlePassUsable()&&bpState.selected.cookie){
+          bpState.selected.cookie=null;
+          saveBattlePassState();
+          if(bpUiReady) renderBattlePass();
+        }
+      }
       ensureAudio();
       tone(784,0.14,"triangle",0.35,1175);
       setTxt(CE.msg,"Skin ausgewählt: "+sk.name+" – "+sk.desc+".");
@@ -7720,9 +8406,15 @@ function buildCookieSkins(){
 function renderCookieSkins(){
   cookieSkinShownClicks=cookieState.totalClicks;
   cookieLastSkinRender=Date.now();
+  var catalogKey=cookieSkinCatalog().map(function(sk){return sk.id;}).join("|")+
+    "|"+(battlePassUsable()?battlePassLevel():"-");
+  if(catalogKey!==cookieSkinCatalogKey) buildCookieSkins();
+  var bpNote=$("cookieSkinBpNote");
+  if(bpNote) bpNote.hidden=!battlePassUsable();
   var active=currentSkin();
   var mainBtn=CE.btn;
   if(mainBtn.getAttribute("data-skin")!==active.id) mainBtn.setAttribute("data-skin",active.id);
+  applyCookieSkinVars(mainBtn,active);
   /* Neu erfüllte Bedingungen dauerhaft im Spielstand festhalten. */
   var newlyRecorded=false;
   COOKIE_SKINS.forEach(function(sk){
@@ -7738,6 +8430,8 @@ function renderCookieSkins(){
     var selected=unlocked&&active.id===r.skin.id;
     var state=selected?"Ausgewählt ✓":unlocked?r.skin.desc+" – tippen zum Auswählen"
       :"🔒 "+skinConditionText(r.skin)+" · "+skinProgressText(r.skin);
+    if(r.skin.kind==="battlepass"&&!selected)
+      state=(unlocked?"Battle Pass · ":"")+state;
     if(r.shown!==state){
       r.shown=state;
       setTxt(r.stateEl,state);
@@ -7814,8 +8508,12 @@ function renderCookie(full){
     });
   }
   if(idx>cookieLastTitleIdx){
+    var newTitles=idx-cookieLastTitleIdx;
     cookieLastTitleIdx=idx;
-    setTxt(CE.msg,"Neuer Titel freigeschaltet: "+COOKIE_TITLES[idx].name+"! "+COOKIE_TITLES[idx].desc);
+    /* Battle-Pass-XP für jeden neuen Titel: +25 XP. */
+    var titleAward=awardBattlePassXP(newTitles*25,"Neuer Titel");
+    setTxt(CE.msg,"Neuer Titel freigeschaltet: "+COOKIE_TITLES[idx].name+"! "+COOKIE_TITLES[idx].desc+
+      (titleAward?" +"+titleAward.xp+" Battle-Pass-XP.":""));
     if(cookieAdmin){ ensureAudio(); tone(784,0.18,"triangle",0.4,1175); tone(1175,0.22,"sine",0.3,1568,0.09); }
   }
   if(full) renderCookieSkins();
@@ -8033,10 +8731,13 @@ $("cookieRebirthYes").addEventListener("click",function(){
   tone(784,0.24,"sine",0.32,1047,0.1);
   tone(1047,0.3,"sine",0.28,1568,0.2);
   var keptNames=ownedArtifacts().map(function(it){ return it.name; });
+  /* Battle-Pass-XP für die Wiedergeburt: +50 XP. */
+  var rebirthAward=awardBattlePassXP(50,"Wiedergeburt");
   setTxt(CE.msg,"Wiedergeburt! +"+gain+(gain===1?" Schattenseele":" Schattenseelen")
     +" – dein Boost ist jetzt "+rebirthBoostText(cookieState.rebirths)+" für immer (+5 % pro Wiedergeburt). "
     +(cookieState.petLevel>0?"Nyx ist jetzt Level "+cookieState.petLevel+". ":"")
     +(keptNames.length?"Mitgenommen: "+keptNames.join(" + ")+". ":"")
+    +(rebirthAward?"+"+rebirthAward.xp+" Battle-Pass-XP. ":"")
     +"Arise, Schattenmonarch!");
   scheduleCookieRender(true);
   cookieSaveSoon();
@@ -8076,6 +8777,10 @@ function cookieClickAt(clientX,clientY,manual){
      zählt hier nie mit. Bestehende Zählerstände bleiben erhalten
      und wachsen ab jetzt nur noch durch manuelle Klicks. */
   if(manual) cookieState.totalClicks++;
+  /* Battle-Pass-XP: alle 100 manuellen Klicks +10 XP (gebündelt am
+     Meilenstein, keine XP für Auto-Produktion). */
+  var clickAward=(manual&&cookieState.totalClicks%100===0)
+    ?awardBattlePassXP(10,"100 Cookie-Klicks"):null;
   /* Jeden Klick sofort synchron persistieren: Der Spielstand ist
      klein, das Schreiben kostet praktisch nichts – dafür überlebt
      jeder einzelne Klick ein sofortiges Neuladen, auch ohne
@@ -8099,6 +8804,7 @@ function cookieClickAt(clientX,clientY,manual){
   var y=clientY?clientY-cookieStageRect.top
     :cookieBtnRect.top-cookieStageRect.top+cookieBtnRect.height/2-40;
   cookieFloat(x,y,"+"+fmtRate(gain),gain>=10);
+  if(clickAward) cookieFloat(x,y-38,"+"+clickAward.xp+" BP-XP",true);
   /* Squash + Glow-Puls nur über transform/opacity, Animationen
      werden wiederverwendet statt pro Klick neu erzeugt. */
   if(!PZ.reduced&&CE.btn.animate){
@@ -8132,7 +8838,7 @@ function cookieClickAt(clientX,clientY,manual){
       : "Combo-Stufe "+comboLvl+"! ×"+comboLvl+" Klickwert – weiter so, Schattenmonarch!");
   }
   var tc=cookieState.totalClicks;
-  scheduleCookieRender(tc===1000||tc===5000||tc===25000||tc===100000);
+  scheduleCookieRender(tc===1000||tc===5000||tc===25000||tc===100000||!!clickAward);
 }
 $("cookieBtn").addEventListener("pointerdown",function(e){
   e.preventDefault();
@@ -8188,6 +8894,11 @@ $("cookieResetBtn").addEventListener("click",function(){
   cookieState.artifacts=fresh.artifacts;
   cookieState.skin=fresh.skin;
   cookieState.skins=fresh.skins;
+  /* Battle-Pass-Belohnungen bleiben für immer: gewählter Pass-Skin
+     bleibt auch nach dem Cookie-Reset aktiv. */
+  if(battlePassUsable()&&bpState.selected.cookie&&
+     battlePassRewardUnlocked(battlePassRewardById(bpState.selected.cookie)))
+    cookieState.skin=bpState.selected.cookie;
   cookieState.souls=fresh.souls;
   cookieState.rebirths=fresh.rebirths;
   cookieState.petLevel=fresh.petLevel;
@@ -8227,6 +8938,16 @@ function cookieProfileChanged(){
   hideRebirthConfirm();
   $("cookieResetBtn").textContent="Spielstand zurücksetzen";
   setTxt(CE.msg,"");
+  if(battlePassUsable()){
+    if(bpState.selected.cookie&&
+       battlePassRewardUnlocked(battlePassRewardById(bpState.selected.cookie))){
+      cookieState.skin=bpState.selected.cookie;
+    }else if(battlePassRewardById(cookieState.skin)&&
+             battlePassRewardUnlocked(battlePassRewardById(cookieState.skin))){
+      bpState.selected.cookie=cookieState.skin;
+      saveBattlePassState();
+    }
+  }
   renderCookie();
   syncCookieScore(true);
 }
@@ -8446,6 +9167,347 @@ document.addEventListener("es-auth",function(e){
   applyCookieGate();
 });
 document.addEventListener("es-flags",applyCookieGate);
+
+/* ---------- Shadow Battle Pass: Anzeige, Auswahl, Skin-Anwendung ---------- */
+var bpToastTimer=null;
+function showBattlePassToast(text){
+  var toast=$("battlePassToast");
+  if(!toast) return;
+  toast.textContent=text;
+  toast.hidden=false;
+  if(bpToastTimer) clearTimeout(bpToastTimer);
+  bpToastTimer=setTimeout(function(){ toast.hidden=true; },5200);
+}
+function bpSetColor(material,color){
+  if(material&&material.color) material.color.set(color);
+}
+function applySoldierSkin(sol,palette,hasSkin){
+  if(!sol) return;
+  bpSetColor(sol.aura.material,hasSkin?palette.primary:"#ffffff");
+  bpSetColor(sol.outerAura.material,hasSkin?palette.secondary:"#38bdf8");
+  bpSetColor(sol.groundGlow.material,hasSkin?palette.primary:"#ffffff");
+  bpSetColor(sol.ring.material,hasSkin?palette.primary:"#8b5cf6");
+  bpSetColor(sol.particles.material,hasSkin?palette.accent:"#a78bfa");
+  (sol.shadowMats||[]).forEach(function(mat){
+    bpSetColor(mat,hasSkin?palette.dark:"#0d0726");
+  });
+  (sol.eyeGlows||[]).forEach(function(glow){
+    bpSetColor(glow.material,hasSkin?palette.accent:"#67e8f9");
+  });
+  (sol.modelMats||[]).forEach(function(mat){
+    if(!mat.emissive) return;
+    if(mat.userData.bpOrigEmissive===undefined){
+      mat.userData.bpOrigEmissive=mat.emissive.getHex();
+      mat.userData.bpOrigEmissiveIntensity=mat.emissiveIntensity;
+    }
+    if(hasSkin){
+      mat.emissive.set(palette.primary);
+      mat.emissiveIntensity=0.24;
+    }else{
+      mat.emissive.setHex(mat.userData.bpOrigEmissive);
+      mat.emissiveIntensity=mat.userData.bpOrigEmissiveIntensity;
+    }
+  });
+  if(sol.trail){
+    bpSetColor(sol.trail.material,palette.primary);
+    sol.trail.material.opacity=hasSkin?0.52:0.24;
+  }
+}
+function applyBattlePassSkins(){
+  var shooterReward=battlePassSelectedReward("shooter");
+  var runnerReward=battlePassSelectedReward("runner");
+  var shooterPal=battlePassPalette("shooter");
+  var runnerPal=battlePassPalette("runner");
+  /* Shadow Shooter: Waffe, Fadenkreuz, Ziele, Licht, Schattenarmee. */
+  if(shooterReward){
+    cross.style.borderColor=shooterPal.accent;
+    cross.style.boxShadow="0 0 14px "+shooterPal.glow;
+    cross.style.background="radial-gradient(circle,"+shooterPal.accent+" 0 2px,transparent 3px)";
+  }else{
+    cross.style.borderColor="rgba(186,230,253,.85)";
+    cross.style.boxShadow="0 0 12px rgba(103,232,249,.7)";
+    cross.style.background="radial-gradient(circle,#bae6fd 0 2px,transparent 3px)";
+  }
+  if(ziel.gunBodyMat){
+    bpSetColor(ziel.gunBodyMat,shooterReward?shooterPal.dark:"#171334");
+    if(ziel.gunBodyMat.emissive){
+      ziel.gunBodyMat.emissive.set(shooterReward?shooterPal.primary:"#2a1b5e");
+      ziel.gunBodyMat.emissiveIntensity=shooterReward?0.75:0.5;
+    }
+  }
+  if(ziel.gunAccentMat) bpSetColor(ziel.gunAccentMat,shooterReward?shooterPal.secondary:"#8b5cf6");
+  Z.targets.forEach(function(t,i){
+    if(!t.mesh||!t.mesh.userData) return;
+    var u=t.mesh.userData;
+    if(shooterReward){
+      bpSetColor(u.core.material,shooterPal.accent);
+      bpSetColor(u.ring.material,shooterPal.secondary);
+      bpSetColor(u.glow.material,shooterPal.primary);
+    }else{
+      bpSetColor(u.core.material,i%2?"#67e8f9":"#a78bfa");
+      bpSetColor(u.ring.material,i%2?"#e879f9":"#67e8f9");
+      bpSetColor(u.glow.material,i%2?"#38bdf8":"#8b5cf6");
+    }
+  });
+  if(ziel.rim) ziel.rim.color.set(shooterReward?shooterPal.primary:"#8b5cf6");
+  if(ziel.cyan) ziel.cyan.color.set(shooterReward?shooterPal.secondary:"#38bdf8");
+  if(Z.flashLight) Z.flashLight.color.set(shooterReward?shooterPal.accent:"#67e8f9");
+  applySoldierSkin(ziel.soldier,shooterPal,!!shooterReward);
+  /* Shadow Runner: Soldier, Trail, Spuren, Orbs, Hindernisse, Licht. */
+  applySoldierSkin(lauf.soldier,runnerPal,!!runnerReward);
+  if(lauf.laneLineMat) bpSetColor(lauf.laneLineMat,runnerReward?runnerPal.primary:"#8b5cf6");
+  if(lauf.laneEdgeMat) bpSetColor(lauf.laneEdgeMat,runnerReward?runnerPal.secondary:"#38bdf8");
+  if(lauf.crystalMat&&lauf.crystalMat.emissive)
+    lauf.crystalMat.emissive.set(runnerReward?runnerPal.primary:"#4c1d95");
+  L.objects.forEach(function(o){
+    if(!o.mesh||!o.mesh.userData) return;
+    var u=o.mesh.userData;
+    if(o.type==="orb"){
+      if(u.core) bpSetColor(u.core.material,runnerReward?runnerPal.accent:"#67e8f9");
+      if(u.ring) bpSetColor(u.ring.material,runnerReward?runnerPal.primary:"#a78bfa");
+      if(u.glow) bpSetColor(u.glow.material,runnerReward?runnerPal.secondary:"#38bdf8");
+    }else{
+      if(u.crystal){
+        bpSetColor(u.crystal.material,runnerReward?runnerPal.dark:"#1b1040");
+        if(u.crystal.material.emissive)
+          u.crystal.material.emissive.set(runnerReward?runnerPal.primary:"#7c3aed");
+      }
+      if(u.wire) bpSetColor(u.wire.material,runnerReward?runnerPal.secondary:"#e879f9");
+      if(u.baseRing) bpSetColor(u.baseRing.material,runnerReward?runnerPal.secondary:"#e879f9");
+    }
+  });
+  if(lauf.rim) lauf.rim.color.set(runnerReward?runnerPal.primary:"#8b5cf6");
+  if(lauf.cyan) lauf.cyan.color.set(runnerReward?runnerPal.secondary:"#38bdf8");
+  /* Shadow Cookie: Skin-Liste + großer Cookie ziehen nach. */
+  if(typeof cookieState!=="undefined"&&cookieState) renderCookieSkins();
+  games.forEach(function(g){
+    if(!g.w) return;
+    if(g.state==="paused") renderGame(g);
+    else if(g.state!=="running") drawPreview(g);
+  });
+}
+function bpChoiceButton(reward,name,state,selected,disabled,onClick){
+  var btn=document.createElement("button");
+  btn.type="button";
+  btn.className="bp-choice"+(selected?" selected":"");
+  btn.disabled=!!disabled;
+  btn.setAttribute("aria-pressed",selected?"true":"false");
+  btn.setAttribute("aria-label",name+(selected?" (ausgewählt)":disabled?" – "+state:" auswählen"));
+  if(reward){
+    btn.style.setProperty("--bp-a",reward.theme.primary);
+    btn.style.setProperty("--bp-b",reward.theme.secondary);
+    btn.style.setProperty("--bp-glow",reward.theme.glow);
+  }
+  var swatch=document.createElement("span");
+  swatch.className="bp-swatch"; swatch.setAttribute("aria-hidden","true");
+  var nameEl=document.createElement("span");
+  nameEl.className="bp-choice-name"; nameEl.textContent=name;
+  var stateEl=document.createElement("span");
+  stateEl.className="bp-choice-state"; stateEl.textContent=state;
+  btn.appendChild(swatch); btn.appendChild(nameEl); btn.appendChild(stateEl);
+  btn.addEventListener("click",onClick);
+  return btn;
+}
+function renderBattlePassSkinChoices(container,type){
+  if(!container) return;
+  container.innerHTML="";
+  var selectedId=bpState.selected[type];
+  var defaultName=type==="cookie"?"Kein Pass-Skin":type==="shooter"?"Standard-Waffe":"Standard-Soldier";
+  var defaultState=type==="cookie"?"Basis-Skins unten bei Shadow Cookie":"Original-Farben";
+  container.appendChild(bpChoiceButton(null,defaultName,
+    !selectedId?"Ausgewählt ✓":defaultState,!selectedId,false,function(){
+      selectBattlePassSkin(type,null);
+    }));
+  battlePassVisibleRewards(type).forEach(function(reward){
+    var unlocked=battlePassRewardUnlocked(reward);
+    var selected=selectedId===reward.id;
+    container.appendChild(bpChoiceButton(reward,reward.name,
+      selected?"Ausgewählt ✓":unlocked?"Battle Pass · Level "+reward.level+" · tippen zum Auswählen"
+        :"🔒 ab Level "+reward.level,
+      selected,!unlocked,function(){ selectBattlePassSkin(type,reward.id); }));
+  });
+}
+function selectBattlePassCardEffect(id,msgEl){
+  if(bpCardSaving||!battlePassUsable()) return;
+  var current=(window.ES&&ES.profile)?ES.profile.card_effect||null:null;
+  if(id===current) return;
+  if(id){
+    var reward=battlePassRewardById(id);
+    if(!reward||reward.type!=="card"||!battlePassRewardUnlocked(reward)) return;
+  }
+  if(!(window.ES&&ES.saveCardEffect)){
+    if(msgEl) msgEl.textContent="Karten-Effekt konnte nicht gespeichert werden – versuch es gleich noch einmal.";
+    return;
+  }
+  bpCardSaving=true;
+  renderBattlePass();
+  ES.saveCardEffect(id).then(function(){
+    bpCardSaving=false;
+    bpState.selected.card=id||null;
+    saveBattlePassState();
+    bpMessage=id?("Karten-Effekt ausgewählt: "+battlePassRewardById(id).name+
+      ". Er ist jetzt auf deiner Mitgliedskarte sichtbar.")
+      :"Karten-Effekt entfernt – deine Karte zeigt wieder den Standard-Rahmen.";
+    renderBattlePass();
+    if(msgEl) msgEl.textContent=bpMessage;
+    showBattlePassToast(bpMessage);
+  }).catch(function(err){
+    bpCardSaving=false;
+    var text="Karten-Effekt konnte nicht gespeichert werden"+
+      (err&&err.message?" ("+err.message+")":"")+" – versuch es gleich noch einmal.";
+    bpMessage=text;
+    renderBattlePass();
+    if(msgEl) msgEl.textContent=text;
+  });
+}
+function renderBattlePassCardChoices(container,msgEl){
+  if(!container) return;
+  container.innerHTML="";
+  var current=(window.ES&&ES.profile)?ES.profile.card_effect||null:null;
+  container.appendChild(bpChoiceButton(null,"Kein Effekt",
+    !current?"Ausgewählt ✓":"Standard-Rahmen deiner Karte",!current,bpCardSaving,function(){
+      selectBattlePassCardEffect(null,msgEl);
+    }));
+  var rewards=battlePassVisibleRewards("card");
+  var currentReward=battlePassRewardById(current);
+  if(currentReward&&currentReward.type==="card"&&
+     !rewards.some(function(r){return r.id===current;})) rewards.push(currentReward);
+  rewards.forEach(function(reward){
+    var unlocked=battlePassRewardUnlocked(reward);
+    var selected=current===reward.id;
+    container.appendChild(bpChoiceButton(reward,reward.name,
+      selected?"Ausgewählt ✓":unlocked?"Battle Pass · Level "+reward.level+" · tippen zum Auswählen"
+        :"🔒 ab Level "+reward.level,
+      selected,bpCardSaving||(!unlocked&&!selected),function(){
+        selectBattlePassCardEffect(reward.id,msgEl);
+      }));
+  });
+}
+function renderBattlePassRewards(){
+  var list=$("battlePassRewardList");
+  if(!list) return;
+  var level=battlePassLevel();
+  if(bpRewardEnd<level+1){ bpRewardEnd=level+10; bpRewardStart=Math.max(1,level-9); }
+  if(bpRewardStart>level) bpRewardStart=level;
+  if(bpRewardEnd<bpRewardStart) bpRewardEnd=bpRewardStart+19;
+  setTxt($("battlePassRewardRange"),
+    "Level "+bpRewardStart+"–"+bpRewardEnd+" · danach geht es endlos weiter");
+  list.innerHTML="";
+  for(var l=bpRewardStart;l<=bpRewardEnd;l++){
+    var reward=battlePassRewardForLevel(l);
+    var unlocked=battlePassRewardUnlocked(reward);
+    var tile=document.createElement("article");
+    tile.className="bp-reward"+(reward.big?" big":"")+(unlocked?"":" locked");
+    tile.style.setProperty("--bp-a",reward.theme.primary);
+    tile.style.setProperty("--bp-b",reward.theme.secondary);
+    tile.style.setProperty("--bp-glow",reward.theme.glow);
+    var top=document.createElement("div"); top.className="bp-reward-top";
+    var pill=document.createElement("span"); pill.className="bp-level-pill";
+    pill.textContent="Level "+reward.level;
+    top.appendChild(pill);
+    if(reward.big){
+      var big=document.createElement("span"); big.className="bp-big-pill";
+      big.textContent="Groß";
+      top.appendChild(big);
+    }
+    var swatch=document.createElement("span");
+    swatch.className="bp-swatch"; swatch.setAttribute("aria-hidden","true");
+    var name=document.createElement("span"); name.className="bp-reward-name";
+    name.textContent=reward.name;
+    var type=document.createElement("span"); type.className="bp-reward-type";
+    type.textContent=reward.typeLabel;
+    var desc=document.createElement("span"); desc.className="bp-reward-desc";
+    desc.textContent=reward.desc;
+    var state=document.createElement("span"); state.className="bp-reward-state";
+    state.textContent=unlocked?"✓ Freigeschaltet":"🔒 ab Level "+reward.level;
+    tile.appendChild(top); tile.appendChild(swatch); tile.appendChild(name);
+    tile.appendChild(type); tile.appendChild(desc); tile.appendChild(state);
+    list.appendChild(tile);
+  }
+  $("battlePassEarlierBtn").disabled=bpRewardStart<=1;
+}
+function renderBattlePass(){
+  loadBattlePassState(false);
+  var visible=battlePassVisible(), usable=battlePassUsable();
+  var menuItem=$("battlePassMenuItem"), section=$("battle-pass");
+  if(menuItem) menuItem.hidden=!visible;
+  if(section) section.hidden=!visible;
+  /* Menü-Nummern ohne Lücke: versteckter Battle Pass zählt nicht mit. */
+  var menuCount=0;
+  document.querySelectorAll("#menuLinks > li:not([hidden]) .num").forEach(function(num){
+    menuCount++;
+    num.textContent=(menuCount<10?"0":"")+menuCount;
+  });
+  var feedbackNum=document.querySelector("#feedbackToggleBtn .num");
+  if(feedbackNum) feedbackNum.textContent=((menuCount+1)<10?"0":"")+(menuCount+1);
+  $("battlePassGate").hidden=!visible||usable;
+  $("battlePassContent").hidden=!usable;
+  $("studioCardEffectBox").hidden=!usable;
+  $("zielSkinBox").hidden=!usable;
+  $("laufSkinBox").hidden=!usable;
+  var preview=$("studioPreviewCard");
+  if(preview&&window.ESCardEffects){
+    if(usable&&window.ES&&ES.profile&&ES.profile.card_effect)
+      ESCardEffects.apply(preview,ES.profile.card_effect);
+    else ESCardEffects.remove(preview);
+  }
+  if(!usable){
+    applyBattlePassSkins();
+    return;
+  }
+  syncBattlePassUnlocked(true);
+  /* Gewählter Pass-Cookie-Skin gilt auch im Cookie-Bereich (z. B.
+     nach Login/Neuladen): beide Bereiche zeigen denselben Skin. */
+  if(bpState.selected.cookie&&cookieState.skin!==bpState.selected.cookie&&
+     battlePassRewardUnlocked(battlePassRewardById(bpState.selected.cookie))){
+    cookieState.skin=bpState.selected.cookie;
+    cookieSave();
+    renderCookieSkins();
+  }
+  var info=battlePassLevelInfo(bpState.xp);
+  setTxt($("battlePassLevel"),info.level);
+  setTxt($("battlePassXpText"),info.total.toLocaleString("de-DE")+" XP gesamt");
+  setTxt($("battlePassNextText"),
+    info.into.toLocaleString("de-DE")+" / "+info.need.toLocaleString("de-DE")+
+    " XP · noch "+(info.need-info.into).toLocaleString("de-DE")+
+    " XP bis Level "+(info.level+1));
+  var progress=$("battlePassProgress");
+  progress.setAttribute("aria-valuemax",String(info.need));
+  progress.setAttribute("aria-valuenow",String(info.into));
+  $("battlePassProgressFill").style.transform=
+    "scaleX("+(info.need?info.into/info.need:0).toFixed(3)+")";
+  var next=battlePassRewardForLevel(info.level+1);
+  setTxt($("battlePassNextReward"),
+    "Nächste Belohnung auf Level "+next.level+": "+next.name+" ("+next.typeLabel+")");
+  renderBattlePassRewards();
+  renderBattlePassSkinChoices($("battlePassCookieSkins"),"cookie");
+  renderBattlePassSkinChoices($("battlePassShooterSkins"),"shooter");
+  renderBattlePassSkinChoices($("battlePassRunnerSkins"),"runner");
+  renderBattlePassCardChoices($("battlePassCardEffects"),$("battlePassMsg"));
+  renderBattlePassCardChoices($("studioCardEffectList"),$("studioCardEffectMsg"));
+  renderBattlePassSkinChoices($("zielSkinList"),"shooter");
+  renderBattlePassSkinChoices($("laufSkinList"),"runner");
+  if(bpMessage) setTxt($("battlePassMsg"),bpMessage);
+  applyBattlePassSkins();
+}
+$("battlePassEarlierBtn").addEventListener("click",function(){
+  bpRewardStart=Math.max(1,bpRewardStart-25);
+  renderBattlePassRewards();
+});
+$("battlePassMoreBtn").addEventListener("click",function(){
+  bpRewardEnd+=25;
+  renderBattlePassRewards();
+});
+document.addEventListener("es-auth",function(){
+  loadBattlePassState(true);
+  renderBattlePass();
+});
+document.addEventListener("es-flags",renderBattlePass);
+bpUiReady=true;
+bpVisualsReady=true;
+loadBattlePassState(true);
+renderBattlePass();
+
 applyCookieGate();
 
 renderProfileUI();
@@ -8499,7 +9561,9 @@ zielHUD(); laufHUD();
 
   function openZoom(card){
     var clone = card.cloneNode(true);
-    clone.classList.remove("reveal", "zoomable");
+    clone.classList.remove("reveal", "zoomable", "bp-card-effect");
+    clone.removeAttribute("data-card-effect");
+    clone.removeAttribute("style");
     clone.classList.add("member-zoom-card");
     clone.removeAttribute("tabindex");
     clone.removeAttribute("role");
