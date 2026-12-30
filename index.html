@@ -1678,8 +1678,8 @@ window.ESCardEffects={themes:themes,themeByKey:themeByKey,parse:parse,apply:appl
       <div class="pz-top reveal">
         <div class="section-head">
           <p class="kicker">Playzone</p>
-          <h2>Zwei Spiele, direkt hier spielbar</h2>
-          <p class="muted">Unser Soldier wartet schon auf dich: Zwei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“.</p>
+          <h2>Drei Spiele, direkt hier spielbar</h2>
+          <p class="muted">Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, bei Shadow Cookie backst du dich vom E-Rank Jäger bis zum Schattenmonarchen hoch. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:.6rem">
           <button class="btn btn-ghost btn-small pz-sound" id="soundToggle" type="button" aria-pressed="true">Sound: An (leise)</button>
@@ -4440,7 +4440,7 @@ if (adminRefresh) adminRefresh.addEventListener("click", function(){ loadAdmin(t
   document.getElementById("shareDiscordBtn").addEventListener("click", function(){
     var discordText = "**🕶️ Eminence Shadow [ES] – Erste Clan Night: Winterfest Edition**\n" +
       "Sa 19.12.2026 um 20:00 Uhr · Fortnite Winterfest Squads · Crossplay für PC, PlayStation und Mobile. Neue Schatten sind willkommen!\n" +
-      "Alle Infos und die Playzone mit Shadow Shooter und Shadow Runner: " + PUBLIC_SITE_URL;
+      "Alle Infos und die Playzone mit Shadow Shooter, Shadow Runner und Shadow Cookie: " + PUBLIC_SITE_URL;
     copyText(discordText, function(ok){
       shareDone(ok ? "Discord-Text kopiert! Jetzt in Discord posten." :
         "Kopieren hat nicht geklappt – versuch es bitte noch einmal.");
@@ -9346,8 +9346,8 @@ window.addEventListener("scroll",function(){
 var cookieCard=$("gameCookieCard");
 var pzHeadEl=document.querySelector(".pz-top h2");
 var pzIntroEl=document.querySelector(".pz-top .muted");
-var pzHeadOrig=pzHeadEl?pzHeadEl.textContent:"";
-var pzIntroOrig=pzIntroEl?pzIntroEl.textContent:"";
+var pzHeadHidden="Zwei Spiele, direkt hier spielbar";
+var pzIntroHidden="Unser Soldier wartet schon auf dich: Zwei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“.";
 var cookieProfile=window.ES?window.ES.profile:null;
 function applyCookieGate(){
   var cookiePublic=!!(window.ESFlags&&ESFlags.isPublic("shadow_cookie"));
@@ -9355,8 +9355,8 @@ function applyCookieGate(){
     ?ESFlags.visible("shadow_cookie",cookieProfile)
     :!!(cookieProfile&&cookieProfile.is_admin);
   cookieCard.hidden=!cookieAdmin;
-  if(pzHeadEl) pzHeadEl.textContent=cookieAdmin?"Drei Spiele, direkt hier spielbar":pzHeadOrig;
-  if(pzIntroEl) pzIntroEl.textContent=!cookieAdmin?pzIntroOrig
+  if(pzHeadEl) pzHeadEl.textContent=cookieAdmin?"Drei Spiele, direkt hier spielbar":pzHeadHidden;
+  if(pzIntroEl) pzIntroEl.textContent=!cookieAdmin?pzIntroHidden
     :cookiePublic
     ?"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, bei Shadow Cookie backst du dich vom E-Rank Jäger bis zum Schattenmonarchen hoch. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“."
     :"Unser Soldier wartet schon auf dich: Drei kleine Website-Mini-Spiele, einfach im Browser zocken – ohne Download. Shadow Shooter und Shadow Runner gehen auch als Gast, Shadow Cookie ist gerade nur für dich als Admin da. Das sind Mini-Spiele nur für diese Seite, nicht die Hauptspiele des Clans – die stehen oben bei „Games“.";
